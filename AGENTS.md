@@ -54,7 +54,7 @@ npm run deploy  # publiceren naar Cloudflare (vereist inloggen bij Cloudflare)
 
 Na aanpassingen aan de bron: export opnieuw bouwen en de relevante tests uitvoeren. Werk instructies, lockfile en commando's bij zodra echte dependencies of de nieuwe applicaties worden toegevoegd. Voeg geen lege productiecomponenten toe om voortgang te suggereren.
 
-Test bij de gedeelde app vooral de betekenisvolle grenzen: twee goede antwoorden tegelijk, deadline verlopen, dubbele inzending, onbevoegde keuze, muntentransactie, sidequest dubbel claimen, herladen en reconnect, audio-overdracht, tijdsgelijke routes en precies 60 minuten. Voer daarnaast een echte repetitie met telefoons en boombox uit.
+Test bij de gedeelde app vooral de betekenisvolle grenzen: twee goede antwoorden tegelijk, deadline verlopen, dubbele inzending, onbevoegde keuze, muntentransactie, sidequest dubbel claimen, herladen en reconnect, audio-overdracht, tijdsgelijke routes en precies 50 minuten. Voer daarnaast een echte repetitie met telefoons en boombox uit.
 
 ## Samenwerken met Codex en Claude
 

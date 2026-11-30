@@ -4,7 +4,7 @@
 
 ### Speelversie (30 november, ontwerp op één telefoon)
 
-`ontwerp/speelversie.html` bevat het met Martijn uitgewerkte spelverloop, met nagespeelde medespelers en zonder server: poppetje maken, automatische groep per tijdslot, warming-upstemming, muziekronde met de echte vragenbank, groepsstemming met dubbele stem, intensiteitsniveaus en -klassement, winkel met veto en overslaan, pauzeknop, liggend scherm in de huisstijl en een klok die op precies 50 minuten uitkomt. Getest met Playwright op een liggende iPhone: volledige ronde zonder fouten, 8/8-reeks geeft 15 punten, veto schrapt een optie. Nog niet in de speelversie: echte audio, bonusronde bij eerder klaar, kennisvragen (nieuw kader volgt).
+`ontwerp/speelversie.html` bevat het met Martijn uitgewerkte spelverloop, met nagespeelde medespelers en zonder server: poppetje maken, automatische groep per tijdslot, warming-upstemming, muziekronde met de echte vragenbank, groepsstemming met dubbele stem, intensiteitsniveaus en -klassement, winkel met veto en overslaan, pauzeknop, liggend scherm in de huisstijl en een klok die op precies 50 minuten uitkomt. Getest met Playwright op een liggende iPhone: volledige ronde zonder fouten, 8/8-reeks geeft 15 punten, veto schrapt een optie. Bonusronde: tijd die muziekrondes overhouden, wordt vóór de finale een extra muziekronde; de klok eindigt op 50:00. Bovenbalk toont het groepstotaal en de beste andere groep (nagespeeld); de aftelkaart van de muziekronde toont per speler punten, stand en items. Nog niet in de speelversie: echte audio, kennisvragen (nieuw kader volgt).
 
 
 ### Gedeelde ronde (mijlpaal 1)
