@@ -358,18 +358,18 @@ button{font:inherit;color:inherit}
 .rotate b{font-size:1.3rem}
 @media (orientation:portrait) and (max-width:700px){.rotate{display:grid}.rotate.weg{display:none}}
 @media (prefers-reduced-motion:reduce){.party,.node,.badge,.opt{transition:none}.node.option span{animation:none}.viewport{scroll-behavior:auto}}
-/* ---------- Consolepalet (30 nov): marine, koningsblauw, paars, geel; geen grote zwarte vlakken ---------- */
-:root{--nacht:#16195A;--nacht2:#262A7A;--koning:#2F5BEA;--paars:#6B3FD4;--winkelpaars:#8E44D9;--geel:#FFD23F}
+/* ---------- Palet uit de wereldkaart (30 nov): petrol als tegenkleur van oranje, aarde, goud; geen zwarte vlakken ---------- */
+:root{--nacht:#0D3C48;--nacht2:#14505F;--koning:#0E6F86;--paars:#1D6962;--winkelpaars:#9A5A2C;--geel:#F3C649}
 .hdr{background:var(--nacht)}
-.hourbar{background:#2E3285}.hourbar i{background:var(--geel)}
-[data-kind="training"]{--kind:#2F5BEA}
-[data-kind="winkel"]{--kind:#8E44D9}
+.hourbar{background:#1E5563}.hourbar i{background:var(--geel)}
+[data-kind="training"]{--kind:#0E6F86}
+[data-kind="winkel"]{--kind:#9A5A2C}
 .opt[aria-pressed="true"],.tier[aria-pressed="true"]{background:var(--koning);border-color:var(--koning)}
 .go,.pbtn,.toast{background:var(--nacht)}
 .go:hover:not(:disabled){background:var(--nacht2)}
 .rank div.me,.tabs button[aria-pressed="true"],.choices button[aria-pressed="true"],.time-btn.set,.modes button[aria-pressed="true"]{background:var(--nacht);border-color:var(--nacht)}
 .choices button.sw[aria-pressed="true"]{box-shadow:0 0 0 2px var(--nacht)}
-.rotate{background:#16195Ae6}
+.rotate{background:#0D3C48e6}
 .workout{background:linear-gradient(135deg,var(--koning),var(--paars))}
 .workout .big{color:var(--geel)}
 .workout .extra{background:var(--geel);color:var(--nacht)}
