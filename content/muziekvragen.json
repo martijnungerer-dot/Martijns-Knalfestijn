@@ -1,0 +1,7694 @@
+{
+ "schema_version": "1.0",
+ "title": "Knalfestijn – muziekvragen",
+ "language": "nl-NL",
+ "status": "concept, nog te beoordelen door Martijn",
+ "rules": {
+  "questions_per_song": 8,
+  "options_per_question": 3,
+  "attempts_per_question": 1,
+  "stop_on_first_wrong_answer": true,
+  "points_per_step": [
+   1,
+   1,
+   1,
+   2,
+   2,
+   2,
+   3,
+   3
+  ],
+  "coins_per_correct": 2,
+  "round_seconds": 90
+ },
+ "note": "Bron: Knalfestijn_Muziekquiz_41_nummers.xlsx (vragenbank van Martijn, opgesteld met ChatGPT). Geen audiobestanden in deze openbare repository.",
+ "songs": [
+  {
+   "id": "track_01",
+   "playlist_position": 1,
+   "title": "CAN'T STOP THE FEELING!",
+   "artist": "Justin Timberlake",
+   "quiz_year": 2016,
+   "spotify_url": "https://open.spotify.com/track/6JV2JOEocMgcZxYSZelKcc",
+   "year_note": "Jaar uit de eerste uitgave bij deze artiest; geen afwijkende versie vastgesteld.",
+   "questions": [
+    {
+     "id": "track_01_q1",
+     "step": 1,
+     "category": "titel",
+     "question": "Hoe heet dit nummer?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Happy"
+      },
+      {
+       "id": "B",
+       "text": "CAN'T STOP THE FEELING!"
+      },
+      {
+       "id": "C",
+       "text": "Dance the Night"
+      }
+     ],
+     "correct_option_id": "B",
+     "source_url": "https://open.spotify.com/track/6JV2JOEocMgcZxYSZelKcc"
+    },
+    {
+     "id": "track_01_q2",
+     "step": 2,
+     "category": "artiest",
+     "question": "Van welke artiest of groep is deze uitvoering?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Pharrell Williams"
+      },
+      {
+       "id": "B",
+       "text": "Bruno Mars"
+      },
+      {
+       "id": "C",
+       "text": "Justin Timberlake"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://open.spotify.com/track/6JV2JOEocMgcZxYSZelKcc"
+    },
+    {
+     "id": "track_01_q3",
+     "step": 3,
+     "category": "jaar",
+     "question": "Uit welk jaar komt deze versie oorspronkelijk?",
+     "options": [
+      {
+       "id": "A",
+       "text": "2016"
+      },
+      {
+       "id": "B",
+       "text": "2011"
+      },
+      {
+       "id": "C",
+       "text": "2021"
+      }
+     ],
+     "correct_option_id": "A",
+     "source_url": "https://en.wikipedia.org/wiki/Can%27t_Stop_the_Feeling%21"
+    },
+    {
+     "id": "track_01_q4",
+     "step": 4,
+     "category": "andere hit",
+     "question": "Maak Justins hit af: Sexy…",
+     "options": [
+      {
+       "id": "A",
+       "text": "Dance"
+      },
+      {
+       "id": "B",
+       "text": "Love"
+      },
+      {
+       "id": "C",
+       "text": "Back"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://www.allmusic.com/artist/justin-timberlake-mn0000312890/biography"
+    },
+    {
+     "id": "track_01_q5",
+     "step": 5,
+     "category": "film",
+     "question": "Voor welke animatiefilm werd dit nummer gemaakt?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Trolls"
+      },
+      {
+       "id": "B",
+       "text": "Frozen"
+      },
+      {
+       "id": "C",
+       "text": "Shrek"
+      }
+     ],
+     "correct_option_id": "A",
+     "source_url": "https://en.wikipedia.org/wiki/Can%27t_Stop_the_Feeling%21"
+    },
+    {
+     "id": "track_01_q6",
+     "step": 6,
+     "category": "achtergrond",
+     "question": "In welke boyband werd Justin bekend?",
+     "options": [
+      {
+       "id": "A",
+       "text": "NSYNC"
+      },
+      {
+       "id": "B",
+       "text": "Backstreet Boys"
+      },
+      {
+       "id": "C",
+       "text": "Westlife"
+      }
+     ],
+     "correct_option_id": "A",
+     "source_url": "https://www.allmusic.com/artist/justin-timberlake-mn0000312890/biography"
+    },
+    {
+     "id": "track_01_q7",
+     "step": 7,
+     "category": "film",
+     "question": "Welk personage spreekt Justin in bij de Engelse Trolls-films?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Olaf"
+      },
+      {
+       "id": "B",
+       "text": "Sven"
+      },
+      {
+       "id": "C",
+       "text": "Branch"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://en.wikipedia.org/wiki/Can%27t_Stop_the_Feeling%21"
+    },
+    {
+     "id": "track_01_q8",
+     "step": 8,
+     "category": "achtergrond",
+     "question": "In welk Disney-programma trad Justin als kind op?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Hannah Montana"
+      },
+      {
+       "id": "B",
+       "text": "High School Musical"
+      },
+      {
+       "id": "C",
+       "text": "The Mickey Mouse Club"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://www.allmusic.com/artist/justin-timberlake-mn0000312890/biography"
+    }
+   ]
+  },
+  {
+   "id": "track_02",
+   "playlist_position": 2,
+   "title": "Noodgeval",
+   "artist": "Goldband",
+   "quiz_year": 2021,
+   "spotify_url": "https://open.spotify.com/track/2LcmbuYX7tyR4DWy3b273L",
+   "year_note": "Jaar uit de eerste uitgave bij deze artiest; geen afwijkende versie vastgesteld.",
+   "questions": [
+    {
+     "id": "track_02_q1",
+     "step": 1,
+     "category": "titel",
+     "question": "Hoe heet dit nummer?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Alarmfase"
+      },
+      {
+       "id": "B",
+       "text": "Noodsein"
+      },
+      {
+       "id": "C",
+       "text": "Noodgeval"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://open.spotify.com/track/2LcmbuYX7tyR4DWy3b273L"
+    },
+    {
+     "id": "track_02_q2",
+     "step": 2,
+     "category": "artiest",
+     "question": "Van welke artiest of groep is deze uitvoering?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Goldband"
+      },
+      {
+       "id": "B",
+       "text": "Chef’Special"
+      },
+      {
+       "id": "C",
+       "text": "De Jeugd van Tegenwoordig"
+      }
+     ],
+     "correct_option_id": "A",
+     "source_url": "https://open.spotify.com/track/2LcmbuYX7tyR4DWy3b273L"
+    },
+    {
+     "id": "track_02_q3",
+     "step": 3,
+     "category": "jaar",
+     "question": "Uit welk jaar komt deze versie oorspronkelijk?",
+     "options": [
+      {
+       "id": "A",
+       "text": "2016"
+      },
+      {
+       "id": "B",
+       "text": "2026"
+      },
+      {
+       "id": "C",
+       "text": "2021"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://www.dutchcharts.nl/showitem.asp?cat=s&id=2213972"
+    },
+    {
+     "id": "track_02_q4",
+     "step": 4,
+     "category": "achtergrond",
+     "question": "Uit welke stad komt Goldband?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Utrecht"
+      },
+      {
+       "id": "B",
+       "text": "Den Haag"
+      },
+      {
+       "id": "C",
+       "text": "Rotterdam"
+      }
+     ],
+     "correct_option_id": "B",
+     "source_url": "https://www.nporadio2.nl/nieuws/top2000/3b3c374d-34e2-439d-a5ec-658410fb1396/goldband-bouwt-feestje-in-de-hoogste-regionen-van-de-top-2000"
+    },
+    {
+     "id": "track_02_q5",
+     "step": 5,
+     "category": "samenwerking",
+     "question": "Met welke zangeres maakte Goldband Stiekem?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Maan"
+      },
+      {
+       "id": "B",
+       "text": "Froukje"
+      },
+      {
+       "id": "C",
+       "text": "Davina Michelle"
+      }
+     ],
+     "correct_option_id": "A",
+     "source_url": "https://www.top40.nl/maan-ft-goldband/stiekem-40220"
+    },
+    {
+     "id": "track_02_q6",
+     "step": 6,
+     "category": "achtergrond",
+     "question": "Hoeveel zangers vormen Goldband?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Twee"
+      },
+      {
+       "id": "B",
+       "text": "Vier"
+      },
+      {
+       "id": "C",
+       "text": "Drie"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://www.nporadio2.nl/nieuws/top2000/3b3c374d-34e2-439d-a5ec-658410fb1396/goldband-bouwt-feestje-in-de-hoogste-regionen-van-de-top-2000"
+    },
+    {
+     "id": "track_02_q7",
+     "step": 7,
+     "category": "achtergrond",
+     "question": "Welk bouwvak deden de mannen vóór hun doorbraak?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Elektricien"
+      },
+      {
+       "id": "B",
+       "text": "Stukadoor"
+      },
+      {
+       "id": "C",
+       "text": "Loodgieter"
+      }
+     ],
+     "correct_option_id": "B",
+     "source_url": "https://www.nporadio2.nl/nieuws/top2000/3b3c374d-34e2-439d-a5ec-658410fb1396/goldband-bouwt-feestje-in-de-hoogste-regionen-van-de-top-2000"
+    },
+    {
+     "id": "track_02_q8",
+     "step": 8,
+     "category": "naam",
+     "question": "Waarnaar is de band Goldband vernoemd?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Een muziekprijs"
+      },
+      {
+       "id": "B",
+       "text": "Een merk stucmiddel"
+      },
+      {
+       "id": "C",
+       "text": "Een gouden trouwring"
+      }
+     ],
+     "correct_option_id": "B",
+     "source_url": "https://www.nporadio2.nl/nieuws/top2000/3b3c374d-34e2-439d-a5ec-658410fb1396/goldband-bouwt-feestje-in-de-hoogste-regionen-van-de-top-2000"
+    }
+   ]
+  },
+  {
+   "id": "track_03",
+   "playlist_position": 3,
+   "title": "Uptown Funk",
+   "artist": "Mark Ronson ft. Bruno Mars",
+   "quiz_year": 2014,
+   "spotify_url": "https://open.spotify.com/track/32OlwWuMpZ6b0aN2RZOeMS",
+   "year_note": "Single uit 2014; album Uptown Special uit 2015.",
+   "questions": [
+    {
+     "id": "track_03_q1",
+     "step": 1,
+     "category": "titel",
+     "question": "Hoe heet dit nummer?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Uptown Funk"
+      },
+      {
+       "id": "B",
+       "text": "Treasure"
+      },
+      {
+       "id": "C",
+       "text": "24K Magic"
+      }
+     ],
+     "correct_option_id": "A",
+     "source_url": "https://open.spotify.com/track/32OlwWuMpZ6b0aN2RZOeMS"
+    },
+    {
+     "id": "track_03_q2",
+     "step": 2,
+     "category": "artiest",
+     "question": "Van welke artiest of groep is deze uitvoering?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Mark Ronson ft. Bruno Mars"
+      },
+      {
+       "id": "B",
+       "text": "Pharrell Williams"
+      },
+      {
+       "id": "C",
+       "text": "Justin Timberlake"
+      }
+     ],
+     "correct_option_id": "A",
+     "source_url": "https://open.spotify.com/track/32OlwWuMpZ6b0aN2RZOeMS"
+    },
+    {
+     "id": "track_03_q3",
+     "step": 3,
+     "category": "jaar",
+     "question": "Uit welk jaar komt deze versie oorspronkelijk?",
+     "options": [
+      {
+       "id": "A",
+       "text": "2009"
+      },
+      {
+       "id": "B",
+       "text": "2019"
+      },
+      {
+       "id": "C",
+       "text": "2014"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://www.officialcharts.com/songs/mark-ronson-ft-bruno-mars-uptown-funk/"
+    },
+    {
+     "id": "track_03_q4",
+     "step": 4,
+     "category": "titel",
+     "question": "Welk muziekgenre staat letterlijk in de titel?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Soul"
+      },
+      {
+       "id": "B",
+       "text": "Disco"
+      },
+      {
+       "id": "C",
+       "text": "Funk"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://www.officialcharts.com/songs/mark-ronson-ft-bruno-mars-uptown-funk/"
+    },
+    {
+     "id": "track_03_q5",
+     "step": 5,
+     "category": "samenwerking",
+     "question": "Welke zangeres zingt op Mark Ronsons hit Valerie?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Duffy"
+      },
+      {
+       "id": "B",
+       "text": "Adele"
+      },
+      {
+       "id": "C",
+       "text": "Amy Winehouse"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://www.grammy.com/news/mark-ronson-behind-the-hits-uptown-funk-barbie-the-album-valerie-videos-interview/"
+    },
+    {
+     "id": "track_03_q6",
+     "step": 6,
+     "category": "tekst",
+     "question": "Welke Amerikaanse plaats wordt in Uptown Funk genoemd?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Miami"
+      },
+      {
+       "id": "B",
+       "text": "Jackson"
+      },
+      {
+       "id": "C",
+       "text": "Detroit"
+      }
+     ],
+     "correct_option_id": "B",
+     "source_url": "https://www.youtube.com/watch?v=OPf0YbXqDm0"
+    },
+    {
+     "id": "track_03_q7",
+     "step": 7,
+     "category": "tekst",
+     "question": "Welke actrice wordt aan het begin bij naam genoemd?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Michelle Pfeiffer"
+      },
+      {
+       "id": "B",
+       "text": "Julia Roberts"
+      },
+      {
+       "id": "C",
+       "text": "Cameron Diaz"
+      }
+     ],
+     "correct_option_id": "A",
+     "source_url": "https://www.youtube.com/watch?v=OPf0YbXqDm0"
+    },
+    {
+     "id": "track_03_q8",
+     "step": 8,
+     "category": "film",
+     "question": "Ronson schreef mee aan Shallow. Bij welke film hoort die hit?",
+     "options": [
+      {
+       "id": "A",
+       "text": "La La Land"
+      },
+      {
+       "id": "B",
+       "text": "The Greatest Showman"
+      },
+      {
+       "id": "C",
+       "text": "A Star Is Born"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://www.grammy.com/news/mark-ronson-behind-the-hits-uptown-funk-barbie-the-album-valerie-videos-interview/"
+    }
+   ]
+  },
+  {
+   "id": "track_04",
+   "playlist_position": 4,
+   "title": "Amigo",
+   "artist": "Chef'Special",
+   "quiz_year": 2016,
+   "spotify_url": "https://open.spotify.com/track/3EgzTIZI6UlLMGrmRGiJ2C",
+   "year_note": "Single uit 2016; album Amigo uit 2017.",
+   "questions": [
+    {
+     "id": "track_04_q1",
+     "step": 1,
+     "category": "titel",
+     "question": "Hoe heet dit nummer?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Afraid of the Dark"
+      },
+      {
+       "id": "B",
+       "text": "Amigo"
+      },
+      {
+       "id": "C",
+       "text": "In Your Arms"
+      }
+     ],
+     "correct_option_id": "B",
+     "source_url": "https://open.spotify.com/track/3EgzTIZI6UlLMGrmRGiJ2C"
+    },
+    {
+     "id": "track_04_q2",
+     "step": 2,
+     "category": "artiest",
+     "question": "Van welke artiest of groep is deze uitvoering?",
+     "options": [
+      {
+       "id": "A",
+       "text": "DI-RECT"
+      },
+      {
+       "id": "B",
+       "text": "Chef'Special"
+      },
+      {
+       "id": "C",
+       "text": "Racoon"
+      }
+     ],
+     "correct_option_id": "B",
+     "source_url": "https://open.spotify.com/track/3EgzTIZI6UlLMGrmRGiJ2C"
+    },
+    {
+     "id": "track_04_q3",
+     "step": 3,
+     "category": "jaar",
+     "question": "Uit welk jaar komt deze versie oorspronkelijk?",
+     "options": [
+      {
+       "id": "A",
+       "text": "2021"
+      },
+      {
+       "id": "B",
+       "text": "2011"
+      },
+      {
+       "id": "C",
+       "text": "2016"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://www.npo3fm.nl/nieuws/3fm-nieuws/4a8172c1-dec6-4eaf-9fe3-ba081995d9a6/15-jaar-chefspecial-van-3fm-talent-tot-de-ziggo-dome"
+    },
+    {
+     "id": "track_04_q4",
+     "step": 4,
+     "category": "andere hit",
+     "question": "Maak hun bekende hit af: In Your …",
+     "options": [
+      {
+       "id": "A",
+       "text": "Dreams"
+      },
+      {
+       "id": "B",
+       "text": "Eyes"
+      },
+      {
+       "id": "C",
+       "text": "Arms"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://www.npo3fm.nl/nieuws/3fm-nieuws/4a8172c1-dec6-4eaf-9fe3-ba081995d9a6/15-jaar-chefspecial-van-3fm-talent-tot-de-ziggo-dome"
+    },
+    {
+     "id": "track_04_q5",
+     "step": 5,
+     "category": "achtergrond",
+     "question": "Uit welke stad komt Chef’Special?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Leiden"
+      },
+      {
+       "id": "B",
+       "text": "Alkmaar"
+      },
+      {
+       "id": "C",
+       "text": "Haarlem"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://www.npo3fm.nl/nieuws/5-essential-tracks/f1c519cf-da38-436e-ab76-e0abbf23975e/14-chef-special-in-de-spotlights"
+    },
+    {
+     "id": "track_04_q6",
+     "step": 6,
+     "category": "bandlid",
+     "question": "Wie is de zanger van Chef’Special?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Joshua Nolet"
+      },
+      {
+       "id": "B",
+       "text": "Marcel Veenendaal"
+      },
+      {
+       "id": "C",
+       "text": "Bart van der Weide"
+      }
+     ],
+     "correct_option_id": "A",
+     "source_url": "https://www.npo3fm.nl/nieuws/5-essential-tracks/f1c519cf-da38-436e-ab76-e0abbf23975e/14-chef-special-in-de-spotlights"
+    },
+    {
+     "id": "track_04_q7",
+     "step": 7,
+     "category": "ontstaan",
+     "question": "Voor wie schreef Joshua het nummer In Your Arms?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Zijn eerste vriendin"
+      },
+      {
+       "id": "B",
+       "text": "Zijn overleden vader"
+      },
+      {
+       "id": "C",
+       "text": "Zijn pasgeboren dochter"
+      }
+     ],
+     "correct_option_id": "B",
+     "source_url": "https://www.npo3fm.nl/nieuws/3fm-nieuws/4a8172c1-dec6-4eaf-9fe3-ba081995d9a6/15-jaar-chefspecial-van-3fm-talent-tot-de-ziggo-dome"
+    },
+    {
+     "id": "track_04_q8",
+     "step": 8,
+     "category": "samenwerking",
+     "question": "Met welke band toerde Chef’Special in 2016 door Amerika?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Twenty One Pilots"
+      },
+      {
+       "id": "B",
+       "text": "Imagine Dragons"
+      },
+      {
+       "id": "C",
+       "text": "Coldplay"
+      }
+     ],
+     "correct_option_id": "A",
+     "source_url": "https://www.npo3fm.nl/nieuws/5-essential-tracks/f1c519cf-da38-436e-ab76-e0abbf23975e/14-chef-special-in-de-spotlights"
+    }
+   ]
+  },
+  {
+   "id": "track_05",
+   "playlist_position": 5,
+   "title": "Bad Reputation",
+   "artist": "Joan Jett & the Blackhearts",
+   "quiz_year": 1980,
+   "spotify_url": "https://open.spotify.com/track/3VwCHFahYwyUSR0Rse4Boo",
+   "year_note": "Eerst op solodebuut Joan Jett (1980); heruitgave Bad Reputation (1981). Spotify noemt de Blackhearts, die later werden gevormd.",
+   "questions": [
+    {
+     "id": "track_05_q1",
+     "step": 1,
+     "category": "titel",
+     "question": "Hoe heet dit nummer?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Bad Reputation"
+      },
+      {
+       "id": "B",
+       "text": "Bad Romance"
+      },
+      {
+       "id": "C",
+       "text": "Bad Attitude"
+      }
+     ],
+     "correct_option_id": "A",
+     "source_url": "https://open.spotify.com/track/3VwCHFahYwyUSR0Rse4Boo"
+    },
+    {
+     "id": "track_05_q2",
+     "step": 2,
+     "category": "artiest",
+     "question": "Van welke artiest of groep is deze uitvoering?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Joan Jett & the Blackhearts"
+      },
+      {
+       "id": "B",
+       "text": "Blondie"
+      },
+      {
+       "id": "C",
+       "text": "Pat Benatar"
+      }
+     ],
+     "correct_option_id": "A",
+     "source_url": "https://open.spotify.com/track/3VwCHFahYwyUSR0Rse4Boo"
+    },
+    {
+     "id": "track_05_q3",
+     "step": 3,
+     "category": "jaar",
+     "question": "Uit welk jaar komt deze versie oorspronkelijk?",
+     "options": [
+      {
+       "id": "A",
+       "text": "1975"
+      },
+      {
+       "id": "B",
+       "text": "1985"
+      },
+      {
+       "id": "C",
+       "text": "1980"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://joanjettbadrep.com/Lyrics/jjbr.shtml"
+    },
+    {
+     "id": "track_05_q4",
+     "step": 4,
+     "category": "andere hit",
+     "question": "Maak Joans grootste hit af: I Love …",
+     "options": [
+      {
+       "id": "A",
+       "text": "Rock ’n’ Roll"
+      },
+      {
+       "id": "B",
+       "text": "To Dance"
+      },
+      {
+       "id": "C",
+       "text": "The Nightlife"
+      }
+     ],
+     "correct_option_id": "A",
+     "source_url": "https://www.allmusic.com/artist/mn0000137173"
+    },
+    {
+     "id": "track_05_q5",
+     "step": 5,
+     "category": "instrument",
+     "question": "Welk instrument speelt Joan zelf op het podium?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Saxofoon"
+      },
+      {
+       "id": "B",
+       "text": "Drums"
+      },
+      {
+       "id": "C",
+       "text": "Gitaar"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://www.allmusic.com/artist/mn0000137173"
+    },
+    {
+     "id": "track_05_q6",
+     "step": 6,
+     "category": "achtergrond",
+     "question": "In welke meidenrockband begon Joan haar carrière?",
+     "options": [
+      {
+       "id": "A",
+       "text": "The Runaways"
+      },
+      {
+       "id": "B",
+       "text": "The Go-Go’s"
+      },
+      {
+       "id": "C",
+       "text": "The Bangles"
+      }
+     ],
+     "correct_option_id": "A",
+     "source_url": "https://www.sonypictures.com/movies/therunaways"
+    },
+    {
+     "id": "track_05_q7",
+     "step": 7,
+     "category": "film",
+     "question": "Welke Twilight-actrice speelde Joan in The Runaways?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Jennifer Lawrence"
+      },
+      {
+       "id": "B",
+       "text": "Kristen Stewart"
+      },
+      {
+       "id": "C",
+       "text": "Emma Watson"
+      }
+     ],
+     "correct_option_id": "B",
+     "source_url": "https://www.sonypictures.com/movies/therunaways"
+    },
+    {
+     "id": "track_05_q8",
+     "step": 8,
+     "category": "ontstaan",
+     "question": "Wat deed Joan toen platenmaatschappijen haar debuut afwezen?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Een eigen label starten"
+      },
+      {
+       "id": "B",
+       "text": "Alleen nog covers zingen"
+      },
+      {
+       "id": "C",
+       "text": "Stoppen met optreden"
+      }
+     ],
+     "correct_option_id": "A",
+     "source_url": "https://www.allmusic.com/artist/mn0000137173"
+    }
+   ]
+  },
+  {
+   "id": "track_06",
+   "playlist_position": 6,
+   "title": "Sterrenstof",
+   "artist": "De Jeugd Van Tegenwoordig",
+   "quiz_year": 2010,
+   "spotify_url": "https://open.spotify.com/track/7D5vAulNfrQV6xEwzgH0OF",
+   "year_note": "Jaar uit de eerste uitgave bij deze artiest; geen afwijkende versie vastgesteld.",
+   "questions": [
+    {
+     "id": "track_06_q1",
+     "step": 1,
+     "category": "titel",
+     "question": "Hoe heet dit nummer?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Sterrennacht"
+      },
+      {
+       "id": "B",
+       "text": "Sterrenregen"
+      },
+      {
+       "id": "C",
+       "text": "Sterrenstof"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://open.spotify.com/track/7D5vAulNfrQV6xEwzgH0OF"
+    },
+    {
+     "id": "track_06_q2",
+     "step": 2,
+     "category": "artiest",
+     "question": "Van welke artiest of groep is deze uitvoering?",
+     "options": [
+      {
+       "id": "A",
+       "text": "De Kraaien"
+      },
+      {
+       "id": "B",
+       "text": "De Jeugd Van Tegenwoordig"
+      },
+      {
+       "id": "C",
+       "text": "Goldband"
+      }
+     ],
+     "correct_option_id": "B",
+     "source_url": "https://open.spotify.com/track/7D5vAulNfrQV6xEwzgH0OF"
+    },
+    {
+     "id": "track_06_q3",
+     "step": 3,
+     "category": "jaar",
+     "question": "Uit welk jaar komt deze versie oorspronkelijk?",
+     "options": [
+      {
+       "id": "A",
+       "text": "2015"
+      },
+      {
+       "id": "B",
+       "text": "2005"
+      },
+      {
+       "id": "C",
+       "text": "2010"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://www.bnnvara.nl/dewerelddraaitdoor/catalogus/gasten-archief/d/de-jeugd-van-tegenwoordig"
+    },
+    {
+     "id": "track_06_q4",
+     "step": 4,
+     "category": "andere hit",
+     "question": "Met welke hit brak de groep door?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Drank & Drugs"
+      },
+      {
+       "id": "B",
+       "text": "Het Land Van…"
+      },
+      {
+       "id": "C",
+       "text": "Watskeburt?!"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://www.npo3fm.nl/muziek/artiesten/d386879a-8330-4bde-a7d0-b20cabc14962/de-jeugd-van-tegenwoordig"
+    },
+    {
+     "id": "track_06_q5",
+     "step": 5,
+     "category": "achtergrond",
+     "question": "Uit welke stad komt De Jeugd van Tegenwoordig?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Den Haag"
+      },
+      {
+       "id": "B",
+       "text": "Rotterdam"
+      },
+      {
+       "id": "C",
+       "text": "Amsterdam"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://www.npo3fm.nl/muziek/artiesten/d386879a-8330-4bde-a7d0-b20cabc14962/de-jeugd-van-tegenwoordig"
+    },
+    {
+     "id": "track_06_q6",
+     "step": 6,
+     "category": "bandleden",
+     "question": "Hoeveel rappers staan vóór producer Bas Bron?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Twee"
+      },
+      {
+       "id": "B",
+       "text": "Drie"
+      },
+      {
+       "id": "C",
+       "text": "Vier"
+      }
+     ],
+     "correct_option_id": "B",
+     "source_url": "https://www.npo3fm.nl/muziek/artiesten/d386879a-8330-4bde-a7d0-b20cabc14962/de-jeugd-van-tegenwoordig"
+    },
+    {
+     "id": "track_06_q7",
+     "step": 7,
+     "category": "album",
+     "question": "Op welk album staat Sterrenstof?",
+     "options": [
+      {
+       "id": "A",
+       "text": "De Machine"
+      },
+      {
+       "id": "B",
+       "text": "De Lachende Derde"
+      },
+      {
+       "id": "C",
+       "text": "Parels voor de Zwijnen"
+      }
+     ],
+     "correct_option_id": "B",
+     "source_url": "https://www.bnnvara.nl/dewerelddraaitdoor/catalogus/gasten-archief/d/de-jeugd-van-tegenwoordig"
+    },
+    {
+     "id": "track_06_q8",
+     "step": 8,
+     "category": "achtergrond",
+     "question": "Welk bandlid maakte het kookboek Lekker Fred?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Willie Wartaal"
+      },
+      {
+       "id": "B",
+       "text": "Faberyayo"
+      },
+      {
+       "id": "C",
+       "text": "Vjèze Fur"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://www.bnnvara.nl/dewerelddraaitdoor/videos/kookboek-freddy-tratlehner-aka-vjeze-fur-lekker-fred"
+    }
+   ]
+  },
+  {
+   "id": "track_07",
+   "playlist_position": 7,
+   "title": "Ik Vind Je Lekker",
+   "artist": "De Kraaien",
+   "quiz_year": 2012,
+   "spotify_url": "https://open.spotify.com/track/5O1yy8u2uu63AuJyzCCIU5",
+   "year_note": "Jaar uit de eerste uitgave bij deze artiest; geen afwijkende versie vastgesteld.",
+   "questions": [
+    {
+     "id": "track_07_q1",
+     "step": 1,
+     "category": "titel",
+     "question": "Hoe heet dit nummer?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Ik Vind Je Lekker"
+      },
+      {
+       "id": "B",
+       "text": "Ik Vind Je Lief"
+      },
+      {
+       "id": "C",
+       "text": "Ik Vind Je Leuk"
+      }
+     ],
+     "correct_option_id": "A",
+     "source_url": "https://open.spotify.com/track/5O1yy8u2uu63AuJyzCCIU5"
+    },
+    {
+     "id": "track_07_q2",
+     "step": 2,
+     "category": "artiest",
+     "question": "Van welke artiest of groep is deze uitvoering?",
+     "options": [
+      {
+       "id": "A",
+       "text": "De Jeugd van Tegenwoordig"
+      },
+      {
+       "id": "B",
+       "text": "De Staat"
+      },
+      {
+       "id": "C",
+       "text": "De Kraaien"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://open.spotify.com/track/5O1yy8u2uu63AuJyzCCIU5"
+    },
+    {
+     "id": "track_07_q3",
+     "step": 3,
+     "category": "jaar",
+     "question": "Uit welk jaar komt deze versie oorspronkelijk?",
+     "options": [
+      {
+       "id": "A",
+       "text": "2017"
+      },
+      {
+       "id": "B",
+       "text": "2007"
+      },
+      {
+       "id": "C",
+       "text": "2012"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://www.top40.nl/nieuws-nieuws-vandaag-in-2012-hit-voor-de-kraaien"
+    },
+    {
+     "id": "track_07_q4",
+     "step": 4,
+     "category": "uiterlijk",
+     "question": "Wat dragen De Kraaien meestal voor hun gezicht?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Vogelmaskers"
+      },
+      {
+       "id": "B",
+       "text": "Duikbrillen"
+      },
+      {
+       "id": "C",
+       "text": "Gashelmen"
+      }
+     ],
+     "correct_option_id": "A",
+     "source_url": "https://www.nporadio2.nl/muziek/artiesten/aff88b8f-18c6-4be5-bbad-378eb0cfc89f/de-kraaien"
+    },
+    {
+     "id": "track_07_q5",
+     "step": 5,
+     "category": "achtergrond",
+     "question": "Uit welke stad komen De Kraaien?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Groningen"
+      },
+      {
+       "id": "B",
+       "text": "Den Haag"
+      },
+      {
+       "id": "C",
+       "text": "Eindhoven"
+      }
+     ],
+     "correct_option_id": "B",
+     "source_url": "https://www.top40.nl/nieuws-nieuws-vandaag-in-2012-hit-voor-de-kraaien"
+    },
+    {
+     "id": "track_07_q6",
+     "step": 6,
+     "category": "andere hit",
+     "question": "Maak hun andere bekende titel af: Pech…",
+     "options": [
+      {
+       "id": "A",
+       "text": "vogel"
+      },
+      {
+       "id": "B",
+       "text": "dag"
+      },
+      {
+       "id": "C",
+       "text": "strook"
+      }
+     ],
+     "correct_option_id": "A",
+     "source_url": "https://atbookings.com/boeken/de-kraaien/"
+    },
+    {
+     "id": "track_07_q7",
+     "step": 7,
+     "category": "cover",
+     "question": "Welke wereldhit parodieerden ze als Dat Gepijpzeik?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Get Lucky"
+      },
+      {
+       "id": "B",
+       "text": "Happy"
+      },
+      {
+       "id": "C",
+       "text": "Blurred Lines"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://www.top40.nl/nieuws-nieuws-vandaag-in-2012-hit-voor-de-kraaien"
+    },
+    {
+     "id": "track_07_q8",
+     "step": 8,
+     "category": "bandlid",
+     "question": "Onder welke artiestennaam treedt Seb van den Berg op?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Vjèze Fur"
+      },
+      {
+       "id": "B",
+       "text": "Willie Wartaal"
+      },
+      {
+       "id": "C",
+       "text": "Bernd Ganzebev"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://www.nporadio2.nl/muziek/artiesten/aff88b8f-18c6-4be5-bbad-378eb0cfc89f/de-kraaien"
+    }
+   ]
+  },
+  {
+   "id": "track_08",
+   "playlist_position": 8,
+   "title": "Chelsea Dagger",
+   "artist": "The Fratellis",
+   "quiz_year": 2006,
+   "spotify_url": "https://open.spotify.com/track/1bCmvezFg5MRcENzCGG1Cy",
+   "year_note": "Jaar uit de eerste uitgave bij deze artiest; geen afwijkende versie vastgesteld.",
+   "questions": [
+    {
+     "id": "track_08_q1",
+     "step": 1,
+     "category": "titel",
+     "question": "Hoe heet dit nummer?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Henrietta"
+      },
+      {
+       "id": "B",
+       "text": "Ruby"
+      },
+      {
+       "id": "C",
+       "text": "Chelsea Dagger"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://open.spotify.com/track/1bCmvezFg5MRcENzCGG1Cy"
+    },
+    {
+     "id": "track_08_q2",
+     "step": 2,
+     "category": "artiest",
+     "question": "Van welke artiest of groep is deze uitvoering?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Kaiser Chiefs"
+      },
+      {
+       "id": "B",
+       "text": "The Fratellis"
+      },
+      {
+       "id": "C",
+       "text": "Arctic Monkeys"
+      }
+     ],
+     "correct_option_id": "B",
+     "source_url": "https://open.spotify.com/track/1bCmvezFg5MRcENzCGG1Cy"
+    },
+    {
+     "id": "track_08_q3",
+     "step": 3,
+     "category": "jaar",
+     "question": "Uit welk jaar komt deze versie oorspronkelijk?",
+     "options": [
+      {
+       "id": "A",
+       "text": "2001"
+      },
+      {
+       "id": "B",
+       "text": "2011"
+      },
+      {
+       "id": "C",
+       "text": "2006"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://www.last.fm/music/The%2BFratellis/Chelsea%2BDagger"
+    },
+    {
+     "id": "track_08_q4",
+     "step": 4,
+     "category": "achtergrond",
+     "question": "Uit welke Schotse stad komen The Fratellis?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Glasgow"
+      },
+      {
+       "id": "B",
+       "text": "Aberdeen"
+      },
+      {
+       "id": "C",
+       "text": "Edinburgh"
+      }
+     ],
+     "correct_option_id": "A",
+     "source_url": "https://www.the-independent.com/arts-entertainment/music/features/the-fratellis-running-with-the-frat-pack-421686.html"
+    },
+    {
+     "id": "track_08_q5",
+     "step": 5,
+     "category": "sport",
+     "question": "Bij welke sport klinkt dit als goaltune van de Chicago Blackhawks?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Honkbal"
+      },
+      {
+       "id": "B",
+       "text": "IJshockey"
+      },
+      {
+       "id": "C",
+       "text": "Basketbal"
+      }
+     ],
+     "correct_option_id": "B",
+     "source_url": "https://en.wikipedia.org/wiki/Chelsea_Dagger"
+    },
+    {
+     "id": "track_08_q6",
+     "step": 6,
+     "category": "ontstaan",
+     "question": "Wie gebruikte Chelsea Dagger als artiestennaam?",
+     "options": [
+      {
+       "id": "A",
+       "text": "De zus van de drummer"
+      },
+      {
+       "id": "B",
+       "text": "De vrouw van de zanger"
+      },
+      {
+       "id": "C",
+       "text": "De moeder van de bassist"
+      }
+     ],
+     "correct_option_id": "B",
+     "source_url": "https://en.wikipedia.org/wiki/Chelsea_Dagger"
+    },
+    {
+     "id": "track_08_q7",
+     "step": 7,
+     "category": "ontstaan",
+     "question": "Wat voor optredens gaf zij onder die naam?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Goochelshows"
+      },
+      {
+       "id": "B",
+       "text": "Burlesque"
+      },
+      {
+       "id": "C",
+       "text": "Stand-upcomedy"
+      }
+     ],
+     "correct_option_id": "B",
+     "source_url": "https://en.wikipedia.org/wiki/Chelsea_Dagger"
+    },
+    {
+     "id": "track_08_q8",
+     "step": 8,
+     "category": "naam",
+     "question": "Op welke popnaam is Chelsea Dagger een woordgrap?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Britney Spears"
+      },
+      {
+       "id": "B",
+       "text": "Gwen Stefani"
+      },
+      {
+       "id": "C",
+       "text": "Christina Aguilera"
+      }
+     ],
+     "correct_option_id": "A",
+     "source_url": "https://en.wikipedia.org/wiki/Chelsea_Dagger"
+    }
+   ]
+  },
+  {
+   "id": "track_09",
+   "playlist_position": 9,
+   "title": "Gold on the Ceiling",
+   "artist": "The Black Keys",
+   "quiz_year": 2011,
+   "spotify_url": "https://open.spotify.com/track/54bO2CHOgGN44oWmAqib0I",
+   "year_note": "Eerst op El Camino (2011), single in 2012. De Spotify-track is een remaster uit 2021.",
+   "questions": [
+    {
+     "id": "track_09_q1",
+     "step": 1,
+     "category": "titel",
+     "question": "Hoe heet dit nummer?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Gold on the Ceiling"
+      },
+      {
+       "id": "B",
+       "text": "Gold in the Sky"
+      },
+      {
+       "id": "C",
+       "text": "Gold on the Floor"
+      }
+     ],
+     "correct_option_id": "A",
+     "source_url": "https://open.spotify.com/track/54bO2CHOgGN44oWmAqib0I"
+    },
+    {
+     "id": "track_09_q2",
+     "step": 2,
+     "category": "artiest",
+     "question": "Van welke artiest of groep is deze uitvoering?",
+     "options": [
+      {
+       "id": "A",
+       "text": "The Black Keys"
+      },
+      {
+       "id": "B",
+       "text": "The Black Crowes"
+      },
+      {
+       "id": "C",
+       "text": "The White Stripes"
+      }
+     ],
+     "correct_option_id": "A",
+     "source_url": "https://open.spotify.com/track/54bO2CHOgGN44oWmAqib0I"
+    },
+    {
+     "id": "track_09_q3",
+     "step": 3,
+     "category": "jaar",
+     "question": "Uit welk jaar komt deze versie oorspronkelijk?",
+     "options": [
+      {
+       "id": "A",
+       "text": "2006"
+      },
+      {
+       "id": "B",
+       "text": "2016"
+      },
+      {
+       "id": "C",
+       "text": "2011"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://www.nonesuch.com/journal/watch-black-keys-release-gold-ceiling-bbc-session-el-camino-10th-anniversary-deluxe-edition"
+    },
+    {
+     "id": "track_09_q4",
+     "step": 4,
+     "category": "bandleden",
+     "question": "Hoeveel vaste leden vormen The Black Keys?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Twee"
+      },
+      {
+       "id": "B",
+       "text": "Drie"
+      },
+      {
+       "id": "C",
+       "text": "Vier"
+      }
+     ],
+     "correct_option_id": "A",
+     "source_url": "https://www.krwg.org/2011-12-16/the-black-keys-on-world-cafe"
+    },
+    {
+     "id": "track_09_q5",
+     "step": 5,
+     "category": "andere hit",
+     "question": "Maak hun andere hit af: Lonely …",
+     "options": [
+      {
+       "id": "A",
+       "text": "Boy"
+      },
+      {
+       "id": "B",
+       "text": "Girl"
+      },
+      {
+       "id": "C",
+       "text": "Man"
+      }
+     ],
+     "correct_option_id": "A",
+     "source_url": "https://www.nonesuch.com/journal/watch-black-keys-release-gold-ceiling-bbc-session-el-camino-10th-anniversary-deluxe-edition"
+    },
+    {
+     "id": "track_09_q6",
+     "step": 6,
+     "category": "instrument",
+     "question": "Welke instrumenten vormen de kern van dit duo?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Bas en viool"
+      },
+      {
+       "id": "B",
+       "text": "Piano en trompet"
+      },
+      {
+       "id": "C",
+       "text": "Gitaar en drums"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://www.krwg.org/2011-12-16/the-black-keys-on-world-cafe"
+    },
+    {
+     "id": "track_09_q7",
+     "step": 7,
+     "category": "album",
+     "question": "Op welk album staat Gold on the Ceiling?",
+     "options": [
+      {
+       "id": "A",
+       "text": "El Camino"
+      },
+      {
+       "id": "B",
+       "text": "Brothers"
+      },
+      {
+       "id": "C",
+       "text": "Turn Blue"
+      }
+     ],
+     "correct_option_id": "A",
+     "source_url": "https://www.nonesuch.com/journal/watch-black-keys-release-gold-ceiling-bbc-session-el-camino-10th-anniversary-deluxe-edition"
+    },
+    {
+     "id": "track_09_q8",
+     "step": 8,
+     "category": "productie",
+     "question": "Welke producer werkte mee aan dit nummer?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Mark Ronson"
+      },
+      {
+       "id": "B",
+       "text": "Danger Mouse"
+      },
+      {
+       "id": "C",
+       "text": "Pharrell Williams"
+      }
+     ],
+     "correct_option_id": "B",
+     "source_url": "https://www.youtube.com/watch?v=8tPsaSPraks"
+    }
+   ]
+  },
+  {
+   "id": "track_10",
+   "playlist_position": 10,
+   "title": "Dancing in the Moonlight",
+   "artist": "Toploader",
+   "quiz_year": 2000,
+   "spotify_url": "https://open.spotify.com/track/3Fzlg5r1IjhLk2qRw667od",
+   "year_note": "Quizjaar 2000: de gedocumenteerde single-uitgave van Toploader. Sommige databases noemen 1999. Niet het jaar van King Harvest of Boffalongo.",
+   "questions": [
+    {
+     "id": "track_10_q1",
+     "step": 1,
+     "category": "titel",
+     "question": "Hoe heet dit nummer?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Dancing in the Dark"
+      },
+      {
+       "id": "B",
+       "text": "Dancing on the Ceiling"
+      },
+      {
+       "id": "C",
+       "text": "Dancing in the Moonlight"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://open.spotify.com/track/3Fzlg5r1IjhLk2qRw667od"
+    },
+    {
+     "id": "track_10_q2",
+     "step": 2,
+     "category": "artiest",
+     "question": "Van welke artiest of groep is deze uitvoering?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Toploader"
+      },
+      {
+       "id": "B",
+       "text": "Maroon 5"
+      },
+      {
+       "id": "C",
+       "text": "Train"
+      }
+     ],
+     "correct_option_id": "A",
+     "source_url": "https://open.spotify.com/track/3Fzlg5r1IjhLk2qRw667od"
+    },
+    {
+     "id": "track_10_q3",
+     "step": 3,
+     "category": "jaar",
+     "question": "In welk jaar verscheen Toploaders hit als single?",
+     "options": [
+      {
+       "id": "A",
+       "text": "2000"
+      },
+      {
+       "id": "B",
+       "text": "2005"
+      },
+      {
+       "id": "C",
+       "text": "1995"
+      }
+     ],
+     "correct_option_id": "A",
+     "source_url": "https://www.officialcharts.com/songs/toploader-dancing-in-the-moonlight/"
+    },
+    {
+     "id": "track_10_q4",
+     "step": 4,
+     "category": "titel",
+     "question": "Waarin wordt volgens de titel gedanst?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Kaarslicht"
+      },
+      {
+       "id": "B",
+       "text": "Maanlicht"
+      },
+      {
+       "id": "C",
+       "text": "Zonlicht"
+      }
+     ],
+     "correct_option_id": "B",
+     "source_url": "https://www.officialcharts.com/songs/toploader-dancing-in-the-moonlight/"
+    },
+    {
+     "id": "track_10_q5",
+     "step": 5,
+     "category": "instrument",
+     "question": "Welk instrument bespeelt zanger Joe Washbourn?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Piano"
+      },
+      {
+       "id": "B",
+       "text": "Drums"
+      },
+      {
+       "id": "C",
+       "text": "Trompet"
+      }
+     ],
+     "correct_option_id": "A",
+     "source_url": "https://www.youtube.com/watch?v=67CN8FOCc84"
+    },
+    {
+     "id": "track_10_q6",
+     "step": 6,
+     "category": "cover",
+     "question": "Welk Zweeds duo maakte later een dancehit van dit lied?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Icona Pop"
+      },
+      {
+       "id": "B",
+       "text": "Jubël"
+      },
+      {
+       "id": "C",
+       "text": "Galantis"
+      }
+     ],
+     "correct_option_id": "B",
+     "source_url": "https://www.smoothradio.com/features/the-story-of/dancing-in-the-moonlight-toploader-jubel-lyrics-meaning-video/"
+    },
+    {
+     "id": "track_10_q7",
+     "step": 7,
+     "category": "reclame",
+     "question": "Bij reclames met welke tv-kok werd deze versie gebruikt?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Gordon Ramsay"
+      },
+      {
+       "id": "B",
+       "text": "Nigella Lawson"
+      },
+      {
+       "id": "C",
+       "text": "Jamie Oliver"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://chart-watch.uk/james-blog/chart-rewind/found-that-soul-of-2001-part-three"
+    },
+    {
+     "id": "track_10_q8",
+     "step": 8,
+     "category": "samenwerking",
+     "question": "Voor welke rockband speelde Toploader in het oude Wembley-stadion?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Bon Jovi"
+      },
+      {
+       "id": "B",
+       "text": "Metallica"
+      },
+      {
+       "id": "C",
+       "text": "AC/DC"
+      }
+     ],
+     "correct_option_id": "A",
+     "source_url": "https://selective.agency/toploader/"
+    }
+   ]
+  },
+  {
+   "id": "track_11",
+   "playlist_position": 11,
+   "title": "Let's Get It Started",
+   "artist": "Black Eyed Peas",
+   "quiz_year": 2004,
+   "spotify_url": "https://open.spotify.com/track/4hfIVhq0F0zFUcrbecsYmo",
+   "year_note": "De versie met de titel Let’s Get It Started is uit 2004; de eerdere tekstversie op Elephunk uit 2003 telt hier niet mee.",
+   "questions": [
+    {
+     "id": "track_11_q1",
+     "step": 1,
+     "category": "titel",
+     "question": "Hoe heet dit nummer?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Let's Get It Started"
+      },
+      {
+       "id": "B",
+       "text": "Let’s Get Together"
+      },
+      {
+       "id": "C",
+       "text": "Let’s Get Loud"
+      }
+     ],
+     "correct_option_id": "A",
+     "source_url": "https://open.spotify.com/track/4hfIVhq0F0zFUcrbecsYmo"
+    },
+    {
+     "id": "track_11_q2",
+     "step": 2,
+     "category": "artiest",
+     "question": "Van welke artiest of groep is deze uitvoering?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Black Eyed Peas"
+      },
+      {
+       "id": "B",
+       "text": "Outkast"
+      },
+      {
+       "id": "C",
+       "text": "LMFAO"
+      }
+     ],
+     "correct_option_id": "A",
+     "source_url": "https://open.spotify.com/track/4hfIVhq0F0zFUcrbecsYmo"
+    },
+    {
+     "id": "track_11_q3",
+     "step": 3,
+     "category": "jaar",
+     "question": "Uit welk jaar komt deze versie oorspronkelijk?",
+     "options": [
+      {
+       "id": "A",
+       "text": "2004"
+      },
+      {
+       "id": "B",
+       "text": "2009"
+      },
+      {
+       "id": "C",
+       "text": "1999"
+      }
+     ],
+     "correct_option_id": "A",
+     "source_url": "https://music.apple.com/us/song/1445662716"
+    },
+    {
+     "id": "track_11_q4",
+     "step": 4,
+     "category": "andere hit",
+     "question": "Maak hun wereldhit af: I Gotta …",
+     "options": [
+      {
+       "id": "A",
+       "text": "Feeling"
+      },
+      {
+       "id": "B",
+       "text": "Reason"
+      },
+      {
+       "id": "C",
+       "text": "Dream"
+      }
+     ],
+     "correct_option_id": "A",
+     "source_url": "https://en.wikipedia.org/wiki/I_Gotta_Feeling"
+    },
+    {
+     "id": "track_11_q5",
+     "step": 5,
+     "category": "bandlid",
+     "question": "Welke zangeres hoorde bij de groep tijdens deze hit?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Gwen Stefani"
+      },
+      {
+       "id": "B",
+       "text": "Nicole Scherzinger"
+      },
+      {
+       "id": "C",
+       "text": "Fergie"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://www.onamrecords.com/artists/black-eyed-peas/discography/united-states/a-m-records/602498-628089/elephunk"
+    },
+    {
+     "id": "track_11_q6",
+     "step": 6,
+     "category": "bandlid",
+     "question": "Welke rapper hoort bij de Black Eyed Peas?",
+     "options": [
+      {
+       "id": "A",
+       "text": "will.i.am"
+      },
+      {
+       "id": "B",
+       "text": "Pitbull"
+      },
+      {
+       "id": "C",
+       "text": "Flo Rida"
+      }
+     ],
+     "correct_option_id": "A",
+     "source_url": "https://www.onamrecords.com/artists/black-eyed-peas/discography/united-states/a-m-records/602498-628089/elephunk"
+    },
+    {
+     "id": "track_11_q7",
+     "step": 7,
+     "category": "samenwerking",
+     "question": "Welke popster zingt mee op Where Is the Love?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Robbie Williams"
+      },
+      {
+       "id": "B",
+       "text": "Justin Timberlake"
+      },
+      {
+       "id": "C",
+       "text": "Bruno Mars"
+      }
+     ],
+     "correct_option_id": "B",
+     "source_url": "https://www.washingtonpost.com/archive/lifestyle/2004/04/09/black-eyed-peas-find-the-love/a7bad780-d85d-4327-aa05-35608b8174dd/"
+    },
+    {
+     "id": "track_11_q8",
+     "step": 8,
+     "category": "sport",
+     "question": "Voor play-offs in welke sport werd deze tekstversie gebruikt?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Honkbal"
+      },
+      {
+       "id": "B",
+       "text": "American football"
+      },
+      {
+       "id": "C",
+       "text": "Basketbal"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://www.allmusic.com/song/lets-get-it-started-mt0062893821"
+    }
+   ]
+  },
+  {
+   "id": "track_12",
+   "playlist_position": 12,
+   "title": "Black Betty",
+   "artist": "Ram Jam",
+   "quiz_year": 1977,
+   "spotify_url": "https://open.spotify.com/track/6kooDsorCpWVMGc994XjWN",
+   "year_note": "Jaar van Ram Jams uitvoering; niet van de veel oudere overgeleverde song.",
+   "questions": [
+    {
+     "id": "track_12_q1",
+     "step": 1,
+     "category": "titel",
+     "question": "Hoe heet dit nummer?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Black Beauty"
+      },
+      {
+       "id": "B",
+       "text": "Black Velvet"
+      },
+      {
+       "id": "C",
+       "text": "Black Betty"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://open.spotify.com/track/6kooDsorCpWVMGc994XjWN"
+    },
+    {
+     "id": "track_12_q2",
+     "step": 2,
+     "category": "artiest",
+     "question": "Van welke artiest of groep is deze uitvoering?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Ram Jam"
+      },
+      {
+       "id": "B",
+       "text": "ZZ Top"
+      },
+      {
+       "id": "C",
+       "text": "Lynyrd Skynyrd"
+      }
+     ],
+     "correct_option_id": "A",
+     "source_url": "https://open.spotify.com/track/6kooDsorCpWVMGc994XjWN"
+    },
+    {
+     "id": "track_12_q3",
+     "step": 3,
+     "category": "jaar",
+     "question": "Uit welk jaar komt deze versie oorspronkelijk?",
+     "options": [
+      {
+       "id": "A",
+       "text": "1982"
+      },
+      {
+       "id": "B",
+       "text": "1972"
+      },
+      {
+       "id": "C",
+       "text": "1977"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://www.allmusic.com/album/ram-jam-mw0000864246"
+    },
+    {
+     "id": "track_12_q4",
+     "step": 4,
+     "category": "tekst",
+     "question": "Welke kreet volgt steeds op Black Betty?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Bam-ba-lam"
+      },
+      {
+       "id": "B",
+       "text": "Na-na-hey"
+      },
+      {
+       "id": "C",
+       "text": "Sha-la-la"
+      }
+     ],
+     "correct_option_id": "A",
+     "source_url": "https://en.wikipedia.org/wiki/Black_Betty"
+    },
+    {
+     "id": "track_12_q5",
+     "step": 5,
+     "category": "instrument",
+     "question": "Welk instrument draagt de snelle rockriff?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Elektrische gitaar"
+      },
+      {
+       "id": "B",
+       "text": "Trompet"
+      },
+      {
+       "id": "C",
+       "text": "Accordeon"
+      }
+     ],
+     "correct_option_id": "A",
+     "source_url": "https://www.allmusic.com/album/ram-jam-mw0000864246"
+    },
+    {
+     "id": "track_12_q6",
+     "step": 6,
+     "category": "ontstaan",
+     "question": "Wat was Black Betty al vóór deze rockversie?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Een oud werklied"
+      },
+      {
+       "id": "B",
+       "text": "Een discoreclame"
+      },
+      {
+       "id": "C",
+       "text": "Een operaduet"
+      }
+     ],
+     "correct_option_id": "A",
+     "source_url": "https://www.loudersound.com/features/from-prison-to-the-world-the-improbable-story-of-ram-jams-anthem-black-betty"
+    },
+    {
+     "id": "track_12_q7",
+     "step": 7,
+     "category": "cover",
+     "question": "Welke Australische band scoorde later ook met Black Betty?",
+     "options": [
+      {
+       "id": "A",
+       "text": "INXS"
+      },
+      {
+       "id": "B",
+       "text": "Spiderbait"
+      },
+      {
+       "id": "C",
+       "text": "Midnight Oil"
+      }
+     ],
+     "correct_option_id": "B",
+     "source_url": "https://en.wikipedia.org/wiki/Black_Betty"
+    },
+    {
+     "id": "track_12_q8",
+     "step": 8,
+     "category": "andere hit",
+     "question": "Welke hit speelde Bill Bartlett eerder met The Lemon Pipers?",
+     "options": [
+      {
+       "id": "A",
+       "text": "My Generation"
+      },
+      {
+       "id": "B",
+       "text": "House of the Rising Sun"
+      },
+      {
+       "id": "C",
+       "text": "Green Tambourine"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://www.allmusic.com/album/ram-jam-mw0000864246"
+    }
+   ]
+  },
+  {
+   "id": "track_13",
+   "playlist_position": 13,
+   "title": "Thunderstruck",
+   "artist": "AC/DC",
+   "quiz_year": 1990,
+   "spotify_url": "https://open.spotify.com/track/52UWtKlYjZO3dHoRlWuz9S",
+   "year_note": "Oorspronkelijke single uit 1990; Spotify verwijst naar verzamelalbum Iron Man 2 (2010).",
+   "questions": [
+    {
+     "id": "track_13_q1",
+     "step": 1,
+     "category": "titel",
+     "question": "Hoe heet dit nummer?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Thunderstruck"
+      },
+      {
+       "id": "B",
+       "text": "Thunder Road"
+      },
+      {
+       "id": "C",
+       "text": "Thunder"
+      }
+     ],
+     "correct_option_id": "A",
+     "source_url": "https://open.spotify.com/track/52UWtKlYjZO3dHoRlWuz9S"
+    },
+    {
+     "id": "track_13_q2",
+     "step": 2,
+     "category": "artiest",
+     "question": "Van welke artiest of groep is deze uitvoering?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Metallica"
+      },
+      {
+       "id": "B",
+       "text": "AC/DC"
+      },
+      {
+       "id": "C",
+       "text": "Guns N’ Roses"
+      }
+     ],
+     "correct_option_id": "B",
+     "source_url": "https://open.spotify.com/track/52UWtKlYjZO3dHoRlWuz9S"
+    },
+    {
+     "id": "track_13_q3",
+     "step": 3,
+     "category": "jaar",
+     "question": "Uit welk jaar komt deze versie oorspronkelijk?",
+     "options": [
+      {
+       "id": "A",
+       "text": "1990"
+      },
+      {
+       "id": "B",
+       "text": "1995"
+      },
+      {
+       "id": "C",
+       "text": "1985"
+      }
+     ],
+     "correct_option_id": "A",
+     "source_url": "https://www.acdc.com/music/the-razors-edge/"
+    },
+    {
+     "id": "track_13_q4",
+     "step": 4,
+     "category": "andere hit",
+     "question": "Maak de AC/DC-hit af: Highway to …",
+     "options": [
+      {
+       "id": "A",
+       "text": "Hell"
+      },
+      {
+       "id": "B",
+       "text": "Home"
+      },
+      {
+       "id": "C",
+       "text": "Heaven"
+      }
+     ],
+     "correct_option_id": "A",
+     "source_url": "https://en.wikipedia.org/wiki/AC/DC"
+    },
+    {
+     "id": "track_13_q5",
+     "step": 5,
+     "category": "herkomst",
+     "question": "In welk land werd AC/DC opgericht?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Ierland"
+      },
+      {
+       "id": "B",
+       "text": "Canada"
+      },
+      {
+       "id": "C",
+       "text": "Australië"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://en.wikipedia.org/wiki/AC/DC"
+    },
+    {
+     "id": "track_13_q6",
+     "step": 6,
+     "category": "uiterlijk",
+     "question": "In welke outfit treedt Angus Young vaak op?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Ruimtepak"
+      },
+      {
+       "id": "B",
+       "text": "Schooluniform"
+      },
+      {
+       "id": "C",
+       "text": "Brandweerpak"
+      }
+     ],
+     "correct_option_id": "B",
+     "source_url": "https://en.wikipedia.org/wiki/AC/DC"
+    },
+    {
+     "id": "track_13_q7",
+     "step": 7,
+     "category": "naam",
+     "question": "Welke twee stroomsoorten betekenen de letters AC/DC?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Hoogspanning en laagspanning"
+      },
+      {
+       "id": "B",
+       "text": "Wisselstroom en gelijkstroom"
+      },
+      {
+       "id": "C",
+       "text": "Sterkstroom en zwakstroom"
+      }
+     ],
+     "correct_option_id": "B",
+     "source_url": "https://loudwire.com/acdc-band-name-meaning-how/"
+    },
+    {
+     "id": "track_13_q8",
+     "step": 8,
+     "category": "naam",
+     "question": "Op welk huishoudelijk apparaat zagen ze de naam AC/DC?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Een stofzuiger"
+      },
+      {
+       "id": "B",
+       "text": "Een naaimachine"
+      },
+      {
+       "id": "C",
+       "text": "Een broodrooster"
+      }
+     ],
+     "correct_option_id": "B",
+     "source_url": "https://loudwire.com/acdc-band-name-meaning-how/"
+    }
+   ]
+  },
+  {
+   "id": "track_14",
+   "playlist_position": 14,
+   "title": "Pour Some Sugar On Me",
+   "artist": "Def Leppard",
+   "quiz_year": 1987,
+   "spotify_url": "https://open.spotify.com/track/19j8rmYSA4qXCDPHKAtvNw",
+   "year_note": "Oorspronkelijk nummer uit 1987; Spotify bevat US Version / Live met exportjaar 1988.",
+   "questions": [
+    {
+     "id": "track_14_q1",
+     "step": 1,
+     "category": "titel",
+     "question": "Hoe heet dit nummer?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Pour Some Sugar On Me"
+      },
+      {
+       "id": "B",
+       "text": "Pour Some Love On Me"
+      },
+      {
+       "id": "C",
+       "text": "Pour Some Honey On Me"
+      }
+     ],
+     "correct_option_id": "A",
+     "source_url": "https://open.spotify.com/track/19j8rmYSA4qXCDPHKAtvNw"
+    },
+    {
+     "id": "track_14_q2",
+     "step": 2,
+     "category": "artiest",
+     "question": "Van welke artiest of groep is deze uitvoering?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Bon Jovi"
+      },
+      {
+       "id": "B",
+       "text": "Def Leppard"
+      },
+      {
+       "id": "C",
+       "text": "Aerosmith"
+      }
+     ],
+     "correct_option_id": "B",
+     "source_url": "https://open.spotify.com/track/19j8rmYSA4qXCDPHKAtvNw"
+    },
+    {
+     "id": "track_14_q3",
+     "step": 3,
+     "category": "jaar",
+     "question": "Uit welk jaar komt deze versie oorspronkelijk?",
+     "options": [
+      {
+       "id": "A",
+       "text": "1987"
+      },
+      {
+       "id": "B",
+       "text": "1992"
+      },
+      {
+       "id": "C",
+       "text": "1982"
+      }
+     ],
+     "correct_option_id": "A",
+     "source_url": "https://www.deflepparduk.com/7thseptember1987.html"
+    },
+    {
+     "id": "track_14_q4",
+     "step": 4,
+     "category": "titel",
+     "question": "Wat wil de zanger volgens de titel over zich heen?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Honing"
+      },
+      {
+       "id": "B",
+       "text": "Water"
+      },
+      {
+       "id": "C",
+       "text": "Suiker"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://www.deflepparduk.com/7thseptember1987.html"
+    },
+    {
+     "id": "track_14_q5",
+     "step": 5,
+     "category": "bandlid",
+     "question": "Met hoeveel armen speelt drummer Rick Allen?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Geen"
+      },
+      {
+       "id": "B",
+       "text": "Eén"
+      },
+      {
+       "id": "C",
+       "text": "Twee"
+      }
+     ],
+     "correct_option_id": "B",
+     "source_url": "https://www.howardstern.com/show/2019/03/26/video-def-leppard-performs-pour-some-sugar-me-previews-rock-hall-induction-ceremony-stern-show/"
+    },
+    {
+     "id": "track_14_q6",
+     "step": 6,
+     "category": "album",
+     "question": "Op welk album verscheen dit nummer?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Adrenalize"
+      },
+      {
+       "id": "B",
+       "text": "Pyromania"
+      },
+      {
+       "id": "C",
+       "text": "Hysteria"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://www.deflepparduk.com/7thseptember1987.html"
+    },
+    {
+     "id": "track_14_q7",
+     "step": 7,
+     "category": "achtergrond",
+     "question": "Uit welke Engelse staalstad komt Def Leppard?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Bristol"
+      },
+      {
+       "id": "B",
+       "text": "Liverpool"
+      },
+      {
+       "id": "C",
+       "text": "Sheffield"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://en.wikipedia.org/wiki/Def_Leppard"
+    },
+    {
+     "id": "track_14_q8",
+     "step": 8,
+     "category": "samenwerking",
+     "question": "Welke popster maakte met Def Leppard een CMT-concertspecial?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Taylor Swift"
+      },
+      {
+       "id": "B",
+       "text": "Miley Cyrus"
+      },
+      {
+       "id": "C",
+       "text": "Katy Perry"
+      }
+     ],
+     "correct_option_id": "A",
+     "source_url": "https://www.deflepparduk.com/def-leppard-tape-cmt-crossroads-with-taylor-swift.html"
+    }
+   ]
+  },
+  {
+   "id": "track_15",
+   "playlist_position": 15,
+   "title": "Bad Medicine",
+   "artist": "Bon Jovi",
+   "quiz_year": 1988,
+   "spotify_url": "https://open.spotify.com/track/72hcFp4tYkd3dbNA9dZ3Pv",
+   "year_note": "Jaar uit de eerste uitgave bij deze artiest; geen afwijkende versie vastgesteld.",
+   "questions": [
+    {
+     "id": "track_15_q1",
+     "step": 1,
+     "category": "titel",
+     "question": "Hoe heet dit nummer?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Bad Habit"
+      },
+      {
+       "id": "B",
+       "text": "Bad Medicine"
+      },
+      {
+       "id": "C",
+       "text": "Bad Company"
+      }
+     ],
+     "correct_option_id": "B",
+     "source_url": "https://open.spotify.com/track/72hcFp4tYkd3dbNA9dZ3Pv"
+    },
+    {
+     "id": "track_15_q2",
+     "step": 2,
+     "category": "artiest",
+     "question": "Van welke artiest of groep is deze uitvoering?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Europe"
+      },
+      {
+       "id": "B",
+       "text": "Def Leppard"
+      },
+      {
+       "id": "C",
+       "text": "Bon Jovi"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://open.spotify.com/track/72hcFp4tYkd3dbNA9dZ3Pv"
+    },
+    {
+     "id": "track_15_q3",
+     "step": 3,
+     "category": "jaar",
+     "question": "Uit welk jaar komt deze versie oorspronkelijk?",
+     "options": [
+      {
+       "id": "A",
+       "text": "1993"
+      },
+      {
+       "id": "B",
+       "text": "1988"
+      },
+      {
+       "id": "C",
+       "text": "1983"
+      }
+     ],
+     "correct_option_id": "B",
+     "source_url": "https://backstage.bonjovi.com/exhibits/new-jersey"
+    },
+    {
+     "id": "track_15_q4",
+     "step": 4,
+     "category": "andere hit",
+     "question": "Maak hun hit af: Livin’ on a …",
+     "options": [
+      {
+       "id": "A",
+       "text": "Highway"
+      },
+      {
+       "id": "B",
+       "text": "Prayer"
+      },
+      {
+       "id": "C",
+       "text": "Dream"
+      }
+     ],
+     "correct_option_id": "B",
+     "source_url": "https://desmondchild.com/the-number-ones-bon-jovis-livin-on-a-prayer/"
+    },
+    {
+     "id": "track_15_q5",
+     "step": 5,
+     "category": "bandlid",
+     "question": "Wie is de zanger van Bon Jovi?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Richie Sambora"
+      },
+      {
+       "id": "B",
+       "text": "Bryan Adams"
+      },
+      {
+       "id": "C",
+       "text": "Jon Bon Jovi"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://backstage.bonjovi.com/exhibits/new-jersey"
+    },
+    {
+     "id": "track_15_q6",
+     "step": 6,
+     "category": "album",
+     "question": "Welke Amerikaanse staat is ook de albumtitel van Bad Medicine?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Texas"
+      },
+      {
+       "id": "B",
+       "text": "California"
+      },
+      {
+       "id": "C",
+       "text": "New Jersey"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://backstage.bonjovi.com/exhibits/new-jersey"
+    },
+    {
+     "id": "track_15_q7",
+     "step": 7,
+     "category": "tekst",
+     "question": "Hoe heet het stel uit Livin’ on a Prayer?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Romeo en Julia"
+      },
+      {
+       "id": "B",
+       "text": "Jack en Diane"
+      },
+      {
+       "id": "C",
+       "text": "Tommy en Gina"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://desmondchild.com/the-number-ones-bon-jovis-livin-on-a-prayer/"
+    },
+    {
+     "id": "track_15_q8",
+     "step": 8,
+     "category": "instrument",
+     "question": "Welke gitarist gebruikte de talkbox in Livin’ on a Prayer?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Brian May"
+      },
+      {
+       "id": "B",
+       "text": "Richie Sambora"
+      },
+      {
+       "id": "C",
+       "text": "Slash"
+      }
+     ],
+     "correct_option_id": "B",
+     "source_url": "https://www.klpx.com/2025/08/05/bon-jovi-livin-on-a-prayer/"
+    }
+   ]
+  },
+  {
+   "id": "track_16",
+   "playlist_position": 16,
+   "title": "bad guy",
+   "artist": "Billie Eilish",
+   "quiz_year": 2019,
+   "spotify_url": "https://open.spotify.com/track/2Fxmhks0bxGSBdJ92vM42m",
+   "year_note": "Jaar uit de eerste uitgave bij deze artiest; geen afwijkende versie vastgesteld.",
+   "questions": [
+    {
+     "id": "track_16_q1",
+     "step": 1,
+     "category": "titel",
+     "question": "Hoe heet dit nummer?",
+     "options": [
+      {
+       "id": "A",
+       "text": "bad guy"
+      },
+      {
+       "id": "B",
+       "text": "bad girl"
+      },
+      {
+       "id": "C",
+       "text": "bad boy"
+      }
+     ],
+     "correct_option_id": "A",
+     "source_url": "https://open.spotify.com/track/2Fxmhks0bxGSBdJ92vM42m"
+    },
+    {
+     "id": "track_16_q2",
+     "step": 2,
+     "category": "artiest",
+     "question": "Van welke artiest of groep is deze uitvoering?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Billie Eilish"
+      },
+      {
+       "id": "B",
+       "text": "Olivia Rodrigo"
+      },
+      {
+       "id": "C",
+       "text": "Lorde"
+      }
+     ],
+     "correct_option_id": "A",
+     "source_url": "https://open.spotify.com/track/2Fxmhks0bxGSBdJ92vM42m"
+    },
+    {
+     "id": "track_16_q3",
+     "step": 3,
+     "category": "jaar",
+     "question": "Uit welk jaar komt deze versie oorspronkelijk?",
+     "options": [
+      {
+       "id": "A",
+       "text": "2014"
+      },
+      {
+       "id": "B",
+       "text": "2019"
+      },
+      {
+       "id": "C",
+       "text": "2024"
+      }
+     ],
+     "correct_option_id": "B",
+     "source_url": "https://www.universalmusic.ca/2019/03/29/billie-eilish-releases-debut-album-when-we-all-fall-asleep-where-do-we-go-new-single-and-video-for-bad-guy-today/"
+    },
+    {
+     "id": "track_16_q4",
+     "step": 4,
+     "category": "andere hit",
+     "question": "Maak Billies doorbraakhit af: Ocean …",
+     "options": [
+      {
+       "id": "A",
+       "text": "Waves"
+      },
+      {
+       "id": "B",
+       "text": "Blue"
+      },
+      {
+       "id": "C",
+       "text": "Eyes"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://www.coupdemainmagazine.com/billie-eilish/15189"
+    },
+    {
+     "id": "track_16_q5",
+     "step": 5,
+     "category": "samenwerking",
+     "question": "Welke familieband heeft Billie met producer Finneas?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Neef en nicht"
+      },
+      {
+       "id": "B",
+       "text": "Vader en dochter"
+      },
+      {
+       "id": "C",
+       "text": "Broer en zus"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://www.coupdemainmagazine.com/billie-eilish/15189"
+    },
+    {
+     "id": "track_16_q6",
+     "step": 6,
+     "category": "film",
+     "question": "Voor welke film zong Billie What Was I Made For?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Barbie"
+      },
+      {
+       "id": "B",
+       "text": "Frozen"
+      },
+      {
+       "id": "C",
+       "text": "Inside Out"
+      }
+     ],
+     "correct_option_id": "A",
+     "source_url": "https://www.officialcharts.com/songs/billie-eilish-what-was-i-made-for/"
+    },
+    {
+     "id": "track_16_q7",
+     "step": 7,
+     "category": "ontstaan",
+     "question": "Waar namen Billie en Finneas haar debuutalbum op?",
+     "options": [
+      {
+       "id": "A",
+       "text": "In een stadion"
+      },
+      {
+       "id": "B",
+       "text": "In een kerk"
+      },
+      {
+       "id": "C",
+       "text": "In hun ouderlijk huis"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://www.coupdemainmagazine.com/billie-eilish/15189"
+    },
+    {
+     "id": "track_16_q8",
+     "step": 8,
+     "category": "film",
+     "question": "Welke James Bond-titelsong zong Billie?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Writing’s on the Wall"
+      },
+      {
+       "id": "B",
+       "text": "Skyfall"
+      },
+      {
+       "id": "C",
+       "text": "No Time to Die"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://www.officialcharts.com/songs/billie-eilish-what-was-i-made-for/"
+    }
+   ]
+  },
+  {
+   "id": "track_17",
+   "playlist_position": 17,
+   "title": "Wake Me Up",
+   "artist": "Avicii",
+   "quiz_year": 2013,
+   "spotify_url": "https://open.spotify.com/track/0nrRP2bk19rLc0orkWPQk2",
+   "year_note": "Jaar uit de eerste uitgave bij deze artiest; geen afwijkende versie vastgesteld.",
+   "questions": [
+    {
+     "id": "track_17_q1",
+     "step": 1,
+     "category": "titel",
+     "question": "Hoe heet dit nummer?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Wake Me Up"
+      },
+      {
+       "id": "B",
+       "text": "Wake Me When It’s Over"
+      },
+      {
+       "id": "C",
+       "text": "Wake Me Up Before You Go-Go"
+      }
+     ],
+     "correct_option_id": "A",
+     "source_url": "https://open.spotify.com/track/0nrRP2bk19rLc0orkWPQk2"
+    },
+    {
+     "id": "track_17_q2",
+     "step": 2,
+     "category": "artiest",
+     "question": "Van welke artiest of groep is deze uitvoering?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Kygo"
+      },
+      {
+       "id": "B",
+       "text": "Avicii"
+      },
+      {
+       "id": "C",
+       "text": "Calvin Harris"
+      }
+     ],
+     "correct_option_id": "B",
+     "source_url": "https://open.spotify.com/track/0nrRP2bk19rLc0orkWPQk2"
+    },
+    {
+     "id": "track_17_q3",
+     "step": 3,
+     "category": "jaar",
+     "question": "Uit welk jaar komt deze versie oorspronkelijk?",
+     "options": [
+      {
+       "id": "A",
+       "text": "2013"
+      },
+      {
+       "id": "B",
+       "text": "2008"
+      },
+      {
+       "id": "C",
+       "text": "2018"
+      }
+     ],
+     "correct_option_id": "A",
+     "source_url": "https://en.wikipedia.org/wiki/Wake_Me_Up_%28Avicii_song%29"
+    },
+    {
+     "id": "track_17_q4",
+     "step": 4,
+     "category": "herkomst",
+     "question": "Uit welk land kwam Avicii?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Noorwegen"
+      },
+      {
+       "id": "B",
+       "text": "Zweden"
+      },
+      {
+       "id": "C",
+       "text": "Denemarken"
+      }
+     ],
+     "correct_option_id": "B",
+     "source_url": "https://en.wikipedia.org/wiki/Avicii"
+    },
+    {
+     "id": "track_17_q5",
+     "step": 5,
+     "category": "andere hit",
+     "question": "Welke andere bekende dancetrack is van Avicii?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Animals"
+      },
+      {
+       "id": "B",
+       "text": "Levels"
+      },
+      {
+       "id": "C",
+       "text": "Titanium"
+      }
+     ],
+     "correct_option_id": "B",
+     "source_url": "https://en.wikipedia.org/wiki/Avicii"
+    },
+    {
+     "id": "track_17_q6",
+     "step": 6,
+     "category": "samenwerking",
+     "question": "Wie zingt de vocalen van Wake Me Up?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Aloe Blacc"
+      },
+      {
+       "id": "B",
+       "text": "Pharrell Williams"
+      },
+      {
+       "id": "C",
+       "text": "John Legend"
+      }
+     ],
+     "correct_option_id": "A",
+     "source_url": "https://en.wikipedia.org/wiki/Wake_Me_Up_%28Avicii_song%29"
+    },
+    {
+     "id": "track_17_q7",
+     "step": 7,
+     "category": "naam",
+     "question": "Wat was Avicii’s echte naam?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Timmy Trumpet"
+      },
+      {
+       "id": "B",
+       "text": "Tijs Verwest"
+      },
+      {
+       "id": "C",
+       "text": "Tim Bergling"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://en.wikipedia.org/wiki/Avicii"
+    },
+    {
+     "id": "track_17_q8",
+     "step": 8,
+     "category": "samenwerking",
+     "question": "Met welke band maakte Avicii A Sky Full of Stars?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Imagine Dragons"
+      },
+      {
+       "id": "B",
+       "text": "Coldplay"
+      },
+      {
+       "id": "C",
+       "text": "U2"
+      }
+     ],
+     "correct_option_id": "B",
+     "source_url": "https://en.wikipedia.org/wiki/Avicii"
+    }
+   ]
+  },
+  {
+   "id": "track_18",
+   "playlist_position": 18,
+   "title": "Shut Up and Dance",
+   "artist": "WALK THE MOON",
+   "quiz_year": 2014,
+   "spotify_url": "https://open.spotify.com/track/4kbj5MwxO1bq9wjT5g9HaA",
+   "year_note": "Jaar uit de eerste uitgave bij deze artiest; geen afwijkende versie vastgesteld.",
+   "questions": [
+    {
+     "id": "track_18_q1",
+     "step": 1,
+     "category": "titel",
+     "question": "Hoe heet dit nummer?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Shut Up and Kiss Me"
+      },
+      {
+       "id": "B",
+       "text": "Shut Up and Sing"
+      },
+      {
+       "id": "C",
+       "text": "Shut Up and Dance"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://open.spotify.com/track/4kbj5MwxO1bq9wjT5g9HaA"
+    },
+    {
+     "id": "track_18_q2",
+     "step": 2,
+     "category": "artiest",
+     "question": "Van welke artiest of groep is deze uitvoering?",
+     "options": [
+      {
+       "id": "A",
+       "text": "WALK THE MOON"
+      },
+      {
+       "id": "B",
+       "text": "OneRepublic"
+      },
+      {
+       "id": "C",
+       "text": "Imagine Dragons"
+      }
+     ],
+     "correct_option_id": "A",
+     "source_url": "https://open.spotify.com/track/4kbj5MwxO1bq9wjT5g9HaA"
+    },
+    {
+     "id": "track_18_q3",
+     "step": 3,
+     "category": "jaar",
+     "question": "Uit welk jaar komt deze versie oorspronkelijk?",
+     "options": [
+      {
+       "id": "A",
+       "text": "2014"
+      },
+      {
+       "id": "B",
+       "text": "2009"
+      },
+      {
+       "id": "C",
+       "text": "2019"
+      }
+     ],
+     "correct_option_id": "A",
+     "source_url": "https://www.irishtimes.com/culture/music/walk-the-moon-how-they-shut-up-and-danced-their-way-to-a-global-hit-1.2531331"
+    },
+    {
+     "id": "track_18_q4",
+     "step": 4,
+     "category": "titel",
+     "question": "Wat moet je volgens de titel doen?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Stil zijn en dansen"
+      },
+      {
+       "id": "B",
+       "text": "Stil zijn en slapen"
+      },
+      {
+       "id": "C",
+       "text": "Stil zijn en luisteren"
+      }
+     ],
+     "correct_option_id": "A",
+     "source_url": "https://www.pluggedin.com/track-reviews/shut-up-and-dance/"
+    },
+    {
+     "id": "track_18_q5",
+     "step": 5,
+     "category": "ontstaan",
+     "question": "Waar kreeg de zanger het idee voor het nummer?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Op een voetbalveld"
+      },
+      {
+       "id": "B",
+       "text": "Op een dansvloer"
+      },
+      {
+       "id": "C",
+       "text": "In een vliegtuig"
+      }
+     ],
+     "correct_option_id": "B",
+     "source_url": "https://www.irishtimes.com/culture/music/walk-the-moon-how-they-shut-up-and-danced-their-way-to-a-global-hit-1.2531331"
+    },
+    {
+     "id": "track_18_q6",
+     "step": 6,
+     "category": "ontstaan",
+     "question": "Welke kleur hadden de sneakers van het meisje dat hem inspireerde?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Groen"
+      },
+      {
+       "id": "B",
+       "text": "Blauw"
+      },
+      {
+       "id": "C",
+       "text": "Rood"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://www.irishtimes.com/culture/music/walk-the-moon-how-they-shut-up-and-danced-their-way-to-a-global-hit-1.2531331"
+    },
+    {
+     "id": "track_18_q7",
+     "step": 7,
+     "category": "tekst",
+     "question": "Welke Shakespeare-heldin noemt de zanger in de tekst?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Ophelia"
+      },
+      {
+       "id": "B",
+       "text": "Julia"
+      },
+      {
+       "id": "C",
+       "text": "Desdemona"
+      }
+     ],
+     "correct_option_id": "B",
+     "source_url": "https://www.pluggedin.com/track-reviews/shut-up-and-dance/"
+    },
+    {
+     "id": "track_18_q8",
+     "step": 8,
+     "category": "naam",
+     "question": "Een lied van welke band inspireerde de naam Walk the Moon?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Pink Floyd"
+      },
+      {
+       "id": "B",
+       "text": "Duran Duran"
+      },
+      {
+       "id": "C",
+       "text": "The Police"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://magazine.kenyon.edu/feature/cleared-for-liftoff/"
+    }
+   ]
+  },
+  {
+   "id": "track_19",
+   "playlist_position": 19,
+   "title": "Sweet Child O' Mine",
+   "artist": "Guns N' Roses",
+   "quiz_year": 1987,
+   "spotify_url": "https://open.spotify.com/track/7snQQk1zcKl8gZ92AnueZW",
+   "year_note": "Eerst op Appetite for Destruction (1987); de single werd in 1988 een hit.",
+   "questions": [
+    {
+     "id": "track_19_q1",
+     "step": 1,
+     "category": "titel",
+     "question": "Hoe heet dit nummer?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Sweet Love of Mine"
+      },
+      {
+       "id": "B",
+       "text": "Sweet Child O' Mine"
+      },
+      {
+       "id": "C",
+       "text": "Sweet Girl of Mine"
+      }
+     ],
+     "correct_option_id": "B",
+     "source_url": "https://open.spotify.com/track/7snQQk1zcKl8gZ92AnueZW"
+    },
+    {
+     "id": "track_19_q2",
+     "step": 2,
+     "category": "artiest",
+     "question": "Van welke artiest of groep is deze uitvoering?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Aerosmith"
+      },
+      {
+       "id": "B",
+       "text": "Bon Jovi"
+      },
+      {
+       "id": "C",
+       "text": "Guns N' Roses"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://open.spotify.com/track/7snQQk1zcKl8gZ92AnueZW"
+    },
+    {
+     "id": "track_19_q3",
+     "step": 3,
+     "category": "jaar",
+     "question": "Uit welk jaar komt deze versie oorspronkelijk?",
+     "options": [
+      {
+       "id": "A",
+       "text": "1982"
+      },
+      {
+       "id": "B",
+       "text": "1987"
+      },
+      {
+       "id": "C",
+       "text": "1992"
+      }
+     ],
+     "correct_option_id": "B",
+     "source_url": "https://stereogum.com/2148494/the-number-ones-guns-n-roses-sweet-child-o-mine/columns/the-number-ones"
+    },
+    {
+     "id": "track_19_q4",
+     "step": 4,
+     "category": "bandlid",
+     "question": "Welke gitarist speelt de beroemde opening?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Slash"
+      },
+      {
+       "id": "B",
+       "text": "Eddie Van Halen"
+      },
+      {
+       "id": "C",
+       "text": "Brian May"
+      }
+     ],
+     "correct_option_id": "A",
+     "source_url": "https://www.sjbc.wandsworth.sch.uk/_site/data/files/users/y11-gcse-pdf-files/FB21E8B1D11CB16D5B99A48FBD3AA722.pdf"
+    },
+    {
+     "id": "track_19_q5",
+     "step": 5,
+     "category": "bandlid",
+     "question": "Wie is de zanger van Guns N’ Roses?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Steven Tyler"
+      },
+      {
+       "id": "B",
+       "text": "Vince Neil"
+      },
+      {
+       "id": "C",
+       "text": "Axl Rose"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://www.sjbc.wandsworth.sch.uk/_site/data/files/users/y11-gcse-pdf-files/FB21E8B1D11CB16D5B99A48FBD3AA722.pdf"
+    },
+    {
+     "id": "track_19_q6",
+     "step": 6,
+     "category": "andere hit",
+     "question": "Maak hun andere grote hit af: November …",
+     "options": [
+      {
+       "id": "A",
+       "text": "Dream"
+      },
+      {
+       "id": "B",
+       "text": "Night"
+      },
+      {
+       "id": "C",
+       "text": "Rain"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://en.wikipedia.org/wiki/Guns_N%27_Roses"
+    },
+    {
+     "id": "track_19_q7",
+     "step": 7,
+     "category": "ontstaan",
+     "question": "Voor wie schreef Axl de tekst van Sweet Child O’ Mine?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Zijn pasgeboren dochter"
+      },
+      {
+       "id": "B",
+       "text": "Zijn moeder"
+      },
+      {
+       "id": "C",
+       "text": "Zijn toenmalige vriendin"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://stereogum.com/2148494/the-number-ones-guns-n-roses-sweet-child-o-mine/columns/the-number-ones"
+    },
+    {
+     "id": "track_19_q8",
+     "step": 8,
+     "category": "achtergrond",
+     "question": "Haar vader zat in welk beroemd duo?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Hall & Oates"
+      },
+      {
+       "id": "B",
+       "text": "Simon & Garfunkel"
+      },
+      {
+       "id": "C",
+       "text": "The Everly Brothers"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://behindthesongfiles.com/songs/sweet-child-o-mine-guns-n-roses/"
+    }
+   ]
+  },
+  {
+   "id": "track_20",
+   "playlist_position": 20,
+   "title": "Are You Gonna Be My Girl",
+   "artist": "Jet",
+   "quiz_year": 2003,
+   "spotify_url": "https://open.spotify.com/track/72zZfHPYx43shcP3eKkYi5",
+   "year_note": "Jaar uit de eerste uitgave bij deze artiest; geen afwijkende versie vastgesteld.",
+   "questions": [
+    {
+     "id": "track_20_q1",
+     "step": 1,
+     "category": "titel",
+     "question": "Hoe heet dit nummer?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Are You Gonna Go My Way"
+      },
+      {
+       "id": "B",
+       "text": "Are You Gonna Be My Girl"
+      },
+      {
+       "id": "C",
+       "text": "Are You Gonna Be My Baby"
+      }
+     ],
+     "correct_option_id": "B",
+     "source_url": "https://open.spotify.com/track/72zZfHPYx43shcP3eKkYi5"
+    },
+    {
+     "id": "track_20_q2",
+     "step": 2,
+     "category": "artiest",
+     "question": "Van welke artiest of groep is deze uitvoering?",
+     "options": [
+      {
+       "id": "A",
+       "text": "The Hives"
+      },
+      {
+       "id": "B",
+       "text": "Jet"
+      },
+      {
+       "id": "C",
+       "text": "The Strokes"
+      }
+     ],
+     "correct_option_id": "B",
+     "source_url": "https://open.spotify.com/track/72zZfHPYx43shcP3eKkYi5"
+    },
+    {
+     "id": "track_20_q3",
+     "step": 3,
+     "category": "jaar",
+     "question": "Uit welk jaar komt deze versie oorspronkelijk?",
+     "options": [
+      {
+       "id": "A",
+       "text": "1998"
+      },
+      {
+       "id": "B",
+       "text": "2008"
+      },
+      {
+       "id": "C",
+       "text": "2003"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://ipodhistory.com/ipod-advertising/are-you-gonna-be-my-girl-by-jet/"
+    },
+    {
+     "id": "track_20_q4",
+     "step": 4,
+     "category": "herkomst",
+     "question": "Uit welk land komt Jet?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Nieuw-Zeeland"
+      },
+      {
+       "id": "B",
+       "text": "Australië"
+      },
+      {
+       "id": "C",
+       "text": "Canada"
+      }
+     ],
+     "correct_option_id": "B",
+     "source_url": "https://www.abc.net.au/news/2004-07-17/commercial-helps-jet-fly-high/2010828"
+    },
+    {
+     "id": "track_20_q5",
+     "step": 5,
+     "category": "reclame",
+     "question": "Welk Apple-apparaat kreeg een reclame met dit nummer?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Apple Watch"
+      },
+      {
+       "id": "B",
+       "text": "iPod"
+      },
+      {
+       "id": "C",
+       "text": "iPad"
+      }
+     ],
+     "correct_option_id": "B",
+     "source_url": "https://www.abc.net.au/news/2004-07-17/commercial-helps-jet-fly-high/2010828"
+    },
+    {
+     "id": "track_20_q6",
+     "step": 6,
+     "category": "bandleden",
+     "question": "Welke familieband hebben zanger Nic en drummer Chris Cester?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Broers"
+      },
+      {
+       "id": "B",
+       "text": "Neven"
+      },
+      {
+       "id": "C",
+       "text": "Vader en zoon"
+      }
+     ],
+     "correct_option_id": "A",
+     "source_url": "https://www.abc.net.au/news/2004-07-17/commercial-helps-jet-fly-high/2010828"
+    },
+    {
+     "id": "track_20_q7",
+     "step": 7,
+     "category": "album",
+     "question": "Hoe heet Jets debuutalbum met dit nummer?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Get Ready"
+      },
+      {
+       "id": "B",
+       "text": "Get Back"
+      },
+      {
+       "id": "C",
+       "text": "Get Born"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://ipodhistory.com/ipod-advertising/are-you-gonna-be-my-girl-by-jet/"
+    },
+    {
+     "id": "track_20_q8",
+     "step": 8,
+     "category": "naam",
+     "question": "De bandnaam Jet komt van een lied van welke ex-Beatle?",
+     "options": [
+      {
+       "id": "A",
+       "text": "George Harrison"
+      },
+      {
+       "id": "B",
+       "text": "John Lennon"
+      },
+      {
+       "id": "C",
+       "text": "Paul McCartney"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://en.wikipedia.org/wiki/Jet_%28band%29"
+    }
+   ]
+  },
+  {
+   "id": "track_21",
+   "playlist_position": 21,
+   "title": "Without Me",
+   "artist": "Eminem",
+   "quiz_year": 2002,
+   "spotify_url": "https://open.spotify.com/track/7lQ8MOhq6IN2w8EYcFNSUk",
+   "year_note": "Jaar uit de eerste uitgave bij deze artiest; geen afwijkende versie vastgesteld.",
+   "questions": [
+    {
+     "id": "track_21_q1",
+     "step": 1,
+     "category": "titel",
+     "question": "Hoe heet dit nummer?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Without Me"
+      },
+      {
+       "id": "B",
+       "text": "Without You"
+      },
+      {
+       "id": "C",
+       "text": "Without Us"
+      }
+     ],
+     "correct_option_id": "A",
+     "source_url": "https://open.spotify.com/track/7lQ8MOhq6IN2w8EYcFNSUk"
+    },
+    {
+     "id": "track_21_q2",
+     "step": 2,
+     "category": "artiest",
+     "question": "Van welke artiest of groep is deze uitvoering?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Vanilla Ice"
+      },
+      {
+       "id": "B",
+       "text": "Eminem"
+      },
+      {
+       "id": "C",
+       "text": "50 Cent"
+      }
+     ],
+     "correct_option_id": "B",
+     "source_url": "https://open.spotify.com/track/7lQ8MOhq6IN2w8EYcFNSUk"
+    },
+    {
+     "id": "track_21_q3",
+     "step": 3,
+     "category": "jaar",
+     "question": "Uit welk jaar komt deze versie oorspronkelijk?",
+     "options": [
+      {
+       "id": "A",
+       "text": "2007"
+      },
+      {
+       "id": "B",
+       "text": "1997"
+      },
+      {
+       "id": "C",
+       "text": "2002"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://www.eminem.com/news/eminem-releases-20th-anniversary-expanded-edition-iconic-album-eminem-show/"
+    },
+    {
+     "id": "track_21_q4",
+     "step": 4,
+     "category": "andere hit",
+     "question": "Maak zijn andere hit af: The Real Slim …",
+     "options": [
+      {
+       "id": "A",
+       "text": "Crazy"
+      },
+      {
+       "id": "B",
+       "text": "Baby"
+      },
+      {
+       "id": "C",
+       "text": "Shady"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://www.eminem.com/news/eminem-releases-20th-anniversary-expanded-edition-iconic-album-eminem-show/"
+    },
+    {
+     "id": "track_21_q5",
+     "step": 5,
+     "category": "film",
+     "question": "In welke film speelt Eminem de hoofdrol?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Straight Outta Compton"
+      },
+      {
+       "id": "B",
+       "text": "Step Up"
+      },
+      {
+       "id": "C",
+       "text": "8 Mile"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://www.shadyrecords.com/artist/eminem-2/"
+    },
+    {
+     "id": "track_21_q6",
+     "step": 6,
+     "category": "samenwerking",
+     "question": "Welke producer hielp Eminem aan zijn grote doorbraak?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Kanye West"
+      },
+      {
+       "id": "B",
+       "text": "Dr. Dre"
+      },
+      {
+       "id": "C",
+       "text": "Jay-Z"
+      }
+     ],
+     "correct_option_id": "B",
+     "source_url": "https://www.detroithistorical.org/learn/online-research/encyclopedia-of-detroit/mathers-marshall-eminem"
+    },
+    {
+     "id": "track_21_q7",
+     "step": 7,
+     "category": "videoclip",
+     "question": "Op welke superheld lijkt Eminems pak in de clip?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Superman"
+      },
+      {
+       "id": "B",
+       "text": "Spider-Man"
+      },
+      {
+       "id": "C",
+       "text": "Robin"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://en.wikipedia.org/wiki/Without_Me_%28Eminem_song%29"
+    },
+    {
+     "id": "track_21_q8",
+     "step": 8,
+     "category": "naam",
+     "question": "Waarvan is de naam Eminem afgeleid?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Zijn bijnaam op school"
+      },
+      {
+       "id": "B",
+       "text": "Zijn initialen M en M"
+      },
+      {
+       "id": "C",
+       "text": "Zijn favoriete snoepjes"
+      }
+     ],
+     "correct_option_id": "B",
+     "source_url": "https://www.biography.com/musicians/eminem"
+    }
+   ]
+  },
+  {
+   "id": "track_22",
+   "playlist_position": 22,
+   "title": "Boom! Shake the Room",
+   "artist": "DJ Jazzy Jeff & The Fresh Prince",
+   "quiz_year": 1993,
+   "spotify_url": "https://open.spotify.com/track/5ZDL1Ap2Mwhk5xhmQ41Ei2",
+   "year_note": "Jaar uit de eerste uitgave bij deze artiest; geen afwijkende versie vastgesteld.",
+   "questions": [
+    {
+     "id": "track_22_q1",
+     "step": 1,
+     "category": "titel",
+     "question": "Hoe heet dit nummer?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Boom! Shake the Floor"
+      },
+      {
+       "id": "B",
+       "text": "Boom! Shake the House"
+      },
+      {
+       "id": "C",
+       "text": "Boom! Shake the Room"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://open.spotify.com/track/5ZDL1Ap2Mwhk5xhmQ41Ei2"
+    },
+    {
+     "id": "track_22_q2",
+     "step": 2,
+     "category": "artiest",
+     "question": "Van welke artiest of groep is deze uitvoering?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Kris Kross"
+      },
+      {
+       "id": "B",
+       "text": "Run-D.M.C."
+      },
+      {
+       "id": "C",
+       "text": "DJ Jazzy Jeff & The Fresh Prince"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://open.spotify.com/track/5ZDL1Ap2Mwhk5xhmQ41Ei2"
+    },
+    {
+     "id": "track_22_q3",
+     "step": 3,
+     "category": "jaar",
+     "question": "Uit welk jaar komt deze versie oorspronkelijk?",
+     "options": [
+      {
+       "id": "A",
+       "text": "1993"
+      },
+      {
+       "id": "B",
+       "text": "1988"
+      },
+      {
+       "id": "C",
+       "text": "1998"
+      }
+     ],
+     "correct_option_id": "A",
+     "source_url": "https://en.wikipedia.org/wiki/Boom!_Shake_the_Room"
+    },
+    {
+     "id": "track_22_q4",
+     "step": 4,
+     "category": "naam",
+     "question": "Welke acteur is The Fresh Prince?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Eddie Murphy"
+      },
+      {
+       "id": "B",
+       "text": "Jamie Foxx"
+      },
+      {
+       "id": "C",
+       "text": "Will Smith"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://en.wikipedia.org/wiki/DJ_Jazzy_Jeff_%26_the_Fresh_Prince"
+    },
+    {
+     "id": "track_22_q5",
+     "step": 5,
+     "category": "televisie",
+     "question": "In welke sitcom speelde hij de hoofdrol?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Friends"
+      },
+      {
+       "id": "B",
+       "text": "The Fresh Prince of Bel-Air"
+      },
+      {
+       "id": "C",
+       "text": "Family Matters"
+      }
+     ],
+     "correct_option_id": "B",
+     "source_url": "https://en.wikipedia.org/wiki/DJ_Jazzy_Jeff_%26_the_Fresh_Prince"
+    },
+    {
+     "id": "track_22_q6",
+     "step": 6,
+     "category": "film",
+     "question": "Welke filmhit van Will Smith gaat over geheime alienjagers?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Men in Black"
+      },
+      {
+       "id": "B",
+       "text": "Wild Wild West"
+      },
+      {
+       "id": "C",
+       "text": "Bad Boys"
+      }
+     ],
+     "correct_option_id": "A",
+     "source_url": "https://en.wikipedia.org/wiki/Will_Smith"
+    },
+    {
+     "id": "track_22_q7",
+     "step": 7,
+     "category": "televisie",
+     "question": "Hoe heet DJ Jazzy Jeffs personage in The Fresh Prince?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Jazz"
+      },
+      {
+       "id": "B",
+       "text": "Carlton"
+      },
+      {
+       "id": "C",
+       "text": "Geoffrey"
+      }
+     ],
+     "correct_option_id": "A",
+     "source_url": "https://en.wikipedia.org/wiki/DJ_Jazzy_Jeff_%26_the_Fresh_Prince"
+    },
+    {
+     "id": "track_22_q8",
+     "step": 8,
+     "category": "muziekgeschiedenis",
+     "question": "Welke muziekprijs won het duo als eerste rapact?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Een Oscar"
+      },
+      {
+       "id": "B",
+       "text": "Een Tony"
+      },
+      {
+       "id": "C",
+       "text": "Een Grammy"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://mopop.emuseum.com/objects/72252/parents-just-dont-understand"
+    }
+   ]
+  },
+  {
+   "id": "track_23",
+   "playlist_position": 23,
+   "title": "Insane in the Brain",
+   "artist": "Cypress Hill",
+   "quiz_year": 1993,
+   "spotify_url": "https://open.spotify.com/track/1oTHteQbmJw15rPxPVXUTv",
+   "year_note": "Jaar uit de eerste uitgave bij deze artiest; geen afwijkende versie vastgesteld.",
+   "questions": [
+    {
+     "id": "track_23_q1",
+     "step": 1,
+     "category": "titel",
+     "question": "Hoe heet dit nummer?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Insane in the Rain"
+      },
+      {
+       "id": "B",
+       "text": "Insane in the Brain"
+      },
+      {
+       "id": "C",
+       "text": "Insane in the Game"
+      }
+     ],
+     "correct_option_id": "B",
+     "source_url": "https://open.spotify.com/track/1oTHteQbmJw15rPxPVXUTv"
+    },
+    {
+     "id": "track_23_q2",
+     "step": 2,
+     "category": "artiest",
+     "question": "Van welke artiest of groep is deze uitvoering?",
+     "options": [
+      {
+       "id": "A",
+       "text": "House of Pain"
+      },
+      {
+       "id": "B",
+       "text": "Wu-Tang Clan"
+      },
+      {
+       "id": "C",
+       "text": "Cypress Hill"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://open.spotify.com/track/1oTHteQbmJw15rPxPVXUTv"
+    },
+    {
+     "id": "track_23_q3",
+     "step": 3,
+     "category": "jaar",
+     "question": "Uit welk jaar komt deze versie oorspronkelijk?",
+     "options": [
+      {
+       "id": "A",
+       "text": "1988"
+      },
+      {
+       "id": "B",
+       "text": "1998"
+      },
+      {
+       "id": "C",
+       "text": "1993"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://www.soundonsound.com/techniques/classic-tracks-cypress-hill-insane-brain"
+    },
+    {
+     "id": "track_23_q4",
+     "step": 4,
+     "category": "genre",
+     "question": "Bij welk muziekgenre hoort Cypress Hill vooral?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Hiphop"
+      },
+      {
+       "id": "B",
+       "text": "Country"
+      },
+      {
+       "id": "C",
+       "text": "Reggae"
+      }
+     ],
+     "correct_option_id": "A",
+     "source_url": "https://www.soundonsound.com/techniques/classic-tracks-cypress-hill-insane-brain"
+    },
+    {
+     "id": "track_23_q5",
+     "step": 5,
+     "category": "televisie",
+     "question": "In welke tekenfilmserie verscheen Cypress Hill als zichzelf?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Family Guy"
+      },
+      {
+       "id": "B",
+       "text": "South Park"
+      },
+      {
+       "id": "C",
+       "text": "The Simpsons"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://cypresshill.com/2024/07/11/cypress-hill-make-28-year-old-simpsons-joke-come-true/"
+    },
+    {
+     "id": "track_23_q6",
+     "step": 6,
+     "category": "bandlid",
+     "question": "Welke rapper heeft de opvallend hoge, nasale stem?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Snoop Dogg"
+      },
+      {
+       "id": "B",
+       "text": "B-Real"
+      },
+      {
+       "id": "C",
+       "text": "Ice Cube"
+      }
+     ],
+     "correct_option_id": "B",
+     "source_url": "https://en.wikipedia.org/wiki/Cypress_Hill"
+    },
+    {
+     "id": "track_23_q7",
+     "step": 7,
+     "category": "samenwerking",
+     "question": "Met welk orkest maakte de band de tekenfilmgrap later waar?",
+     "options": [
+      {
+       "id": "A",
+       "text": "London Symphony Orchestra"
+      },
+      {
+       "id": "B",
+       "text": "Koninklijk Concertgebouworkest"
+      },
+      {
+       "id": "C",
+       "text": "Wiener Philharmoniker"
+      }
+     ],
+     "correct_option_id": "A",
+     "source_url": "https://cypresshill.com/2024/07/11/cypress-hill-make-28-year-old-simpsons-joke-come-true/"
+    },
+    {
+     "id": "track_23_q8",
+     "step": 8,
+     "category": "sample",
+     "question": "Van welke funklegende bevat deze track een sample?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Stevie Wonder"
+      },
+      {
+       "id": "B",
+       "text": "James Brown"
+      },
+      {
+       "id": "C",
+       "text": "Prince"
+      }
+     ],
+     "correct_option_id": "B",
+     "source_url": "https://www.soundonsound.com/techniques/classic-tracks-cypress-hill-insane-brain"
+    }
+   ]
+  },
+  {
+   "id": "track_24",
+   "playlist_position": 24,
+   "title": "Come Check This",
+   "artist": "FETISH",
+   "quiz_year": 2020,
+   "spotify_url": "https://open.spotify.com/track/3ImnbJHoSy5uUhC0ydBVI9",
+   "year_note": "De oorspronkelijke track heeft releasedatum 21 april 2020; latere digitale uitgaven noemen 2022.",
+   "questions": [
+    {
+     "id": "track_24_q1",
+     "step": 1,
+     "category": "titel",
+     "question": "Hoe heet dit nummer?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Come Get This"
+      },
+      {
+       "id": "B",
+       "text": "Come Try This"
+      },
+      {
+       "id": "C",
+       "text": "Come Check This"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://open.spotify.com/track/3ImnbJHoSy5uUhC0ydBVI9"
+    },
+    {
+     "id": "track_24_q2",
+     "step": 2,
+     "category": "artiest",
+     "question": "Van welke artiest of groep is deze uitvoering?",
+     "options": [
+      {
+       "id": "A",
+       "text": "FISHER"
+      },
+      {
+       "id": "B",
+       "text": "FETISH"
+      },
+      {
+       "id": "C",
+       "text": "MEDUZA"
+      }
+     ],
+     "correct_option_id": "B",
+     "source_url": "https://open.spotify.com/track/3ImnbJHoSy5uUhC0ydBVI9"
+    },
+    {
+     "id": "track_24_q3",
+     "step": 3,
+     "category": "jaar",
+     "question": "Uit welk jaar komt deze versie oorspronkelijk?",
+     "options": [
+      {
+       "id": "A",
+       "text": "2025"
+      },
+      {
+       "id": "B",
+       "text": "2015"
+      },
+      {
+       "id": "C",
+       "text": "2020"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://music.apple.com/us/song/1616229341"
+    },
+    {
+     "id": "track_24_q4",
+     "step": 4,
+     "category": "genre",
+     "question": "Bij welk genre hoort de muziek van FETISH?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Country"
+      },
+      {
+       "id": "B",
+       "text": "House"
+      },
+      {
+       "id": "C",
+       "text": "Reggae"
+      }
+     ],
+     "correct_option_id": "B",
+     "source_url": "https://www.insomniac.com/music/artists/fetish/"
+    },
+    {
+     "id": "track_24_q5",
+     "step": 5,
+     "category": "achtergrond",
+     "question": "Op welk videoplatform ging Come Check This viraal?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Dailymotion"
+      },
+      {
+       "id": "B",
+       "text": "Vimeo"
+      },
+      {
+       "id": "C",
+       "text": "TikTok"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://ra.co/dj/fetish/biography"
+    },
+    {
+     "id": "track_24_q6",
+     "step": 6,
+     "category": "achtergrond",
+     "question": "Welke Amerikaanse stad noemt zijn artiestenbio als thuisbasis?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Los Angeles"
+      },
+      {
+       "id": "B",
+       "text": "Boston"
+      },
+      {
+       "id": "C",
+       "text": "Detroit"
+      }
+     ],
+     "correct_option_id": "A",
+     "source_url": "https://www.insomniac.com/music/artists/fetish/"
+    },
+    {
+     "id": "track_24_q7",
+     "step": 7,
+     "category": "optreden",
+     "question": "Op het EDC-festival in welke gokstad trad FETISH op?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Las Vegas"
+      },
+      {
+       "id": "B",
+       "text": "Atlantic City"
+      },
+      {
+       "id": "C",
+       "text": "Macau"
+      }
+     ],
+     "correct_option_id": "A",
+     "source_url": "https://www.insomniac.com/music/artists/fetish/"
+    },
+    {
+     "id": "track_24_q8",
+     "step": 8,
+     "category": "samenwerking",
+     "question": "Welke Nederlandse dj noemt zijn bio als vroege supporter?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Armin van Buuren"
+      },
+      {
+       "id": "B",
+       "text": "Don Diablo"
+      },
+      {
+       "id": "C",
+       "text": "Hardwell"
+      }
+     ],
+     "correct_option_id": "B",
+     "source_url": "https://www.insomniac.com/music/artists/fetish/"
+    }
+   ]
+  },
+  {
+   "id": "track_25",
+   "playlist_position": 25,
+   "title": "ERICA",
+   "artist": "Jaden Bojsen",
+   "quiz_year": 2026,
+   "spotify_url": "https://open.spotify.com/track/41cCSE7FcZrHQSgMwxkesy",
+   "year_note": "Release 12 juni 2026 onafhankelijk bevestigd door Apple Music en de officiële artiestensite.",
+   "questions": [
+    {
+     "id": "track_25_q1",
+     "step": 1,
+     "category": "titel",
+     "question": "Hoe heet dit nummer?",
+     "options": [
+      {
+       "id": "A",
+       "text": "ANGELA"
+      },
+      {
+       "id": "B",
+       "text": "MONICA"
+      },
+      {
+       "id": "C",
+       "text": "ERICA"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://open.spotify.com/track/41cCSE7FcZrHQSgMwxkesy"
+    },
+    {
+     "id": "track_25_q2",
+     "step": 2,
+     "category": "artiest",
+     "question": "Van welke artiest of groep is deze uitvoering?",
+     "options": [
+      {
+       "id": "A",
+       "text": "David Guetta"
+      },
+      {
+       "id": "B",
+       "text": "HUGEL"
+      },
+      {
+       "id": "C",
+       "text": "Jaden Bojsen"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://open.spotify.com/track/41cCSE7FcZrHQSgMwxkesy"
+    },
+    {
+     "id": "track_25_q3",
+     "step": 3,
+     "category": "jaar",
+     "question": "Uit welk jaar komt deze versie oorspronkelijk?",
+     "options": [
+      {
+       "id": "A",
+       "text": "2026"
+      },
+      {
+       "id": "B",
+       "text": "2016"
+      },
+      {
+       "id": "C",
+       "text": "2021"
+      }
+     ],
+     "correct_option_id": "A",
+     "source_url": "https://music.apple.com/us/album/erica-single/6768413718"
+    },
+    {
+     "id": "track_25_q4",
+     "step": 4,
+     "category": "herkomst",
+     "question": "Uit welk land komt Jaden Bojsen?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Zweden"
+      },
+      {
+       "id": "B",
+       "text": "Oostenrijk"
+      },
+      {
+       "id": "C",
+       "text": "Duitsland"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://www.qobuz.com/gb-en/interpreter/jaden-bojsen/3936648"
+    },
+    {
+     "id": "track_25_q5",
+     "step": 5,
+     "category": "samenwerking",
+     "question": "Met welke dj bracht Jaden Let’s Go uit?",
+     "options": [
+      {
+       "id": "A",
+       "text": "David Guetta"
+      },
+      {
+       "id": "B",
+       "text": "Calvin Harris"
+      },
+      {
+       "id": "C",
+       "text": "Tiësto"
+      }
+     ],
+     "correct_option_id": "A",
+     "source_url": "https://www.jadenbojsen.live/"
+    },
+    {
+     "id": "track_25_q6",
+     "step": 6,
+     "category": "achtergrond",
+     "question": "Welke sport beoefent Jaden graag in Malibu?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Surfen"
+      },
+      {
+       "id": "B",
+       "text": "Schermen"
+      },
+      {
+       "id": "C",
+       "text": "Skiën"
+      }
+     ],
+     "correct_option_id": "A",
+     "source_url": "https://www.jadenbojsen.live/"
+    },
+    {
+     "id": "track_25_q7",
+     "step": 7,
+     "category": "achtergrond",
+     "question": "Waarmee trad Jaden op vóór zijn solocarrière als dj?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Een jazzorkest"
+      },
+      {
+       "id": "B",
+       "text": "Een boyband"
+      },
+      {
+       "id": "C",
+       "text": "Een punkduo"
+      }
+     ],
+     "correct_option_id": "B",
+     "source_url": "https://www.qobuz.com/gb-en/interpreter/jaden-bojsen/3936648"
+    },
+    {
+     "id": "track_25_q8",
+     "step": 8,
+     "category": "musical",
+     "question": "Welke Disney-held speelde hij als kind in een musical?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Aladdin"
+      },
+      {
+       "id": "B",
+       "text": "Simba"
+      },
+      {
+       "id": "C",
+       "text": "Tarzan"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://www.qobuz.com/gb-en/interpreter/jaden-bojsen/3936648"
+    }
+   ]
+  },
+  {
+   "id": "track_26",
+   "playlist_position": 26,
+   "title": "Don't Stop The Music",
+   "artist": "Rihanna",
+   "quiz_year": 2007,
+   "spotify_url": "https://open.spotify.com/track/0ByMNEPAPpOR5H69DVrTNy",
+   "year_note": "Nummer uit 2007; Spotify verwijst naar Good Girl Gone Bad: Reloaded (2008).",
+   "questions": [
+    {
+     "id": "track_26_q1",
+     "step": 1,
+     "category": "titel",
+     "question": "Hoe heet dit nummer?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Please Don’t Stop"
+      },
+      {
+       "id": "B",
+       "text": "Don't Stop The Music"
+      },
+      {
+       "id": "C",
+       "text": "Don’t Stop Me Now"
+      }
+     ],
+     "correct_option_id": "B",
+     "source_url": "https://open.spotify.com/track/0ByMNEPAPpOR5H69DVrTNy"
+    },
+    {
+     "id": "track_26_q2",
+     "step": 2,
+     "category": "artiest",
+     "question": "Van welke artiest of groep is deze uitvoering?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Kelly Rowland"
+      },
+      {
+       "id": "B",
+       "text": "Beyoncé"
+      },
+      {
+       "id": "C",
+       "text": "Rihanna"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://open.spotify.com/track/0ByMNEPAPpOR5H69DVrTNy"
+    },
+    {
+     "id": "track_26_q3",
+     "step": 3,
+     "category": "jaar",
+     "question": "Uit welk jaar komt deze versie oorspronkelijk?",
+     "options": [
+      {
+       "id": "A",
+       "text": "2007"
+      },
+      {
+       "id": "B",
+       "text": "2012"
+      },
+      {
+       "id": "C",
+       "text": "2002"
+      }
+     ],
+     "correct_option_id": "A",
+     "source_url": "https://en.wikipedia.org/wiki/Don%27t_Stop_the_Music_%28Rihanna_song%29"
+    },
+    {
+     "id": "track_26_q4",
+     "step": 4,
+     "category": "andere hit",
+     "question": "Welke hit van Rihanna heeft een paraplu als titel?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Disturbia"
+      },
+      {
+       "id": "B",
+       "text": "Diamonds"
+      },
+      {
+       "id": "C",
+       "text": "Umbrella"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://www.biography.com/musicians/rihanna"
+    },
+    {
+     "id": "track_26_q5",
+     "step": 5,
+     "category": "herkomst",
+     "question": "Van welk Caribisch eiland komt Rihanna?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Jamaica"
+      },
+      {
+       "id": "B",
+       "text": "Barbados"
+      },
+      {
+       "id": "C",
+       "text": "Cuba"
+      }
+     ],
+     "correct_option_id": "B",
+     "source_url": "https://www.biography.com/musicians/rihanna"
+    },
+    {
+     "id": "track_26_q6",
+     "step": 6,
+     "category": "achtergrond",
+     "question": "Hoe heet Rihanna’s cosmeticamerk?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Kylie Cosmetics"
+      },
+      {
+       "id": "B",
+       "text": "Fenty Beauty"
+      },
+      {
+       "id": "C",
+       "text": "Rare Beauty"
+      }
+     ],
+     "correct_option_id": "B",
+     "source_url": "https://www.allmusic.com/artist/mn0000367188"
+    },
+    {
+     "id": "track_26_q7",
+     "step": 7,
+     "category": "samenwerking",
+     "question": "Met welke band zingt Rihanna Princess of China?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Maroon 5"
+      },
+      {
+       "id": "B",
+       "text": "OneRepublic"
+      },
+      {
+       "id": "C",
+       "text": "Coldplay"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://www.biography.com/musicians/rihanna"
+    },
+    {
+     "id": "track_26_q8",
+     "step": 8,
+     "category": "sample",
+     "question": "Van welke wereldster hoor je hier een bekende vocale sample?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Michael Jackson"
+      },
+      {
+       "id": "B",
+       "text": "Prince"
+      },
+      {
+       "id": "C",
+       "text": "Lionel Richie"
+      }
+     ],
+     "correct_option_id": "A",
+     "source_url": "https://en.wikipedia.org/wiki/Don%27t_Stop_the_Music_%28Rihanna_song%29"
+    }
+   ]
+  },
+  {
+   "id": "track_27",
+   "playlist_position": 27,
+   "title": "Radar Love",
+   "artist": "Golden Earring",
+   "quiz_year": 1973,
+   "spotify_url": "https://open.spotify.com/track/4Zau4QvgyxWiWQ5KQrwL43",
+   "year_note": "Oorspronkelijke uitgave uit 1973; export verwijst naar een verzamelalbum uit 2008.",
+   "questions": [
+    {
+     "id": "track_27_q1",
+     "step": 1,
+     "category": "titel",
+     "question": "Hoe heet dit nummer?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Radio Love"
+      },
+      {
+       "id": "B",
+       "text": "Radar Love"
+      },
+      {
+       "id": "C",
+       "text": "Radar Heart"
+      }
+     ],
+     "correct_option_id": "B",
+     "source_url": "https://open.spotify.com/track/4Zau4QvgyxWiWQ5KQrwL43"
+    },
+    {
+     "id": "track_27_q2",
+     "step": 2,
+     "category": "artiest",
+     "question": "Van welke artiest of groep is deze uitvoering?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Focus"
+      },
+      {
+       "id": "B",
+       "text": "Shocking Blue"
+      },
+      {
+       "id": "C",
+       "text": "Golden Earring"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://open.spotify.com/track/4Zau4QvgyxWiWQ5KQrwL43"
+    },
+    {
+     "id": "track_27_q3",
+     "step": 3,
+     "category": "jaar",
+     "question": "Uit welk jaar komt deze versie oorspronkelijk?",
+     "options": [
+      {
+       "id": "A",
+       "text": "1973"
+      },
+      {
+       "id": "B",
+       "text": "1978"
+      },
+      {
+       "id": "C",
+       "text": "1968"
+      }
+     ],
+     "correct_option_id": "A",
+     "source_url": "https://golden-earring.nl/discography/the-devil-made-us-do-it/"
+    },
+    {
+     "id": "track_27_q4",
+     "step": 4,
+     "category": "achtergrond",
+     "question": "Uit welke stad komt Golden Earring?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Amsterdam"
+      },
+      {
+       "id": "B",
+       "text": "Den Haag"
+      },
+      {
+       "id": "C",
+       "text": "Rotterdam"
+      }
+     ],
+     "correct_option_id": "B",
+     "source_url": "https://en.wikipedia.org/wiki/Golden_Earring"
+    },
+    {
+     "id": "track_27_q5",
+     "step": 5,
+     "category": "andere hit",
+     "question": "Maak hun andere internationale hit af: Twilight …",
+     "options": [
+      {
+       "id": "A",
+       "text": "Night"
+      },
+      {
+       "id": "B",
+       "text": "Love"
+      },
+      {
+       "id": "C",
+       "text": "Zone"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://en.wikipedia.org/wiki/Golden_Earring"
+    },
+    {
+     "id": "track_27_q6",
+     "step": 6,
+     "category": "tekst",
+     "question": "Wat doet de verteller aan het begin van Radar Love?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Vliegen"
+      },
+      {
+       "id": "B",
+       "text": "Autorijden"
+      },
+      {
+       "id": "C",
+       "text": "Treinreizen"
+      }
+     ],
+     "correct_option_id": "B",
+     "source_url": "https://cs.uwaterloo.ca/~dtompkin/music/track/POWERTRK_004/POWERTRK_004-03.html"
+    },
+    {
+     "id": "track_27_q7",
+     "step": 7,
+     "category": "bandlid",
+     "question": "Wie is de drummer uit de klassieke bezetting?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Koen Herfst"
+      },
+      {
+       "id": "B",
+       "text": "Cesar Zuiderwijk"
+      },
+      {
+       "id": "C",
+       "text": "Han Bennink"
+      }
+     ],
+     "correct_option_id": "B",
+     "source_url": "https://en.wikipedia.org/wiki/Golden_Earring"
+    },
+    {
+     "id": "track_27_q8",
+     "step": 8,
+     "category": "tekst",
+     "question": "Welke zangeres hoort de verteller op de radio?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Dolly Parton"
+      },
+      {
+       "id": "B",
+       "text": "Brenda Lee"
+      },
+      {
+       "id": "C",
+       "text": "Tina Turner"
+      }
+     ],
+     "correct_option_id": "B",
+     "source_url": "https://cs.uwaterloo.ca/~dtompkin/music/track/POWERTRK_004/POWERTRK_004-03.html"
+    }
+   ]
+  },
+  {
+   "id": "track_28",
+   "playlist_position": 28,
+   "title": "Jailhouse Rock",
+   "artist": "Elvis Presley",
+   "quiz_year": 1957,
+   "spotify_url": "https://open.spotify.com/track/4gphxUgq0JSFv2BCLhNDiE",
+   "year_note": "Jaar uit de eerste uitgave bij deze artiest; geen afwijkende versie vastgesteld.",
+   "questions": [
+    {
+     "id": "track_28_q1",
+     "step": 1,
+     "category": "titel",
+     "question": "Hoe heet dit nummer?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Jailhouse Twist"
+      },
+      {
+       "id": "B",
+       "text": "Jailhouse Rock"
+      },
+      {
+       "id": "C",
+       "text": "Jailhouse Blues"
+      }
+     ],
+     "correct_option_id": "B",
+     "source_url": "https://open.spotify.com/track/4gphxUgq0JSFv2BCLhNDiE"
+    },
+    {
+     "id": "track_28_q2",
+     "step": 2,
+     "category": "artiest",
+     "question": "Van welke artiest of groep is deze uitvoering?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Elvis Presley"
+      },
+      {
+       "id": "B",
+       "text": "Chuck Berry"
+      },
+      {
+       "id": "C",
+       "text": "Little Richard"
+      }
+     ],
+     "correct_option_id": "A",
+     "source_url": "https://open.spotify.com/track/4gphxUgq0JSFv2BCLhNDiE"
+    },
+    {
+     "id": "track_28_q3",
+     "step": 3,
+     "category": "jaar",
+     "question": "Uit welk jaar komt deze versie oorspronkelijk?",
+     "options": [
+      {
+       "id": "A",
+       "text": "1957"
+      },
+      {
+       "id": "B",
+       "text": "1952"
+      },
+      {
+       "id": "C",
+       "text": "1962"
+      }
+     ],
+     "correct_option_id": "A",
+     "source_url": "https://www.elvisthemusic.com/music/jailhouse-rock/"
+    },
+    {
+     "id": "track_28_q4",
+     "step": 4,
+     "category": "naam",
+     "question": "Wat is Elvis’ bekendste bijnaam?",
+     "options": [
+      {
+       "id": "A",
+       "text": "The Prince"
+      },
+      {
+       "id": "B",
+       "text": "The King"
+      },
+      {
+       "id": "C",
+       "text": "The Boss"
+      }
+     ],
+     "correct_option_id": "B",
+     "source_url": "https://www.graceland.com/quick-facts"
+    },
+    {
+     "id": "track_28_q5",
+     "step": 5,
+     "category": "tekst",
+     "question": "Waar vindt het feest uit het lied plaats?",
+     "options": [
+      {
+       "id": "A",
+       "text": "In een school"
+      },
+      {
+       "id": "B",
+       "text": "In een ziekenhuis"
+      },
+      {
+       "id": "C",
+       "text": "In de gevangenis"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://catalog.afi.com/Catalog/moviedetails/52238"
+    },
+    {
+     "id": "track_28_q6",
+     "step": 6,
+     "category": "achtergrond",
+     "question": "Hoe heet Elvis’ beroemde huis?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Neverland"
+      },
+      {
+       "id": "B",
+       "text": "Graceland"
+      },
+      {
+       "id": "C",
+       "text": "Paisley Park"
+      }
+     ],
+     "correct_option_id": "B",
+     "source_url": "https://www.graceland.com/quick-facts"
+    },
+    {
+     "id": "track_28_q7",
+     "step": 7,
+     "category": "achtergrond",
+     "question": "In welk Europees land vervulde Elvis zijn dienstplicht?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Frankrijk"
+      },
+      {
+       "id": "B",
+       "text": "Duitsland"
+      },
+      {
+       "id": "C",
+       "text": "Italië"
+      }
+     ],
+     "correct_option_id": "B",
+     "source_url": "https://npgallery.nps.gov/NRHP/GetAsset/NRHP/91001585_text"
+    },
+    {
+     "id": "track_28_q8",
+     "step": 8,
+     "category": "achtergrond",
+     "question": "Wie was Elvis’ beroemde, in Nederland geboren manager?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Brian Epstein"
+      },
+      {
+       "id": "B",
+       "text": "Peter Grant"
+      },
+      {
+       "id": "C",
+       "text": "Colonel Tom Parker"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://en.wikipedia.org/wiki/Colonel_Tom_Parker"
+    }
+   ]
+  },
+  {
+   "id": "track_29",
+   "playlist_position": 29,
+   "title": "Come Together",
+   "artist": "The Beatles",
+   "quiz_year": 1969,
+   "spotify_url": "https://open.spotify.com/track/2EqlS6tkEnglzr7tkKAAYD",
+   "year_note": "Eerst verschenen in 1969; Spotify bevat de remaster uit 2009.",
+   "questions": [
+    {
+     "id": "track_29_q1",
+     "step": 1,
+     "category": "titel",
+     "question": "Hoe heet dit nummer?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Come Back"
+      },
+      {
+       "id": "B",
+       "text": "Come Along"
+      },
+      {
+       "id": "C",
+       "text": "Come Together"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://open.spotify.com/track/2EqlS6tkEnglzr7tkKAAYD"
+    },
+    {
+     "id": "track_29_q2",
+     "step": 2,
+     "category": "artiest",
+     "question": "Van welke artiest of groep is deze uitvoering?",
+     "options": [
+      {
+       "id": "A",
+       "text": "The Rolling Stones"
+      },
+      {
+       "id": "B",
+       "text": "The Beatles"
+      },
+      {
+       "id": "C",
+       "text": "The Kinks"
+      }
+     ],
+     "correct_option_id": "B",
+     "source_url": "https://open.spotify.com/track/2EqlS6tkEnglzr7tkKAAYD"
+    },
+    {
+     "id": "track_29_q3",
+     "step": 3,
+     "category": "jaar",
+     "question": "Uit welk jaar komt deze versie oorspronkelijk?",
+     "options": [
+      {
+       "id": "A",
+       "text": "1964"
+      },
+      {
+       "id": "B",
+       "text": "1974"
+      },
+      {
+       "id": "C",
+       "text": "1969"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://www.thebeatles.com/come-together-0"
+    },
+    {
+     "id": "track_29_q4",
+     "step": 4,
+     "category": "bandleden",
+     "question": "Hoeveel leden telde de klassieke Beatles-bezetting?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Vier"
+      },
+      {
+       "id": "B",
+       "text": "Drie"
+      },
+      {
+       "id": "C",
+       "text": "Vijf"
+      }
+     ],
+     "correct_option_id": "A",
+     "source_url": "https://en.wikipedia.org/wiki/The_Beatles"
+    },
+    {
+     "id": "track_29_q5",
+     "step": 5,
+     "category": "achtergrond",
+     "question": "Uit welke Engelse stad komen The Beatles?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Manchester"
+      },
+      {
+       "id": "B",
+       "text": "Liverpool"
+      },
+      {
+       "id": "C",
+       "text": "Birmingham"
+      }
+     ],
+     "correct_option_id": "B",
+     "source_url": "https://en.wikipedia.org/wiki/The_Beatles"
+    },
+    {
+     "id": "track_29_q6",
+     "step": 6,
+     "category": "bandlid",
+     "question": "Welke Beatle zingt de lead op Come Together?",
+     "options": [
+      {
+       "id": "A",
+       "text": "George Harrison"
+      },
+      {
+       "id": "B",
+       "text": "Paul McCartney"
+      },
+      {
+       "id": "C",
+       "text": "John Lennon"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://www.thebeatles.com/come-together-0"
+    },
+    {
+     "id": "track_29_q7",
+     "step": 7,
+     "category": "album",
+     "question": "Welk album opent met Come Together?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Revolver"
+      },
+      {
+       "id": "B",
+       "text": "Abbey Road"
+      },
+      {
+       "id": "C",
+       "text": "Rubber Soul"
+      }
+     ],
+     "correct_option_id": "B",
+     "source_url": "https://www.thebeatles.com/come-together-0"
+    },
+    {
+     "id": "track_29_q8",
+     "step": 8,
+     "category": "ontstaan",
+     "question": "Een tekstregel van welke rocklegende leidde tot een juridisch conflict?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Chuck Berry"
+      },
+      {
+       "id": "B",
+       "text": "Elvis Presley"
+      },
+      {
+       "id": "C",
+       "text": "Buddy Holly"
+      }
+     ],
+     "correct_option_id": "A",
+     "source_url": "https://www.thebeatles.com/come-together-0"
+    }
+   ]
+  },
+  {
+   "id": "track_30",
+   "playlist_position": 30,
+   "title": "(I Can't Get No) Satisfaction",
+   "artist": "The Rolling Stones",
+   "quiz_year": 1965,
+   "spotify_url": "https://open.spotify.com/track/2PzU4IB8Dr6mxV3lHuaG34",
+   "year_note": "Jaar uit de eerste uitgave bij deze artiest; geen afwijkende versie vastgesteld.",
+   "questions": [
+    {
+     "id": "track_30_q1",
+     "step": 1,
+     "category": "titel",
+     "question": "Hoe heet dit nummer?",
+     "options": [
+      {
+       "id": "A",
+       "text": "(I Can't Get No) Satisfaction"
+      },
+      {
+       "id": "B",
+       "text": "(I Can’t Get No) Attraction"
+      },
+      {
+       "id": "C",
+       "text": "(I Can’t Get No) Reaction"
+      }
+     ],
+     "correct_option_id": "A",
+     "source_url": "https://open.spotify.com/track/2PzU4IB8Dr6mxV3lHuaG34"
+    },
+    {
+     "id": "track_30_q2",
+     "step": 2,
+     "category": "artiest",
+     "question": "Van welke artiest of groep is deze uitvoering?",
+     "options": [
+      {
+       "id": "A",
+       "text": "The Beatles"
+      },
+      {
+       "id": "B",
+       "text": "The Who"
+      },
+      {
+       "id": "C",
+       "text": "The Rolling Stones"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://open.spotify.com/track/2PzU4IB8Dr6mxV3lHuaG34"
+    },
+    {
+     "id": "track_30_q3",
+     "step": 3,
+     "category": "jaar",
+     "question": "Uit welk jaar komt deze versie oorspronkelijk?",
+     "options": [
+      {
+       "id": "A",
+       "text": "1965"
+      },
+      {
+       "id": "B",
+       "text": "1960"
+      },
+      {
+       "id": "C",
+       "text": "1970"
+      }
+     ],
+     "correct_option_id": "A",
+     "source_url": "https://www.loc.gov/static/programs/national-recording-preservation-board/documents/Satisfaction.pdf"
+    },
+    {
+     "id": "track_30_q4",
+     "step": 4,
+     "category": "bandlid",
+     "question": "Wie is de zanger van The Rolling Stones?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Mick Jagger"
+      },
+      {
+       "id": "B",
+       "text": "Rod Stewart"
+      },
+      {
+       "id": "C",
+       "text": "Keith Richards"
+      }
+     ],
+     "correct_option_id": "A",
+     "source_url": "https://en.wikipedia.org/wiki/The_Rolling_Stones"
+    },
+    {
+     "id": "track_30_q5",
+     "step": 5,
+     "category": "andere hit",
+     "question": "Maak hun andere hit af: Paint It …",
+     "options": [
+      {
+       "id": "A",
+       "text": "Red"
+      },
+      {
+       "id": "B",
+       "text": "Black"
+      },
+      {
+       "id": "C",
+       "text": "Blue"
+      }
+     ],
+     "correct_option_id": "B",
+     "source_url": "https://en.wikipedia.org/wiki/The_Rolling_Stones"
+    },
+    {
+     "id": "track_30_q6",
+     "step": 6,
+     "category": "ontstaan",
+     "question": "Welke gitarist bedacht de riff van Satisfaction?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Pete Townshend"
+      },
+      {
+       "id": "B",
+       "text": "Keith Richards"
+      },
+      {
+       "id": "C",
+       "text": "Eric Clapton"
+      }
+     ],
+     "correct_option_id": "B",
+     "source_url": "https://www.loc.gov/static/programs/national-recording-preservation-board/documents/Satisfaction.pdf"
+    },
+    {
+     "id": "track_30_q7",
+     "step": 7,
+     "category": "ontstaan",
+     "question": "Wanneer kwam de riff volgens Keith Richards bij hem op?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Tijdens zijn slaap"
+      },
+      {
+       "id": "B",
+       "text": "Tijdens het autorijden"
+      },
+      {
+       "id": "C",
+       "text": "Tijdens een soundcheck"
+      }
+     ],
+     "correct_option_id": "A",
+     "source_url": "https://www.loc.gov/static/programs/national-recording-preservation-board/documents/Satisfaction.pdf"
+    },
+    {
+     "id": "track_30_q8",
+     "step": 8,
+     "category": "instrument",
+     "question": "Welk effect geeft de gitaar zijn ruwe, zoemende klank?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Fuzz"
+      },
+      {
+       "id": "B",
+       "text": "Chorus"
+      },
+      {
+       "id": "C",
+       "text": "Wah-wah"
+      }
+     ],
+     "correct_option_id": "A",
+     "source_url": "https://www.loc.gov/static/programs/national-recording-preservation-board/documents/Satisfaction.pdf"
+    }
+   ]
+  },
+  {
+   "id": "track_31",
+   "playlist_position": 31,
+   "title": "Crazy Little Thing Called Love",
+   "artist": "Queen",
+   "quiz_year": 1979,
+   "spotify_url": "https://open.spotify.com/track/7uON6DWIjXgmLQIfGsWXpV",
+   "year_note": "Single uit 1979; het album The Game kwam in 1980.",
+   "questions": [
+    {
+     "id": "track_31_q1",
+     "step": 1,
+     "category": "titel",
+     "question": "Hoe heet dit nummer?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Crazy Little Thing Called Rock"
+      },
+      {
+       "id": "B",
+       "text": "Crazy Little Thing Called Love"
+      },
+      {
+       "id": "C",
+       "text": "Crazy Little Thing Called Life"
+      }
+     ],
+     "correct_option_id": "B",
+     "source_url": "https://open.spotify.com/track/7uON6DWIjXgmLQIfGsWXpV"
+    },
+    {
+     "id": "track_31_q2",
+     "step": 2,
+     "category": "artiest",
+     "question": "Van welke artiest of groep is deze uitvoering?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Queen"
+      },
+      {
+       "id": "B",
+       "text": "Billy Joel"
+      },
+      {
+       "id": "C",
+       "text": "Elvis Presley"
+      }
+     ],
+     "correct_option_id": "A",
+     "source_url": "https://open.spotify.com/track/7uON6DWIjXgmLQIfGsWXpV"
+    },
+    {
+     "id": "track_31_q3",
+     "step": 3,
+     "category": "jaar",
+     "question": "Uit welk jaar komt deze versie oorspronkelijk?",
+     "options": [
+      {
+       "id": "A",
+       "text": "1979"
+      },
+      {
+       "id": "B",
+       "text": "1984"
+      },
+      {
+       "id": "C",
+       "text": "1974"
+      }
+     ],
+     "correct_option_id": "A",
+     "source_url": "https://www.allmusic.com/song/crazy-little-thing-called-love-mt0045336810"
+    },
+    {
+     "id": "track_31_q4",
+     "step": 4,
+     "category": "bandlid",
+     "question": "Wie is de zanger van Queen op deze opname?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Roger Taylor"
+      },
+      {
+       "id": "B",
+       "text": "Brian May"
+      },
+      {
+       "id": "C",
+       "text": "Freddie Mercury"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://www.queensongs.info/studio-info-page/crazy-little-thing-called-love"
+    },
+    {
+     "id": "track_31_q5",
+     "step": 5,
+     "category": "stijl",
+     "question": "Aan welke rock-’n-rollster doet de zangstijl sterk denken?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Elvis Presley"
+      },
+      {
+       "id": "B",
+       "text": "Bob Dylan"
+      },
+      {
+       "id": "C",
+       "text": "Bruce Springsteen"
+      }
+     ],
+     "correct_option_id": "A",
+     "source_url": "https://www.allmusic.com/song/crazy-little-thing-called-love-mt0045336810"
+    },
+    {
+     "id": "track_31_q6",
+     "step": 6,
+     "category": "instrument",
+     "question": "Welk instrument speelde Freddie zelf op deze studio-opname?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Drums"
+      },
+      {
+       "id": "B",
+       "text": "Saxofoon"
+      },
+      {
+       "id": "C",
+       "text": "Akoestische gitaar"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://www.queensongs.info/studio-info-page/crazy-little-thing-called-love"
+    },
+    {
+     "id": "track_31_q7",
+     "step": 7,
+     "category": "album",
+     "question": "Op welk Queen-album staat dit nummer?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Jazz"
+      },
+      {
+       "id": "B",
+       "text": "A Kind of Magic"
+      },
+      {
+       "id": "C",
+       "text": "The Game"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://www.allmusic.com/song/crazy-little-thing-called-love-mt0045336810"
+    },
+    {
+     "id": "track_31_q8",
+     "step": 8,
+     "category": "ontstaan",
+     "question": "Waar kreeg Freddie het idee voor dit nummer?",
+     "options": [
+      {
+       "id": "A",
+       "text": "In bad"
+      },
+      {
+       "id": "B",
+       "text": "In een lift"
+      },
+      {
+       "id": "C",
+       "text": "In de trein"
+      }
+     ],
+     "correct_option_id": "A",
+     "source_url": "https://www.allmusic.com/song/crazy-little-thing-called-love-mt0045336810"
+    }
+   ]
+  },
+  {
+   "id": "track_32",
+   "playlist_position": 32,
+   "title": "Don't Stop Me Now",
+   "artist": "Queen",
+   "quiz_year": 1978,
+   "spotify_url": "https://open.spotify.com/track/1NHWG8zxSEypSRF3UufrnO",
+   "year_note": "Eerst op Jazz (1978); single-uitgave in 1979. We vragen het eerste verschijningsjaar, niet het hitlijstjaar.",
+   "questions": [
+    {
+     "id": "track_32_q1",
+     "step": 1,
+     "category": "titel",
+     "question": "Hoe heet dit nummer?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Don't Stop Me Now"
+      },
+      {
+       "id": "B",
+       "text": "Don’t Stop Believin’"
+      },
+      {
+       "id": "C",
+       "text": "Don’t Stop the Music"
+      }
+     ],
+     "correct_option_id": "A",
+     "source_url": "https://open.spotify.com/track/1NHWG8zxSEypSRF3UufrnO"
+    },
+    {
+     "id": "track_32_q2",
+     "step": 2,
+     "category": "artiest",
+     "question": "Van welke artiest of groep is deze uitvoering?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Supertramp"
+      },
+      {
+       "id": "B",
+       "text": "Queen"
+      },
+      {
+       "id": "C",
+       "text": "Electric Light Orchestra"
+      }
+     ],
+     "correct_option_id": "B",
+     "source_url": "https://open.spotify.com/track/1NHWG8zxSEypSRF3UufrnO"
+    },
+    {
+     "id": "track_32_q3",
+     "step": 3,
+     "category": "jaar",
+     "question": "Uit welk jaar komt deze versie oorspronkelijk?",
+     "options": [
+      {
+       "id": "A",
+       "text": "1973"
+      },
+      {
+       "id": "B",
+       "text": "1978"
+      },
+      {
+       "id": "C",
+       "text": "1983"
+      }
+     ],
+     "correct_option_id": "B",
+     "source_url": "https://brianmay.com/queen-news/2026/09/dont-stop-me-now-why-queens-feel-good-anthem-just-wont-quit/"
+    },
+    {
+     "id": "track_32_q4",
+     "step": 4,
+     "category": "andere hit",
+     "question": "Maak de Queen-hit af: We Will …",
+     "options": [
+      {
+       "id": "A",
+       "text": "Love You"
+      },
+      {
+       "id": "B",
+       "text": "Find You"
+      },
+      {
+       "id": "C",
+       "text": "Rock You"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://www.queenonline.com/brian_may"
+    },
+    {
+     "id": "track_32_q5",
+     "step": 5,
+     "category": "tekst",
+     "question": "Met welk dier vergelijkt Freddie zich in de tekst?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Een tijger"
+      },
+      {
+       "id": "B",
+       "text": "Een adelaar"
+      },
+      {
+       "id": "C",
+       "text": "Een leeuw"
+      }
+     ],
+     "correct_option_id": "A",
+     "source_url": "https://thebandindex.com/band/queen/queen_7th_album"
+    },
+    {
+     "id": "track_32_q6",
+     "step": 6,
+     "category": "film",
+     "question": "In welke zombiekomedie klinkt dit nummer tijdens een gevecht?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Zombieland"
+      },
+      {
+       "id": "B",
+       "text": "Shaun of the Dead"
+      },
+      {
+       "id": "C",
+       "text": "Warm Bodies"
+      }
+     ],
+     "correct_option_id": "B",
+     "source_url": "https://brianmay.com/queen-news/2026/09/dont-stop-me-now-why-queens-feel-good-anthem-just-wont-quit/"
+    },
+    {
+     "id": "track_32_q7",
+     "step": 7,
+     "category": "achtergrond",
+     "question": "In welk wetenschapsgebied promoveerde gitarist Brian May?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Biologie"
+      },
+      {
+       "id": "B",
+       "text": "Astrofysica"
+      },
+      {
+       "id": "C",
+       "text": "Scheikunde"
+      }
+     ],
+     "correct_option_id": "B",
+     "source_url": "https://www.queenonline.com/brian_may"
+    },
+    {
+     "id": "track_32_q8",
+     "step": 8,
+     "category": "instrument",
+     "question": "Waarvan maakten Brian en zijn vader de hals van zijn gitaar?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Een oude roeiboot"
+      },
+      {
+       "id": "B",
+       "text": "Een oude schouw"
+      },
+      {
+       "id": "C",
+       "text": "Een oude kerkbank"
+      }
+     ],
+     "correct_option_id": "B",
+     "source_url": "https://guitar.com/features/artist-rigs/hitmakers-brian-may-red-special/"
+    }
+   ]
+  },
+  {
+   "id": "track_33",
+   "playlist_position": 33,
+   "title": "Bier en zwere sjek",
+   "artist": "Oôs Joôs",
+   "quiz_year": 2008,
+   "spotify_url": "https://open.spotify.com/track/45anaMfCiYMcDq9rOTa8VK",
+   "year_note": "Staat al op Skilderaai (2008), bevestigd door officiële tracklijst en cd-catalogus. De export gebruikt de verzameluitgave Prut an me leerze (2015).",
+   "questions": [
+    {
+     "id": "track_33_q1",
+     "step": 1,
+     "category": "titel",
+     "question": "Hoe heet dit nummer?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Bier en bitterballen"
+      },
+      {
+       "id": "B",
+       "text": "Bier en rock-’n-roll"
+      },
+      {
+       "id": "C",
+       "text": "Bier en zwere sjek"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://open.spotify.com/track/45anaMfCiYMcDq9rOTa8VK"
+    },
+    {
+     "id": "track_33_q2",
+     "step": 2,
+     "category": "artiest",
+     "question": "Van welke artiest of groep is deze uitvoering?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Normaal"
+      },
+      {
+       "id": "B",
+       "text": "Mooi Wark"
+      },
+      {
+       "id": "C",
+       "text": "Oôs Joôs"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://open.spotify.com/track/45anaMfCiYMcDq9rOTa8VK"
+    },
+    {
+     "id": "track_33_q3",
+     "step": 3,
+     "category": "jaar",
+     "question": "Uit welk jaar komt deze versie oorspronkelijk?",
+     "options": [
+      {
+       "id": "A",
+       "text": "2013"
+      },
+      {
+       "id": "B",
+       "text": "2003"
+      },
+      {
+       "id": "C",
+       "text": "2008"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://akerrecords.nl/product/oos-joos-skilderaai-cd-minialbum/"
+    },
+    {
+     "id": "track_33_q4",
+     "step": 4,
+     "category": "taal",
+     "question": "In welk dialect zingt Oôs Joôs?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Twents"
+      },
+      {
+       "id": "B",
+       "text": "Zeeuws"
+      },
+      {
+       "id": "C",
+       "text": "Westfries"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://standbyproductions.nl/bands/oosjoos.htm"
+    },
+    {
+     "id": "track_33_q5",
+     "step": 5,
+     "category": "andere hit",
+     "question": "Maak hun bekende titel af: Prut an me …",
+     "options": [
+      {
+       "id": "A",
+       "text": "broek"
+      },
+      {
+       "id": "B",
+       "text": "leerze"
+      },
+      {
+       "id": "C",
+       "text": "klompe"
+      }
+     ],
+     "correct_option_id": "B",
+     "source_url": "https://standbyproductions.nl/bands/oosjoos.htm"
+    },
+    {
+     "id": "track_33_q6",
+     "step": 6,
+     "category": "andere hit",
+     "question": "Over welke groente zingen ze in Bloemkôle?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Bloemkool"
+      },
+      {
+       "id": "B",
+       "text": "Boerenkool"
+      },
+      {
+       "id": "C",
+       "text": "Rode kool"
+      }
+     ],
+     "correct_option_id": "A",
+     "source_url": "https://standbyproductions.nl/bands/oosjoos.htm"
+    },
+    {
+     "id": "track_33_q7",
+     "step": 7,
+     "category": "cover",
+     "question": "Van welke Engelse hit is Bier en zwere sjek een bewerking?",
+     "options": [
+      {
+       "id": "A",
+       "text": "You Ain’t Seen Nothing Yet"
+      },
+      {
+       "id": "B",
+       "text": "Sweet Home Alabama"
+      },
+      {
+       "id": "C",
+       "text": "Born to Be Wild"
+      }
+     ],
+     "correct_option_id": "A",
+     "source_url": "https://en.wikipedia.org/wiki/You_Ain%27t_Seen_Nothing_Yet_%28Bachman%E2%80%93Turner_Overdrive_song%29"
+    },
+    {
+     "id": "track_33_q8",
+     "step": 8,
+     "category": "cover",
+     "question": "Welke band maakte die oorspronkelijke hit?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Creedence Clearwater Revival"
+      },
+      {
+       "id": "B",
+       "text": "Bachman–Turner Overdrive"
+      },
+      {
+       "id": "C",
+       "text": "Lynyrd Skynyrd"
+      }
+     ],
+     "correct_option_id": "B",
+     "source_url": "https://en.wikipedia.org/wiki/You_Ain%27t_Seen_Nothing_Yet_%28Bachman%E2%80%93Turner_Overdrive_song%29"
+    }
+   ]
+  },
+  {
+   "id": "track_34",
+   "playlist_position": 34,
+   "title": "9 to 5",
+   "artist": "Dolly Parton",
+   "quiz_year": 1980,
+   "spotify_url": "https://open.spotify.com/track/4w3tQBXhn5345eUXDGBWZG",
+   "year_note": "Jaar uit de eerste uitgave bij deze artiest; geen afwijkende versie vastgesteld.",
+   "questions": [
+    {
+     "id": "track_34_q1",
+     "step": 1,
+     "category": "titel",
+     "question": "Hoe heet dit nummer?",
+     "options": [
+      {
+       "id": "A",
+       "text": "9 to 5"
+      },
+      {
+       "id": "B",
+       "text": "Working All Day"
+      },
+      {
+       "id": "C",
+       "text": "8 to 4"
+      }
+     ],
+     "correct_option_id": "A",
+     "source_url": "https://open.spotify.com/track/4w3tQBXhn5345eUXDGBWZG"
+    },
+    {
+     "id": "track_34_q2",
+     "step": 2,
+     "category": "artiest",
+     "question": "Van welke artiest of groep is deze uitvoering?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Dolly Parton"
+      },
+      {
+       "id": "B",
+       "text": "Tammy Wynette"
+      },
+      {
+       "id": "C",
+       "text": "Shania Twain"
+      }
+     ],
+     "correct_option_id": "A",
+     "source_url": "https://open.spotify.com/track/4w3tQBXhn5345eUXDGBWZG"
+    },
+    {
+     "id": "track_34_q3",
+     "step": 3,
+     "category": "jaar",
+     "question": "Uit welk jaar komt deze versie oorspronkelijk?",
+     "options": [
+      {
+       "id": "A",
+       "text": "1975"
+      },
+      {
+       "id": "B",
+       "text": "1985"
+      },
+      {
+       "id": "C",
+       "text": "1980"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://en.wikipedia.org/wiki/9_to_5_%28Dolly_Parton_song%29"
+    },
+    {
+     "id": "track_34_q4",
+     "step": 4,
+     "category": "andere hit",
+     "question": "Welke vrouwennaam is de titel van een grote Dolly-hit?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Angie"
+      },
+      {
+       "id": "B",
+       "text": "Jolene"
+      },
+      {
+       "id": "C",
+       "text": "Diana"
+      }
+     ],
+     "correct_option_id": "B",
+     "source_url": "https://apnews.com/article/1c1517e53e4d5f133f3e17e266afea2b"
+    },
+    {
+     "id": "track_34_q5",
+     "step": 5,
+     "category": "genre",
+     "question": "Met welk muziekgenre wordt Dolly vooral geassocieerd?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Disco"
+      },
+      {
+       "id": "B",
+       "text": "Punk"
+      },
+      {
+       "id": "C",
+       "text": "Country"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://dollyparton.com/"
+    },
+    {
+     "id": "track_34_q6",
+     "step": 6,
+     "category": "cover",
+     "question": "Wie scoorde later een wereldhit met Dolly’s I Will Always Love You?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Céline Dion"
+      },
+      {
+       "id": "B",
+       "text": "Whitney Houston"
+      },
+      {
+       "id": "C",
+       "text": "Mariah Carey"
+      }
+     ],
+     "correct_option_id": "B",
+     "source_url": "https://apnews.com/article/1c1517e53e4d5f133f3e17e266afea2b"
+    },
+    {
+     "id": "track_34_q7",
+     "step": 7,
+     "category": "film",
+     "question": "Waarvoor schreef Dolly het nummer 9 to 5?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Een verkiezingscampagne"
+      },
+      {
+       "id": "B",
+       "text": "Een televisiereclame"
+      },
+      {
+       "id": "C",
+       "text": "Een speelfilm"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://apnews.com/article/1c1517e53e4d5f133f3e17e266afea2b"
+    },
+    {
+     "id": "track_34_q8",
+     "step": 8,
+     "category": "ontstaan",
+     "question": "Waarmee tikte Dolly tijdens het schrijven het typemachineritme?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Haar hakken"
+      },
+      {
+       "id": "B",
+       "text": "Twee koffielepels"
+      },
+      {
+       "id": "C",
+       "text": "Haar kunstnagels"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://www.pbs.org/video/dolly-parton-here-i-am-f1we7l/"
+    }
+   ]
+  },
+  {
+   "id": "track_35",
+   "playlist_position": 35,
+   "title": "Proud Mary",
+   "artist": "Tina Turner",
+   "quiz_year": 1971,
+   "spotify_url": "https://open.spotify.com/track/6gJdDnF2TzfA1WPMXuCa3x",
+   "year_note": "Afgesproken quizjaar: de eerste hitversie van Tina met Ike (1971). Playlist bevat haar solo-heropname uit 1993; CCR-origineel is uit 1969.",
+   "questions": [
+    {
+     "id": "track_35_q1",
+     "step": 1,
+     "category": "titel",
+     "question": "Hoe heet dit nummer?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Sweet Mary"
+      },
+      {
+       "id": "B",
+       "text": "Pretty Mary"
+      },
+      {
+       "id": "C",
+       "text": "Proud Mary"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://open.spotify.com/track/6gJdDnF2TzfA1WPMXuCa3x"
+    },
+    {
+     "id": "track_35_q2",
+     "step": 2,
+     "category": "artiest",
+     "question": "Van welke artiest of groep is deze uitvoering?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Tina Turner"
+      },
+      {
+       "id": "B",
+       "text": "Aretha Franklin"
+      },
+      {
+       "id": "C",
+       "text": "Whitney Houston"
+      }
+     ],
+     "correct_option_id": "A",
+     "source_url": "https://open.spotify.com/track/6gJdDnF2TzfA1WPMXuCa3x"
+    },
+    {
+     "id": "track_35_q3",
+     "step": 3,
+     "category": "jaar",
+     "question": "In welk jaar scoorden Ike & Tina Turner met dit nummer?",
+     "options": [
+      {
+       "id": "A",
+       "text": "1961"
+      },
+      {
+       "id": "B",
+       "text": "1971"
+      },
+      {
+       "id": "C",
+       "text": "1981"
+      }
+     ],
+     "correct_option_id": "B",
+     "source_url": "https://www.the-world-of-tina.com/ike-tina--proud-mary---single.html"
+    },
+    {
+     "id": "track_35_q4",
+     "step": 4,
+     "category": "andere hit",
+     "question": "Maak haar andere hit af: The …",
+     "options": [
+      {
+       "id": "A",
+       "text": "One"
+      },
+      {
+       "id": "B",
+       "text": "Best"
+      },
+      {
+       "id": "C",
+       "text": "Greatest"
+      }
+     ],
+     "correct_option_id": "B",
+     "source_url": "https://thetinaturner.com/collections/simply-the-best"
+    },
+    {
+     "id": "track_35_q5",
+     "step": 5,
+     "category": "tekst",
+     "question": "Wat is de Proud Mary in het lied?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Een rivierboot"
+      },
+      {
+       "id": "B",
+       "text": "Een stoomtrein"
+      },
+      {
+       "id": "C",
+       "text": "Een vrachtwagen"
+      }
+     ],
+     "correct_option_id": "A",
+     "source_url": "https://www.biography.com/musicians/tina-turner-proud-mary-origins"
+    },
+    {
+     "id": "track_35_q6",
+     "step": 6,
+     "category": "cover",
+     "question": "Van welke band is het origineel van Proud Mary?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Fleetwood Mac"
+      },
+      {
+       "id": "B",
+       "text": "Creedence Clearwater Revival"
+      },
+      {
+       "id": "C",
+       "text": "The Rolling Stones"
+      }
+     ],
+     "correct_option_id": "B",
+     "source_url": "https://www.biography.com/musicians/tina-turner-proud-mary-origins"
+    },
+    {
+     "id": "track_35_q7",
+     "step": 7,
+     "category": "film",
+     "question": "Bij welke film hoort Tina’s We Don’t Need Another Hero?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Top Gun"
+      },
+      {
+       "id": "B",
+       "text": "The Bodyguard"
+      },
+      {
+       "id": "C",
+       "text": "Mad Max Beyond Thunderdome"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://pitchfork.com/news/71353-original-mad-max-trilogy-soundtrack-collection-announced"
+    },
+    {
+     "id": "track_35_q8",
+     "step": 8,
+     "category": "songwriter",
+     "question": "Welke zanger schreef Proud Mary?",
+     "options": [
+      {
+       "id": "A",
+       "text": "John Fogerty"
+      },
+      {
+       "id": "B",
+       "text": "Bob Dylan"
+      },
+      {
+       "id": "C",
+       "text": "Bruce Springsteen"
+      }
+     ],
+     "correct_option_id": "A",
+     "source_url": "https://www.biography.com/musicians/tina-turner-proud-mary-origins"
+    }
+   ]
+  },
+  {
+   "id": "track_36",
+   "playlist_position": 36,
+   "title": "Raise Your Glass",
+   "artist": "P!nk",
+   "quiz_year": 2010,
+   "spotify_url": "https://open.spotify.com/track/1gv4xPanImH17bKZ9rOveR",
+   "year_note": "Jaar uit de eerste uitgave bij deze artiest; geen afwijkende versie vastgesteld.",
+   "questions": [
+    {
+     "id": "track_36_q1",
+     "step": 1,
+     "category": "titel",
+     "question": "Hoe heet dit nummer?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Raise Your Voice"
+      },
+      {
+       "id": "B",
+       "text": "Raise Your Hands"
+      },
+      {
+       "id": "C",
+       "text": "Raise Your Glass"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://open.spotify.com/track/1gv4xPanImH17bKZ9rOveR"
+    },
+    {
+     "id": "track_36_q2",
+     "step": 2,
+     "category": "artiest",
+     "question": "Van welke artiest of groep is deze uitvoering?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Gwen Stefani"
+      },
+      {
+       "id": "B",
+       "text": "Kelly Clarkson"
+      },
+      {
+       "id": "C",
+       "text": "P!nk"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://open.spotify.com/track/1gv4xPanImH17bKZ9rOveR"
+    },
+    {
+     "id": "track_36_q3",
+     "step": 3,
+     "category": "jaar",
+     "question": "Uit welk jaar komt deze versie oorspronkelijk?",
+     "options": [
+      {
+       "id": "A",
+       "text": "2005"
+      },
+      {
+       "id": "B",
+       "text": "2015"
+      },
+      {
+       "id": "C",
+       "text": "2010"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://antimusic.com/news/10/oct/06Raise_Your_Glass_To_Pink.shtml"
+    },
+    {
+     "id": "track_36_q4",
+     "step": 4,
+     "category": "andere hit",
+     "question": "Maak P!nks hit af: Get the Party …",
+     "options": [
+      {
+       "id": "A",
+       "text": "Started"
+      },
+      {
+       "id": "B",
+       "text": "Going"
+      },
+      {
+       "id": "C",
+       "text": "Moving"
+      }
+     ],
+     "correct_option_id": "A",
+     "source_url": "https://www.nme.com/features/music-interviews/does-rock-n-roll-kill-braincells-linda-perry-3945223"
+    },
+    {
+     "id": "track_36_q5",
+     "step": 5,
+     "category": "optreden",
+     "question": "Welke spectaculaire act doet P!nk vaak tijdens concerten?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Messenwerpen"
+      },
+      {
+       "id": "B",
+       "text": "Vuurspuwen"
+      },
+      {
+       "id": "C",
+       "text": "Luchtacrobatiek"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://www.boston.com/culture/concert-reviews/2023/08/01/review-setlist-pink-soars-at-fenway-park-during-a-sold-out-opening-night/"
+    },
+    {
+     "id": "track_36_q6",
+     "step": 6,
+     "category": "naam",
+     "question": "Wat is P!nks echte naam?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Alicia Keys"
+      },
+      {
+       "id": "B",
+       "text": "Alecia Moore"
+      },
+      {
+       "id": "C",
+       "text": "Stefani Germanotta"
+      }
+     ],
+     "correct_option_id": "B",
+     "source_url": "https://antimusic.com/news/10/oct/06Raise_Your_Glass_To_Pink.shtml"
+    },
+    {
+     "id": "track_36_q7",
+     "step": 7,
+     "category": "samenwerking",
+     "question": "Met wie zingt P!nk Just Give Me a Reason?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Adam Levine"
+      },
+      {
+       "id": "B",
+       "text": "James Blunt"
+      },
+      {
+       "id": "C",
+       "text": "Nate Ruess"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://www.youtube.com/watch?v=OpQFFLBMEPI"
+    },
+    {
+     "id": "track_36_q8",
+     "step": 8,
+     "category": "songwriter",
+     "question": "De schrijfster van Get the Party Started zong in welke band?",
+     "options": [
+      {
+       "id": "A",
+       "text": "The Cranberries"
+      },
+      {
+       "id": "B",
+       "text": "4 Non Blondes"
+      },
+      {
+       "id": "C",
+       "text": "No Doubt"
+      }
+     ],
+     "correct_option_id": "B",
+     "source_url": "https://www.nme.com/features/music-interviews/does-rock-n-roll-kill-braincells-linda-perry-3945223"
+    }
+   ]
+  },
+  {
+   "id": "track_37",
+   "playlist_position": 37,
+   "title": "Don't Start Now",
+   "artist": "Dua Lipa",
+   "quiz_year": 2019,
+   "spotify_url": "https://open.spotify.com/track/3PfIrDoz19wz7qK7tYeu62",
+   "year_note": "Single uit 2019; album Future Nostalgia uit 2020.",
+   "questions": [
+    {
+     "id": "track_37_q1",
+     "step": 1,
+     "category": "titel",
+     "question": "Hoe heet dit nummer?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Don’t Look Now"
+      },
+      {
+       "id": "B",
+       "text": "Don’t Stop Now"
+      },
+      {
+       "id": "C",
+       "text": "Don't Start Now"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://open.spotify.com/track/3PfIrDoz19wz7qK7tYeu62"
+    },
+    {
+     "id": "track_37_q2",
+     "step": 2,
+     "category": "artiest",
+     "question": "Van welke artiest of groep is deze uitvoering?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Ava Max"
+      },
+      {
+       "id": "B",
+       "text": "Dua Lipa"
+      },
+      {
+       "id": "C",
+       "text": "Bebe Rexha"
+      }
+     ],
+     "correct_option_id": "B",
+     "source_url": "https://open.spotify.com/track/3PfIrDoz19wz7qK7tYeu62"
+    },
+    {
+     "id": "track_37_q3",
+     "step": 3,
+     "category": "jaar",
+     "question": "Uit welk jaar komt deze versie oorspronkelijk?",
+     "options": [
+      {
+       "id": "A",
+       "text": "2024"
+      },
+      {
+       "id": "B",
+       "text": "2014"
+      },
+      {
+       "id": "C",
+       "text": "2019"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://music.apple.com/us/album/dont-start-now-single/1484636581"
+    },
+    {
+     "id": "track_37_q4",
+     "step": 4,
+     "category": "andere hit",
+     "question": "Maak Dua’s andere hit af: New …",
+     "options": [
+      {
+       "id": "A",
+       "text": "Moves"
+      },
+      {
+       "id": "B",
+       "text": "Rules"
+      },
+      {
+       "id": "C",
+       "text": "Shoes"
+      }
+     ],
+     "correct_option_id": "B",
+     "source_url": "https://www.biography.com/musicians/dua-lipa"
+    },
+    {
+     "id": "track_37_q5",
+     "step": 5,
+     "category": "film",
+     "question": "Voor welke film zong Dua Dance the Night?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Frozen"
+      },
+      {
+       "id": "B",
+       "text": "Trolls"
+      },
+      {
+       "id": "C",
+       "text": "Barbie"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://www.biography.com/musicians/dua-lipa"
+    },
+    {
+     "id": "track_37_q6",
+     "step": 6,
+     "category": "samenwerking",
+     "question": "Met wie scoorde Dua de hit Cold Heart?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Rod Stewart"
+      },
+      {
+       "id": "B",
+       "text": "Elton John"
+      },
+      {
+       "id": "C",
+       "text": "George Michael"
+      }
+     ],
+     "correct_option_id": "B",
+     "source_url": "https://www.universalmusic.ca/2021/08/13/elton-john-with-dua-lipa-cold-heart-pnau-remix-unveiled/"
+    },
+    {
+     "id": "track_37_q7",
+     "step": 7,
+     "category": "album",
+     "question": "Op welk album staat Don’t Start Now?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Future Nostalgia"
+      },
+      {
+       "id": "B",
+       "text": "Dua Lipa"
+      },
+      {
+       "id": "C",
+       "text": "Radical Optimism"
+      }
+     ],
+     "correct_option_id": "A",
+     "source_url": "https://www.youtube.com/watch?v=YSoT3T58QFY"
+    },
+    {
+     "id": "track_37_q8",
+     "step": 8,
+     "category": "naam",
+     "question": "Wat betekent Dua in het Albanees?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Muziek"
+      },
+      {
+       "id": "B",
+       "text": "Liefde"
+      },
+      {
+       "id": "C",
+       "text": "Ster"
+      }
+     ],
+     "correct_option_id": "B",
+     "source_url": "https://www.media.wmg-is.com/media/portal/media/cms/docs/201604/dua-lipa-press-kit_1459969230527.pdf"
+    }
+   ]
+  },
+  {
+   "id": "track_38",
+   "playlist_position": 38,
+   "title": "Shake It Off",
+   "artist": "Taylor Swift",
+   "quiz_year": 2014,
+   "spotify_url": "https://open.spotify.com/track/0cqRj7pUJDkTCEsJkx8snD",
+   "year_note": "Jaar uit de eerste uitgave bij deze artiest; geen afwijkende versie vastgesteld.",
+   "questions": [
+    {
+     "id": "track_38_q1",
+     "step": 1,
+     "category": "titel",
+     "question": "Hoe heet dit nummer?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Shake It Out"
+      },
+      {
+       "id": "B",
+       "text": "Shake It Up"
+      },
+      {
+       "id": "C",
+       "text": "Shake It Off"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://open.spotify.com/track/0cqRj7pUJDkTCEsJkx8snD"
+    },
+    {
+     "id": "track_38_q2",
+     "step": 2,
+     "category": "artiest",
+     "question": "Van welke artiest of groep is deze uitvoering?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Katy Perry"
+      },
+      {
+       "id": "B",
+       "text": "Taylor Swift"
+      },
+      {
+       "id": "C",
+       "text": "Ariana Grande"
+      }
+     ],
+     "correct_option_id": "B",
+     "source_url": "https://open.spotify.com/track/0cqRj7pUJDkTCEsJkx8snD"
+    },
+    {
+     "id": "track_38_q3",
+     "step": 3,
+     "category": "jaar",
+     "question": "Uit welk jaar komt deze versie oorspronkelijk?",
+     "options": [
+      {
+       "id": "A",
+       "text": "2014"
+      },
+      {
+       "id": "B",
+       "text": "2009"
+      },
+      {
+       "id": "C",
+       "text": "2019"
+      }
+     ],
+     "correct_option_id": "A",
+     "source_url": "https://www.officialcharts.com/chart-news/official-chart-flashback-2014-taylor-swift-shakes-it-off-as-1989-era-begins/"
+    },
+    {
+     "id": "track_38_q4",
+     "step": 4,
+     "category": "tekst",
+     "question": "Wat doen de haters volgens het refrein?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Haten"
+      },
+      {
+       "id": "B",
+       "text": "Dansen"
+      },
+      {
+       "id": "C",
+       "text": "Slapen"
+      }
+     ],
+     "correct_option_id": "A",
+     "source_url": "https://www.officialcharts.com/chart-news/official-chart-flashback-2014-taylor-swift-shakes-it-off-as-1989-era-begins/"
+    },
+    {
+     "id": "track_38_q5",
+     "step": 5,
+     "category": "andere hit",
+     "question": "Maak Taylors andere hit af: Blank …",
+     "options": [
+      {
+       "id": "A",
+       "text": "Dream"
+      },
+      {
+       "id": "B",
+       "text": "Space"
+      },
+      {
+       "id": "C",
+       "text": "Night"
+      }
+     ],
+     "correct_option_id": "B",
+     "source_url": "https://www.officialcharts.com/chart-news/official-chart-flashback-2014-taylor-swift-shakes-it-off-as-1989-era-begins/"
+    },
+    {
+     "id": "track_38_q6",
+     "step": 6,
+     "category": "achtergrond",
+     "question": "Met welk muziekgenre begon Taylor haar carrière?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Country"
+      },
+      {
+       "id": "B",
+       "text": "Soul"
+      },
+      {
+       "id": "C",
+       "text": "Jazz"
+      }
+     ],
+     "correct_option_id": "A",
+     "source_url": "https://www.officialcharts.com/chart-news/official-chart-flashback-2014-taylor-swift-shakes-it-off-as-1989-era-begins/"
+    },
+    {
+     "id": "track_38_q7",
+     "step": 7,
+     "category": "samenwerking",
+     "question": "Met wie zingt Taylor Everything Has Changed?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Shawn Mendes"
+      },
+      {
+       "id": "B",
+       "text": "Ed Sheeran"
+      },
+      {
+       "id": "C",
+       "text": "Harry Styles"
+      }
+     ],
+     "correct_option_id": "B",
+     "source_url": "https://www.youtube.com/watch?v=w1oM3kQpXRo"
+    },
+    {
+     "id": "track_38_q8",
+     "step": 8,
+     "category": "naam",
+     "question": "Naar welke bekende zanger is Taylor Swift vernoemd?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Phil Collins"
+      },
+      {
+       "id": "B",
+       "text": "Rod Stewart"
+      },
+      {
+       "id": "C",
+       "text": "James Taylor"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://www.penguinrandomhouse.com/articles/10-facts-about-taylor-swift/"
+    }
+   ]
+  },
+  {
+   "id": "track_39",
+   "playlist_position": 39,
+   "title": "Amsterdam",
+   "artist": "Nothing But Thieves",
+   "quiz_year": 2017,
+   "spotify_url": "https://open.spotify.com/track/454I78HEySdcHE8fcVabTb",
+   "year_note": "Jaar uit de eerste uitgave bij deze artiest; geen afwijkende versie vastgesteld.",
+   "questions": [
+    {
+     "id": "track_39_q1",
+     "step": 1,
+     "category": "titel",
+     "question": "Hoe heet dit nummer?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Berlin"
+      },
+      {
+       "id": "B",
+       "text": "Rotterdam"
+      },
+      {
+       "id": "C",
+       "text": "Amsterdam"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://open.spotify.com/track/454I78HEySdcHE8fcVabTb"
+    },
+    {
+     "id": "track_39_q2",
+     "step": 2,
+     "category": "artiest",
+     "question": "Van welke artiest of groep is deze uitvoering?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Nothing But Thieves"
+      },
+      {
+       "id": "B",
+       "text": "Royal Blood"
+      },
+      {
+       "id": "C",
+       "text": "Muse"
+      }
+     ],
+     "correct_option_id": "A",
+     "source_url": "https://open.spotify.com/track/454I78HEySdcHE8fcVabTb"
+    },
+    {
+     "id": "track_39_q3",
+     "step": 3,
+     "category": "jaar",
+     "question": "Uit welk jaar komt deze versie oorspronkelijk?",
+     "options": [
+      {
+       "id": "A",
+       "text": "2017"
+      },
+      {
+       "id": "B",
+       "text": "2012"
+      },
+      {
+       "id": "C",
+       "text": "2022"
+      }
+     ],
+     "correct_option_id": "A",
+     "source_url": "https://www.sonymusic.ca/press_release/nothing-but-thieves-return-with-their-highly-anticipated-second-album-epic-new-single-and-a-handful-of-underplay-shows-in-the-uk"
+    },
+    {
+     "id": "track_39_q4",
+     "step": 4,
+     "category": "andere hit",
+     "question": "Welke andere hit is ook van Nothing But Thieves?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Overcome"
+      },
+      {
+       "id": "B",
+       "text": "Human"
+      },
+      {
+       "id": "C",
+       "text": "Believer"
+      }
+     ],
+     "correct_option_id": "A",
+     "source_url": "https://www.top40.nl/nieuws-nieuws-nothing-but-thieves-pakt-eerste-alarmschijf-met-overcome"
+    },
+    {
+     "id": "track_39_q5",
+     "step": 5,
+     "category": "bandleden",
+     "question": "Hoeveel muzikanten vormen de band?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Vijf"
+      },
+      {
+       "id": "B",
+       "text": "Vier"
+      },
+      {
+       "id": "C",
+       "text": "Drie"
+      }
+     ],
+     "correct_option_id": "A",
+     "source_url": "https://www.sonymusic.ca/press_release/nothing-but-thieves-return-with-their-highly-anticipated-second-album-epic-new-single-and-a-handful-of-underplay-shows-in-the-uk"
+    },
+    {
+     "id": "track_39_q6",
+     "step": 6,
+     "category": "bandlid",
+     "question": "Wie is de zanger van Nothing But Thieves?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Dan Reynolds"
+      },
+      {
+       "id": "B",
+       "text": "Conor Mason"
+      },
+      {
+       "id": "C",
+       "text": "Matt Bellamy"
+      }
+     ],
+     "correct_option_id": "B",
+     "source_url": "https://www.nporadio2.nl/muziek/artiesten/231a28fa-dd13-4234-b050-77d811de2d8a/nothing-but-thieves"
+    },
+    {
+     "id": "track_39_q7",
+     "step": 7,
+     "category": "album",
+     "question": "Op welk album staat Amsterdam?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Broken Machine"
+      },
+      {
+       "id": "B",
+       "text": "Moral Panic"
+      },
+      {
+       "id": "C",
+       "text": "Dead Club City"
+      }
+     ],
+     "correct_option_id": "A",
+     "source_url": "https://www.sonymusic.ca/press_release/nothing-but-thieves-return-with-their-highly-anticipated-second-album-epic-new-single-and-a-handful-of-underplay-shows-in-the-uk"
+    },
+    {
+     "id": "track_39_q8",
+     "step": 8,
+     "category": "samenwerking",
+     "question": "Voor welke grote rockband speelde de groep in het voorprogramma?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Metallica"
+      },
+      {
+       "id": "B",
+       "text": "Muse"
+      },
+      {
+       "id": "C",
+       "text": "AC/DC"
+      }
+     ],
+     "correct_option_id": "B",
+     "source_url": "https://www.sonymusic.ca/press_release/nothing-but-thieves-return-with-their-highly-anticipated-second-album-epic-new-single-and-a-handful-of-underplay-shows-in-the-uk"
+    }
+   ]
+  },
+  {
+   "id": "track_40",
+   "playlist_position": 40,
+   "title": "I'm Still Standing",
+   "artist": "Elton John",
+   "quiz_year": 1983,
+   "spotify_url": "https://open.spotify.com/track/1jDJFeK9x3OZboIAHsY9k2",
+   "year_note": "Jaar uit de eerste uitgave bij deze artiest; geen afwijkende versie vastgesteld.",
+   "questions": [
+    {
+     "id": "track_40_q1",
+     "step": 1,
+     "category": "titel",
+     "question": "Hoe heet dit nummer?",
+     "options": [
+      {
+       "id": "A",
+       "text": "I’m Still Here"
+      },
+      {
+       "id": "B",
+       "text": "I'm Still Standing"
+      },
+      {
+       "id": "C",
+       "text": "I’m Still Dancing"
+      }
+     ],
+     "correct_option_id": "B",
+     "source_url": "https://open.spotify.com/track/1jDJFeK9x3OZboIAHsY9k2"
+    },
+    {
+     "id": "track_40_q2",
+     "step": 2,
+     "category": "artiest",
+     "question": "Van welke artiest of groep is deze uitvoering?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Elton John"
+      },
+      {
+       "id": "B",
+       "text": "Billy Joel"
+      },
+      {
+       "id": "C",
+       "text": "George Michael"
+      }
+     ],
+     "correct_option_id": "A",
+     "source_url": "https://open.spotify.com/track/1jDJFeK9x3OZboIAHsY9k2"
+    },
+    {
+     "id": "track_40_q3",
+     "step": 3,
+     "category": "jaar",
+     "question": "Uit welk jaar komt deze versie oorspronkelijk?",
+     "options": [
+      {
+       "id": "A",
+       "text": "1978"
+      },
+      {
+       "id": "B",
+       "text": "1983"
+      },
+      {
+       "id": "C",
+       "text": "1988"
+      }
+     ],
+     "correct_option_id": "B",
+     "source_url": "https://www.eltonjohn.com/stories/im-still-standing-4k"
+    },
+    {
+     "id": "track_40_q4",
+     "step": 4,
+     "category": "instrument",
+     "question": "Welk instrument is onlosmakelijk met Elton verbonden?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Piano"
+      },
+      {
+       "id": "B",
+       "text": "Saxofoon"
+      },
+      {
+       "id": "C",
+       "text": "Drums"
+      }
+     ],
+     "correct_option_id": "A",
+     "source_url": "https://en.wikipedia.org/wiki/Elton_John"
+    },
+    {
+     "id": "track_40_q5",
+     "step": 5,
+     "category": "film",
+     "question": "Hoe heet de speelfilm over Eltons leven?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Bohemian Rhapsody"
+      },
+      {
+       "id": "B",
+       "text": "Rocketman"
+      },
+      {
+       "id": "C",
+       "text": "Walk the Line"
+      }
+     ],
+     "correct_option_id": "B",
+     "source_url": "https://en.wikipedia.org/wiki/Elton_John"
+    },
+    {
+     "id": "track_40_q6",
+     "step": 6,
+     "category": "film",
+     "question": "Welk dier zingt dit nummer in de animatiefilm Sing?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Een koala"
+      },
+      {
+       "id": "B",
+       "text": "Een gorilla"
+      },
+      {
+       "id": "C",
+       "text": "Een varken"
+      }
+     ],
+     "correct_option_id": "B",
+     "source_url": "https://www.youtube.com/watch?v=bMRosz1JZOA"
+    },
+    {
+     "id": "track_40_q7",
+     "step": 7,
+     "category": "songwriter",
+     "question": "Wie schreef de tekst van I’m Still Standing?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Andrew Lloyd Webber"
+      },
+      {
+       "id": "B",
+       "text": "Tim Rice"
+      },
+      {
+       "id": "C",
+       "text": "Bernie Taupin"
+      }
+     ],
+     "correct_option_id": "C",
+     "source_url": "https://en.wikipedia.org/wiki/I%27m_Still_Standing"
+    },
+    {
+     "id": "track_40_q8",
+     "step": 8,
+     "category": "naam",
+     "question": "Wat is Eltons oorspronkelijke naam?",
+     "options": [
+      {
+       "id": "A",
+       "text": "David Jones"
+      },
+      {
+       "id": "B",
+       "text": "Reginald Dwight"
+      },
+      {
+       "id": "C",
+       "text": "Farrokh Bulsara"
+      }
+     ],
+     "correct_option_id": "B",
+     "source_url": "https://en.wikipedia.org/wiki/Elton_John"
+    }
+   ]
+  },
+  {
+   "id": "track_41",
+   "playlist_position": 41,
+   "title": "Smells Like Teen Spirit",
+   "artist": "Nirvana",
+   "quiz_year": 1991,
+   "spotify_url": "https://open.spotify.com/track/4CeeEOM32jQcH3eN9Q2dGj",
+   "year_note": "Jaar uit de eerste uitgave bij deze artiest; geen afwijkende versie vastgesteld.",
+   "questions": [
+    {
+     "id": "track_41_q1",
+     "step": 1,
+     "category": "titel",
+     "question": "Hoe heet dit nummer?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Smells Like Summer Spirit"
+      },
+      {
+       "id": "B",
+       "text": "Smells Like Teen Spirit"
+      },
+      {
+       "id": "C",
+       "text": "Smells Like Teen Trouble"
+      }
+     ],
+     "correct_option_id": "B",
+     "source_url": "https://open.spotify.com/track/4CeeEOM32jQcH3eN9Q2dGj"
+    },
+    {
+     "id": "track_41_q2",
+     "step": 2,
+     "category": "artiest",
+     "question": "Van welke artiest of groep is deze uitvoering?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Pearl Jam"
+      },
+      {
+       "id": "B",
+       "text": "Nirvana"
+      },
+      {
+       "id": "C",
+       "text": "Soundgarden"
+      }
+     ],
+     "correct_option_id": "B",
+     "source_url": "https://open.spotify.com/track/4CeeEOM32jQcH3eN9Q2dGj"
+    },
+    {
+     "id": "track_41_q3",
+     "step": 3,
+     "category": "jaar",
+     "question": "Uit welk jaar komt deze versie oorspronkelijk?",
+     "options": [
+      {
+       "id": "A",
+       "text": "1996"
+      },
+      {
+       "id": "B",
+       "text": "1991"
+      },
+      {
+       "id": "C",
+       "text": "1986"
+      }
+     ],
+     "correct_option_id": "B",
+     "source_url": "https://www.livenirvana.com/songguide/smells-like-teen-spirit.html"
+    },
+    {
+     "id": "track_41_q4",
+     "step": 4,
+     "category": "bandlid",
+     "question": "Wie was de zanger van Nirvana?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Eddie Vedder"
+      },
+      {
+       "id": "B",
+       "text": "Kurt Cobain"
+      },
+      {
+       "id": "C",
+       "text": "Chris Cornell"
+      }
+     ],
+     "correct_option_id": "B",
+     "source_url": "https://live.grammy.com/news/smells-like-nirvana"
+    },
+    {
+     "id": "track_41_q5",
+     "step": 5,
+     "category": "genre",
+     "question": "Welke muziekstroming maakte Nirvana wereldberoemd?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Britpop"
+      },
+      {
+       "id": "B",
+       "text": "Grunge"
+      },
+      {
+       "id": "C",
+       "text": "Glamrock"
+      }
+     ],
+     "correct_option_id": "B",
+     "source_url": "https://live.grammy.com/news/smells-like-nirvana"
+    },
+    {
+     "id": "track_41_q6",
+     "step": 6,
+     "category": "videoclip",
+     "question": "In wat voor ruimte speelt de videoclip zich af?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Een gymzaal"
+      },
+      {
+       "id": "B",
+       "text": "Een parkeergarage"
+      },
+      {
+       "id": "C",
+       "text": "Een zwembad"
+      }
+     ],
+     "correct_option_id": "A",
+     "source_url": "https://en.wikipedia.org/wiki/Smells_Like_Teen_Spirit"
+    },
+    {
+     "id": "track_41_q7",
+     "step": 7,
+     "category": "achtergrond",
+     "question": "Welke band richtte Nirvana-drummer Dave Grohl later op?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Audioslave"
+      },
+      {
+       "id": "B",
+       "text": "Foo Fighters"
+      },
+      {
+       "id": "C",
+       "text": "Queens of the Stone Age"
+      }
+     ],
+     "correct_option_id": "B",
+     "source_url": "https://live.grammy.com/news/smells-like-nirvana"
+    },
+    {
+     "id": "track_41_q8",
+     "step": 8,
+     "category": "naam",
+     "question": "Wat was Teen Spirit, zonder dat Kurt dat aanvankelijk wist?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Een deodorantmerk"
+      },
+      {
+       "id": "B",
+       "text": "Een energiedrank"
+      },
+      {
+       "id": "C",
+       "text": "Een jongerenblad"
+      }
+     ],
+     "correct_option_id": "A",
+     "source_url": "https://www.livenirvana.com/songguide/smells-like-teen-spirit.html"
+    }
+   ]
+  }
+ ]
+}

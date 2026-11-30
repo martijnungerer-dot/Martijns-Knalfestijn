@@ -4,7 +4,7 @@
 
 Lees `STATUS.md`, `ARCHITECTUUR.md` en het relevante deel van `BOUWPROMPT.md` vóór implementatie. `STAPPENPLAN.md` bevat de voorbereiding op de test van vrijdag 4 december 2026, Europe/Amsterdam. Een chatopdracht kan de prioriteit bijstellen.
 
-Dit project is een mobiele spelhost voor een zelfstandig begeleide training van precies één uur. Martijn is tijdens de kerstweek afwezig. De app mag niet afhankelijk zijn van live hulp van een trainer. Voor de eerste test staat samen trainen centraal; zelfstandig starten blijft onderdeel van het product.
+Dit project is een mobiele spelhost voor een zelfstandig begeleide training van precies 50 minuten (van vijf over tot vijf voor het hele uur). Martijn is tijdens de kerstweek afwezig. De app mag niet afhankelijk zijn van live hulp van een trainer. Voor de eerste test staat samen trainen centraal; zelfstandig starten blijft onderdeel van het product.
 
 ## Wat er nu staat
 
@@ -16,17 +16,24 @@ Dit project is een mobiele spelhost voor een zelfstandig begeleide training van 
 - Gedeelde ronde: `packages/game/engine.mjs` (spelregels, krijgt tijd als invoer), `apps/server/room.mjs` (één sessie: Fetch-verzoeken, SSE, opslaan na elke wijziging), `apps/server/app.mjs` (lokale Node-server rond de kamers), `apps/worker/worker.mjs` (Cloudflare Worker; elke sessie een Durable Object met opslag en wekker), `apps/web/` (telefoonpagina zonder bouwstap) en `content/examples/ronde.json` (fictieve voorbeeldinhoud).
 - Hosting is Cloudflare Workers + Durable Objects (`wrangler.jsonc`), gekozen door Martijn. Dit vervangt Fastify/SQLite-op-schijf uit `ARCHITECTUUR.md`. React is nog niet ingevoerd. Spelregels en kamer blijven platformonafhankelijk; zet Cloudflare-specifieke code alleen in `apps/worker/`.
 - `tests/integration/` start de echte Node-server met een nagemaakte klok en speelt met meerdere deelnemers via HTTP, inclusief herstart met dezelfde opslag.
+- `ontwerp/speelversie.html` is het actuele, met Martijn uitgewerkte spelontwerp op één telefoon (nagespeelde medespelers, geen server). Het is de referentie voor spelverloop, schermindeling en teksten bij de volgende bouwstap. `ontwerp/uitleg.html` is de doorklikuitleg voor deelnemers op de laptop.
+- `content/muziekvragen.json`: vragenbank voor de muziekronde, 41 nummers met elk 8 vragen (concept, nog te beoordelen door Martijn). Geen audiobestanden in deze repository.
+- De huisstijl staat in de skill `.claude/skills/schouten-techniek-huisstijl`.
 - Overige mappen uit de voorgestelde architectuur bestaan nog niet. Maak ze pas bij de bijbehorende taak.
 
 ## Productregels
 
 - Mobiel eerst. Weinig tekst op het hoofdscherm: kaart, compacte ranglijst, kleine startknop. Regels achter een informatieknop.
 - De groep blijft samen. De rondewinnaar loopt voorop; daarna de rest op totaalpunten. Geen fysieke prestatie in de score.
-- De eerste blokkeuze gebeurt door groepsstemming. Vervolgens verdient de eerste juiste puzzeloplosser maximaal 30 seconden keuzerecht. Puzzels hebben maximaal 60 seconden. Timeouts lopen zelfstandig verder.
+- De groep kiest altijd samen door te stemmen: warming-up (in de lobby, vóór de klok), daarna per ronde de volgende set (boven, midden of onder) en de intensiteit. De rondewinnaar krijgt een dubbele stem; bij gelijke stand beslist die stem, anders het systeem. Stemmen duurt 15 seconden; wie al gestemd heeft is zichtbaar, wát niet.
+- Na elk sportblok volgt een muziekronde over het laatste nummer van dat blok: max. 8 vragen (titel, artiest, jaar, dan 5 moeilijkere), 3 opties, één poging, de reeks stopt bij de eerste fout. Punten: vraag 1–3 1, 4–6 2, 7–8 3; 2 munten per goed antwoord. Langste reeks (bij gelijkspel de snelste) wint de ronde en de dubbele stem. De ronde duurt max. 90 seconden en eindigt eerder als iedereen klaar is.
+- Intensiteit kent vier niveaus: Lekker Lauw, Op Stoom, Knallen, Niet van Suiker. Alleen het gekozen niveau telt mee in het groepsintensiteitsklassement (balk zonder cijfers, gemiddelde per persoon, ma+di en wo+do apart). Aan gewicht hangt nooit een waarde.
+- Telefoons die in hetzelfde tijdslot starten komen automatisch in dezelfde groep met dezelfde grappige groepsnaam. Groepstijden: ma en wo 11, 13, 15, 16; di en do 7, 10, 11, 13, 15, 16 uur.
+- De app is een liggende side-scroller. Keuzes en vragen verschijnen als vlakken over de kaart: contextvlak links, inhoud in het midden, aftelkaart rechts (groen, oranje, rood). Alleen functionele tekst; uitleg staat achter ⓘ of in de doorklikuitleg.
 - De winkel is een stop op het pad. Finales zijn vooraf te bekijken, met zichtbare routes ernaartoe. Keuzes moeten werkelijk invloed hebben op de finale.
 - Korte bekende oefeningen bij naam; geen demonstratiemodule. Het oefenscherm vult het scherm en sluit vanzelf.
 - De opbouw gaat van kracht/hypertrofie naar metcon en hoge intensiteit, gevolgd door cooling-down. Alleen vooraf toegestane, tijdsgelijke keuzes aanbieden.
-- Het complete uur omvat alle spel-, winkel-, herstel- en overgangstijd. Gebruik een centrale klok en vaste tijdvakken; tel interactieve tijd niet achteraf bij.
+- De 50 minuten omvatten alle spel-, winkel-, herstel- en overgangstijd: warming-up 6, drie keer muziekronde 1:30 + stemmen 0:15 + blok 5, winkel 1, muziekronde + finalekeuze 1:45, finale 18, cooling-down 3. Gebruik een centrale klok en vaste tijdvakken; tel interactieve tijd niet achteraf bij.
 - Punten, rondewinsten, munten en veto's zijn verschillende gegevens. Aankopen kosten geen ranglijstpunten.
 - Sidequests mogen de hoofdklok niet ophouden; beperk bonusclaims en gebruik alleen vastgestelde inhoud.
 - Geen e-mail of wachtwoord voor deelnemers. Een schermnaam is geen authenticatie. Gebruik sessiegebonden anonieme toegang en afgeschermd beheer.

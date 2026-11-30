@@ -2,6 +2,11 @@
 
 ## Werkend
 
+### Speelversie (30 november, ontwerp op één telefoon)
+
+`ontwerp/speelversie.html` bevat het met Martijn uitgewerkte spelverloop, met nagespeelde medespelers en zonder server: poppetje maken, automatische groep per tijdslot, warming-upstemming, muziekronde met de echte vragenbank, groepsstemming met dubbele stem, intensiteitsniveaus en -klassement, winkel met veto en overslaan, pauzeknop, liggend scherm in de huisstijl en een klok die op precies 50 minuten uitkomt. Getest met Playwright op een liggende iPhone: volledige ronde zonder fouten, 8/8-reeks geeft 15 punten, veto schrapt een optie. Nog niet in de speelversie: echte audio, bonusronde bij eerder klaar, kennisvragen (nieuw kader volgt).
+
+
 ### Gedeelde ronde (mijlpaal 1)
 
 - `npm start` draait een server. Op `/` maak je een sessie (eventueel met demotijden 20/10/15 s). De maker krijgt de startknop en een deellink `/s/CODE` met een onvoorspelbare code van acht tekens.

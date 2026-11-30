@@ -1,0 +1,925 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>[hidden]{display:none!important}body{margin:0}</style>
+</head>
+<body>
+<title>Knalfeest speelversie</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Carlito:wght@400;700&display=swap">
+<style>
+/* Huisstijl Schouten Techniek (zie skill schouten-techniek-huisstijl): oranje, donker, wit en warm neutraal; Carlito/Calibri; pilknoppen; honingraatbadges.
+   Layout: telefoonframe; kleurrijke diorama-kaart van links naar rechts, finalebadges vast rechts, keuzepaneel onder de kaart, training onderaan. */
+:root{
+  --st-oranje:#F6A923; --st-donker:#1D1D1D; --st-blauw:#0098D4; --st-rood:#E32118; --st-zilver:#B1B2B4;
+  --achtergrond:#FBF8F2; --kaart:#FFFFFF; --kaart-zacht:#FFFCF7; --rand:#E9DED0; --tekst2:#667085; --pad:#D8CDBF;
+  --succes:#2E7D4F; --succes-zacht:#E8F4EC; --hover:#FDEED3;
+  --font:Calibri,Carlito,Candara,"Segoe UI",system-ui,Arial,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{background:var(--achtergrond);color:var(--st-donker);font:16px/1.45 var(--font);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 40px}
+.wrap{max-width:440px;margin:0 auto;display:grid;gap:14px}
+.phone{border:1px solid var(--rand);border-radius:24px;overflow:hidden;background:var(--kaart);position:relative;min-height:660px;box-shadow:0 4px 14px rgba(29,29,29,.09)}
+button{font:inherit;color:inherit}
+*:focus-visible{outline:2px solid var(--st-oranje);outline-offset:2px}
+.hdr{display:flex;align-items:center;gap:10px;background:var(--st-donker);color:#fff;padding:10px 14px}
+.hdr .brand small{display:block;font-size:.68rem;letter-spacing:.16em;color:var(--st-oranje);font-weight:700}
+.hdr .brand b{font-size:1.15rem;letter-spacing:.06em}
+.hour{margin-left:auto;text-align:right;font-size:.66rem;letter-spacing:.12em;color:#ffffffb3}
+.hour b{display:block;font-size:1.15rem;color:#fff;font-variant-numeric:tabular-nums;letter-spacing:0}
+.hdr .icon{border:1px solid #ffffff40;background:transparent;color:#fff;border-radius:999px;font-size:1rem;width:34px;height:34px;cursor:pointer}
+.hourbar{height:4px;background:#3a3735}.hourbar i{display:block;height:100%;width:0;background:var(--st-oranje);transition:width .25s linear}
+.rank{display:flex;gap:6px;padding:8px 10px;border-bottom:1px solid var(--rand);overflow-x:auto;background:var(--kaart-zacht)}
+.rank div{display:flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--rand);border-radius:999px;padding:2px 10px 2px 4px;font-size:.85rem;white-space:nowrap}
+.rank div.me{background:var(--st-donker);color:#fff;border-color:var(--st-donker)}
+.rank svg{display:block}
+.rank b{font-variant-numeric:tabular-nums}
+.meta{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--kaart-zacht);border-bottom:1px solid var(--rand);padding:6px 12px;font-size:.72rem;font-weight:700;letter-spacing:.12em;color:var(--tekst2);min-height:38px}
+.meta .status{font-size:.9rem;letter-spacing:0;text-align:center;flex:1;color:var(--st-donker)}
+.meta #coins{background:var(--st-oranje);color:var(--st-donker);border-radius:999px;padding:2px 10px;letter-spacing:0;font-size:.85rem}
+.mapbox{position:relative}
+.viewport{overflow-x:auto;overflow-y:hidden;background:#cfe9ee;scroll-behavior:smooth;-webkit-overflow-scrolling:touch}
+.scaler{position:relative}
+.world{position:absolute;left:0;top:0;transform-origin:0 0}
+.world svg{display:block}
+.node{position:absolute;transform:translate(-50%,-100%);border:0;background:transparent;cursor:pointer;padding:0;display:flex;flex-direction:column;align-items:center;gap:2px;transition:opacity .3s}
+.node span{background:#fff;border:1px solid var(--rand);border-radius:999px;padding:3px 10px;font-weight:700;font-size:14px;white-space:nowrap;box-shadow:0 2px 6px rgba(29,29,29,.12)}
+.node small{background:var(--st-oranje);border-radius:999px;padding:0 8px;font-weight:700;font-size:12px}
+.node.done span{background:var(--succes);color:#fff;border-color:var(--succes)}
+.node.option span{background:var(--st-oranje);border-color:var(--st-oranje);animation:bob 1s ease-in-out infinite}
+.node.gone{opacity:.35}
+@keyframes bob{50%{transform:translateY(-4px)}}
+.party{position:absolute;display:flex;gap:2px;transform:translate(-50%,-100%);transition:left .8s ease-in-out,top .8s ease-in-out;z-index:5;pointer-events:none;align-items:flex-end}
+.walker{position:relative}
+.walker svg{display:block}
+.walker b{position:absolute;top:-12px;left:50%;transform:translateX(-50%);width:16px;height:16px;border-radius:50%;background:var(--st-oranje);font-size:10px;line-height:16px;text-align:center}
+.badges{position:absolute;top:0;right:0;bottom:0;width:92px;pointer-events:none;background:linear-gradient(90deg,#fff0,#ffffffe6 30%)}
+.badge{position:absolute;right:6px;transform:translateY(-50%);width:78px;display:grid;justify-items:center;gap:2px;border:0;background:transparent;padding:0;cursor:pointer;pointer-events:auto;transition:opacity .3s,transform .3s}
+.medal{width:48px;height:54px;display:grid;place-items:center;font-weight:700;font-size:18px;color:var(--st-donker);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+.medal-ring{padding:3px;background:var(--st-donker);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+.badge strong{font-size:12px;line-height:1.1;background:#fff;border:1px solid var(--rand);border-radius:999px;padding:1px 7px;white-space:nowrap}
+.badge em{font-size:11px;font-style:normal;color:var(--tekst2)}
+.badge.gone{opacity:.32}.badge.gone em::before{content:"🔒 "}
+.badge.pick .medal-ring{background:var(--st-oranje);padding:4px}
+.badge.chosen{transform:translateY(-50%) scale(1.12)}
+.panel{border-top:1px solid var(--rand);background:var(--kaart-zacht);padding:12px;display:grid;gap:8px}
+.panel[hidden]{display:none}
+.ptop{display:flex;justify-content:space-between;align-items:center;font-size:.72rem;font-weight:700;letter-spacing:.14em;color:var(--tekst2)}
+.ptop b{font-size:1.15rem;color:var(--st-donker);font-variant-numeric:tabular-nums;letter-spacing:0}
+.panel h2{margin:0;font-size:1.2rem;line-height:1.2}
+.panel p{margin:0;color:var(--tekst2)}
+.panel p:empty{display:none}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px}
+.opt{display:grid;gap:4px;align-content:start;text-align:left;border:1px solid var(--rand);background:#fff;border-radius:18px;padding:10px 12px;cursor:pointer;box-shadow:0 1px 2px rgba(29,29,29,.04);transition:background .18s,transform .2s,box-shadow .2s}
+.opt:hover:not(:disabled){background:var(--hover);transform:translateY(-2px);box-shadow:0 4px 14px rgba(29,29,29,.09)}
+.opt:disabled{cursor:default;opacity:.5}
+.opt b{font-size:.7rem;letter-spacing:.14em;color:var(--tekst2)}
+.opt strong{font-size:1rem;line-height:1.2}
+.opt small{font-size:.78rem;color:var(--tekst2)}
+.tiers{display:grid;gap:6px}.tiers:empty{display:none}
+.tiers .tlabel{font-size:.72rem;font-weight:700;letter-spacing:.14em;color:var(--tekst2)}
+.tierrow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.tier{display:grid;gap:2px;justify-items:center;text-align:center;border:1px solid var(--rand);border-radius:16px;background:#fff;padding:7px 4px;cursor:pointer;font-weight:700;font-size:.8rem;line-height:1.1}
+.tier i{display:flex;gap:2px}.tier i span{width:7px;height:12px;border-radius:2px;background:var(--rand)}.tier i span.on{background:var(--st-oranje)}
+.tier:hover{background:var(--hover)}
+.opt[aria-pressed="true"],.tier[aria-pressed="true"]{background:var(--st-donker);color:#fff;border-color:var(--st-donker)}
+.opt[aria-pressed="true"] small,.opt[aria-pressed="true"] b{color:#ffffffb3}
+.votes{font-size:.75rem;font-weight:700;color:var(--st-oranje);min-height:1em;letter-spacing:1px}
+.dubbel{display:inline-flex;align-items:center;gap:6px;background:var(--st-oranje);color:var(--st-donker);border-radius:999px;padding:2px 10px;font-weight:700;font-size:.85rem;justify-self:start}
+.klassement{display:grid;gap:6px}
+.kl-row{display:grid;grid-template-columns:minmax(0,11em) 1fr;gap:8px;align-items:center;font-size:.9rem}
+.kl-row span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kl-bar{height:14px;border-radius:999px;background:var(--rand);overflow:hidden}.kl-bar i{display:block;height:100%;background:var(--st-zilver);border-radius:999px}
+.kl-row.ons{font-weight:700}.kl-row.ons .kl-bar i{background:var(--st-oranje)}
+.dots{display:flex;gap:3px}
+.dots i{width:17px;height:19px;font-size:9px;line-height:19px;font-weight:700;font-style:normal;text-align:center;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+.pbtn{justify-self:start;height:36px;padding:0 18px;border-radius:999px;border:0;background:var(--st-donker);color:#fff;font-weight:700;font-size:14px;cursor:pointer}
+.pbtn:hover{background:#333030}
+.trail{border-top:1px solid var(--rand);background:#fff;padding:8px 10px 10px;display:grid;gap:6px}
+.trail-head{display:flex;justify-content:space-between;font-size:.72rem;font-weight:700;letter-spacing:.14em;color:var(--tekst2)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.chip{flex:none;border:1px solid var(--rand);border-radius:999px;padding:3px 10px;font-size:.85rem;font-weight:700;white-space:nowrap;background:#fff}
+.chip b{font-variant-numeric:tabular-nums;margin-left:4px;color:var(--tekst2)}
+.chip.kracht{background:#E3F1E8;border-color:#9CCBAD}.chip.metcon{background:#F7EBD7;border-color:#E4D2B4}.chip.finale{background:var(--st-oranje);border-color:var(--st-oranje)}.chip.extra{background:#fff}.chip.next{border-style:dashed;color:var(--tekst2);background:transparent}
+.toast{position:absolute;left:50%;top:150px;transform:translateX(-50%);background:var(--st-donker);color:#fff;padding:8px 16px;border-radius:999px;font-weight:700;font-size:.9rem;z-index:40;white-space:nowrap;pointer-events:none}
+.toast[hidden]{display:none}
+.full{position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;gap:16px;padding:20px;overflow:auto}
+.full[hidden]{display:none}
+.full .ftop{display:flex;justify-content:space-between;align-items:center;font-size:.75rem;font-weight:700;letter-spacing:.16em;border-bottom:1px solid currentColor;padding-bottom:10px}
+.full .ftop b{font-size:1.5rem;font-variant-numeric:tabular-nums;letter-spacing:0}
+.full h2{margin:0;font-size:1.65rem;line-height:1.2;text-wrap:balance}
+.puzzle{background:var(--achtergrond)}
+.puzzle .ftop{border-color:var(--rand);color:var(--tekst2)}.puzzle .ftop b{color:var(--st-donker)}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.answers button{min-height:76px;border:1px solid var(--rand);border-radius:18px;background:#fff;font-weight:700;font-size:1.6rem;cursor:pointer;padding:8px;box-shadow:0 1px 2px rgba(29,29,29,.04)}
+.answers button:hover:not(:disabled){background:var(--hover)}
+.answers.words button{font-size:1.1rem}
+.answers button[aria-pressed="true"]{background:var(--st-oranje);border-color:var(--st-oranje)}
+.answers button:disabled{opacity:.45;cursor:default}
+.pnote{min-height:1.4em;font-weight:700}
+.small{font-size:.88rem;color:var(--tekst2)}
+.go{height:48px;border-radius:999px;border:0;background:var(--st-donker);color:#fff;font-weight:700;font-size:1.05rem;cursor:pointer}
+.go:hover:not(:disabled){background:#333030}
+.go:disabled{opacity:.45;cursor:default}
+.workout{background:var(--st-donker);color:#fff;align-items:center;text-align:center;justify-content:center}
+.workout .ftop{align-self:stretch;color:var(--st-oranje)}
+.workout h2{font-size:2.2rem}
+.workout .big{font-size:5rem;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.workout .work{font-size:1.1rem;color:#ffffffcc}
+.workout .extra{background:var(--st-oranje);color:var(--st-donker);border-radius:999px;padding:5px 14px;font-weight:700}
+.workout .extra:empty{display:none}
+.bar{width:100%;height:8px;border-radius:999px;background:#3a3735;overflow:hidden}.bar i{display:block;height:100%;background:var(--st-oranje)}
+.start{background:var(--achtergrond);gap:12px}
+.start h1{margin:0;font-size:1.6rem}
+.start label{display:grid;gap:4px;font-weight:700}
+.start input[type=text]{height:44px;padding:0 14px;border:1px solid var(--rand);border-radius:999px;background:#fff;color:var(--st-donker);font:16px var(--font)}
+.maker{display:grid;grid-template-columns:110px 1fr;gap:12px;align-items:center;background:#fff;border:1px solid var(--rand);border-radius:18px;padding:10px}
+.preview{display:grid;place-items:center;background:#cfe9ee;border-radius:14px;height:150px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button,.choices button{height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--rand);background:#fff;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
+.tabs button[aria-pressed="true"],.choices button[aria-pressed="true"]{background:var(--st-donker);color:#fff;border-color:var(--st-donker)}
+.tabs button:hover,.choices button:hover{background:var(--hover)}
+.tabs button[aria-pressed="true"]:hover,.choices button[aria-pressed="true"]:hover{background:#333030}
+.choices{display:flex;gap:6px;flex-wrap:wrap;min-height:76px;align-content:flex-start}
+.choices button.sw{width:32px;padding:0;border:2px solid #fff;box-shadow:0 0 0 1px var(--rand)}
+.choices button.sw[aria-pressed="true"]{box-shadow:0 0 0 2px var(--st-donker)}
+.group-row{display:grid;gap:10px;position:relative}
+.time-btn{width:100%;height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--rand);background:#fff;cursor:pointer;font-weight:700;text-align:left;display:flex;justify-content:space-between;align-items:center}
+.time-btn span{color:var(--tekst2);font-weight:400}
+.time-btn.set{background:var(--st-donker);color:#fff;border-color:var(--st-donker)}.time-btn.set span{color:var(--st-oranje)}
+.cloud{position:absolute;left:0;right:0;top:calc(100% + 12px);z-index:5;background:#fff;border:1px solid var(--rand);border-radius:28px;padding:14px;box-shadow:0 10px 30px rgba(29,29,29,.18);display:grid;gap:10px}
+.cloud[hidden]{display:none}
+.cloud::before{content:"";position:absolute;top:-9px;left:40px;width:16px;height:16px;background:#fff;border-left:1px solid var(--rand);border-top:1px solid var(--rand);transform:rotate(45deg)}
+.cloud h3{margin:0;font-size:1rem}
+.day{display:grid;gap:4px}
+#st-days{display:grid;gap:10px}
+.day b{font-size:.9rem}
+.slots{display:flex;gap:6px;flex-wrap:wrap}
+.slots button{height:32px;min-width:48px;padding:0 10px;border-radius:999px;border:1px solid var(--rand);background:#fff;font-weight:700;font-size:13px;cursor:pointer;font-variant-numeric:tabular-nums}
+.slots button:hover{background:var(--hover)}
+.slots button[aria-pressed="true"]{background:var(--st-oranje);border-color:var(--st-oranje)}
+.with-btn{display:flex;gap:6px}.with-btn input{flex:1;min-width:0}
+.with-btn button{width:44px;height:44px;border-radius:999px;border:1px solid var(--rand);background:#fff;cursor:pointer;font-size:18px}
+.start input[type=time]{height:44px;padding:0 10px;border:1px solid var(--rand);border-radius:999px;background:#fff;color:var(--st-donker);font:16px var(--font)}
+.groepkaart{display:grid;gap:2px;background:#fff;border:1px solid var(--rand);border-left:4px solid var(--st-oranje);border-radius:14px;padding:10px 12px}
+.groepkaart b{font-size:1.15rem}
+.modes{display:flex;gap:6px;flex-wrap:wrap}
+.modes button{height:34px;padding:0 14px;border-radius:999px;border:1px solid var(--rand);background:#fff;cursor:pointer;font-weight:700}
+.modes button[aria-pressed="true"]{background:var(--st-donker);color:#fff;border-color:var(--st-donker)}
+.finish{background:var(--achtergrond)}
+.finish ol{margin:0;padding-left:1.3em;display:grid;gap:4px}
+.finish li b{font-variant-numeric:tabular-nums}
+.notes{display:grid;gap:6px;margin:0;padding-left:1.1em;color:var(--tekst2)}
+/* ---------- Liggend scherm: de wereldkaart vult de telefoon, alles zweeft erboven ---------- */
+.wrap{max-width:820px}
+.phone{height:clamp(330px,50vw,420px);min-height:0}
+.hud{position:absolute;top:0;left:0;right:0;z-index:8;pointer-events:none}
+.hud>*{pointer-events:auto}
+.hdr{padding:5px 10px;gap:12px}
+.hdr .brand b{font-size:.95rem}.hdr .brand small{font-size:.6rem}
+.hdr .status{flex:1;text-align:center;font-weight:700;font-size:.9rem;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hdr .zone{font-size:.66rem;font-weight:700;letter-spacing:.14em;color:var(--st-oranje)}
+.hdr .coins{background:var(--st-oranje);color:var(--st-donker);border-radius:999px;padding:1px 9px;font-weight:700;font-size:.82rem}
+.hour{margin-left:0}
+.hdr .icon{width:30px;height:30px}
+.rank{background:transparent;border:0;padding:6px 8px;pointer-events:none;width:max-content;max-width:44%;flex-wrap:wrap}
+.rank div{box-shadow:0 2px 6px rgba(29,29,29,.15);pointer-events:auto}
+.mapbox{position:absolute;inset:0}
+.viewport{height:100%}
+.badges{top:40px;width:96px}
+.trail{position:absolute;left:0;right:96px;bottom:0;z-index:7;background:#ffffffe0;border-top:1px solid var(--rand);padding:4px 10px;grid-template-columns:1fr;align-items:center;gap:10px}
+.trail-head[hidden]{display:none}
+.trail-head{gap:8px;flex-direction:column;font-size:.62rem;line-height:1.2}
+.chips{padding:0}.chip{font-size:.78rem;padding:2px 9px}
+.toast{top:auto;bottom:48px;left:12px;transform:none}
+/* Keuzevlakken boven de wereldmap, onder elkaar */
+.panel{position:absolute;z-index:9;top:46px;bottom:42px;right:104px;width:min(300px,46%);background:transparent;border:0;padding:0;display:flex;flex-direction:column;gap:6px;overflow:auto;scrollbar-width:thin}
+.panel .ptop,.panel h2,.panel p{background:#fffffff0;margin:0;padding:4px 12px;border-radius:12px}
+.panel .ptop{border-left:5px solid var(--kind,var(--st-donker))}
+.panel h2{font-size:1rem}
+.panel p:empty{display:none}
+.panel .pbtn{align-self:flex-start;box-shadow:0 2px 8px rgba(29,29,29,.2)}
+.opts{grid-template-columns:1fr;gap:6px}
+.opt{position:relative;overflow:hidden;border:0;border-left:6px solid var(--kind,var(--st-donker));box-shadow:0 3px 10px rgba(29,29,29,.18);padding:6px 10px 10px;background:#fffffff5;grid-template-columns:1fr auto;column-gap:8px;row-gap:1px}
+.opt>b{grid-column:1;font-size:.62rem}.opt>.votes{grid-column:2;grid-row:1;text-align:right}
+.opt>strong{grid-column:1 / -1}
+.panel .opt>small{display:none}
+.opt>.dots{grid-column:1;align-self:center}.opt>.intlabel{grid-column:2;align-self:center;text-align:right}
+.opt>.intlabel:only-of-type{grid-column:1 / -1;text-align:left}
+.opt strong{font-size:.95rem}
+.opt[aria-pressed="true"]{border-left-color:var(--kind,var(--st-oranje))}
+.intbar{position:absolute;left:0;right:0;bottom:0;height:6px;background:var(--int)}
+.intlabel{font-size:.7rem;font-weight:700;color:var(--tekst2)}
+.opt[aria-pressed="true"] .intlabel{color:#ffffffcc}
+.tiers{background:#fffffff0;border-radius:14px;padding:8px;border-left:6px solid var(--kind,var(--st-donker));box-shadow:0 3px 10px rgba(29,29,29,.18)}
+.tier{border:0;border-bottom:5px solid var(--int);background:#fff;padding:4px 2px;font-size:.72rem}
+.tier[aria-pressed="true"]{border-bottom-color:var(--int)}
+/* Kleuren per soort keuze */
+[data-kind="training"]{--kind:#1D1D1D}
+[data-kind="puzzel"]{--kind:#0098D4}
+[data-kind="kennis"]{--kind:#2E7D4F}
+[data-kind="muziek"]{--kind:#F6A923}
+[data-kind="winkel"]{--kind:#B1B2B4}
+/* Intensiteit: van zand naar rood */
+:root{--int1:#F3D9A4;--int2:#F6A923;--int3:#E0701B;--int4:#E32118}
+/* Puzzel, kennis- en muziekvraag ook als vlak boven de kaart */
+.full.puzzle{inset:auto;top:46px;bottom:42px;right:104px;width:min(320px,48%);background:#fffffff5;border-radius:16px;border-left:6px solid var(--kind,#0098D4);box-shadow:0 6px 20px rgba(29,29,29,.22);padding:10px 14px;gap:8px}
+.full.puzzle .ftop{padding-bottom:6px;color:var(--kind,#0098D4)}
+.full.puzzle .ftop b{font-size:1.1rem;color:var(--st-donker)}
+.full.puzzle h2{font-size:1.05rem}
+.full.puzzle .answers{gap:6px}
+.full.puzzle .answers button{min-height:44px;font-size:1.1rem;border-radius:12px}
+.full.puzzle .answers.words button{font-size:.9rem}
+.full.puzzle .go{height:38px;font-size:.95rem}
+.full.puzzle .small{font-size:.75rem}
+/* Start en finish liggend in twee kolommen */
+.start{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-content:start;column-gap:16px;row-gap:8px;padding:14px 18px}
+.start h1{font-size:1.3rem}
+.start>.maker{grid-column:2;grid-row:1 / span 6;align-self:start}
+.maker{grid-template-columns:96px 1fr}
+.preview{height:130px}
+.finish{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-content:start;column-gap:18px;row-gap:8px;padding:14px 18px}
+.finish>.ftop,.finish>h2,.finish>#fi-group,.finish>.go{grid-column:1 / -1}
+.workout{gap:6px}.workout h2{font-size:1.7rem}.workout .big{font-size:3.6rem}
+/* Echte telefoon liggend: het spel vult het hele scherm */
+@media (orientation:landscape) and (max-height:520px){
+  body{padding:0}
+  .wrap{max-width:none;gap:0}
+  .notes{display:none}
+  .phone{height:100dvh;border:0;border-radius:0;box-shadow:none}
+}
+/* Stemmen: alleen de vlakken, alles in één keer zichtbaar zonder scrollen */
+.panel h2:empty{display:none}
+.panel.stem{left:8px;right:8px;top:44px;bottom:8px;width:auto;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) clamp(150px,24%,210px);grid-template-rows:minmax(0,1fr) auto;gap:8px}
+.panel.stem .opts{grid-column:1;grid-row:1;display:grid;grid-template-columns:1fr;grid-auto-rows:minmax(0,1fr);gap:8px;min-height:0}
+.panel.stem .opt{padding:8px 16px 14px;grid-template-columns:auto 1fr auto;column-gap:12px;align-content:center;border-left-width:8px;border-radius:16px}
+.panel.stem .opt>b{grid-column:1;grid-row:1 / 3;align-self:center;font-size:.75rem;min-width:4.5em}
+.panel.stem .opt>strong{grid-column:2;grid-row:1;font-size:1.2rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.panel.stem .opt>.dots{grid-column:2;grid-row:2}
+.panel.stem .opt>.intlabel{grid-column:3;grid-row:1 / 3;align-self:center;font-size:.85rem}
+.panel.stem .opt>.intlabel:only-of-type{grid-column:3}
+.panel.stem .opt>.votes{display:none}
+.panel.stem .dots i{width:16px;height:18px;font-size:8px;line-height:18px}
+.panel.stem .intbar{height:7px}
+.panel.stem .tiers{grid-column:1;grid-row:2;padding:6px 8px;gap:4px}
+.panel.stem .tiers .tlabel{font-size:.62rem}
+.panel.stem .tier{padding:4px;font-size:.78rem;gap:2px}
+.panel.stem .tier .votes{display:none}
+/* Aftelkaart rechts: groot, kleurt van groen naar oranje naar rood, toont wie al gekozen heeft */
+.panel.stem .ptop{grid-column:2;grid-row:1 / 3;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:8px;padding:12px;border:0;border-radius:18px;color:#fff;background:var(--succes);box-shadow:0 6px 20px rgba(29,29,29,.25);font-size:.7rem;transition:background .4s}
+.panel.stem[data-urgent="oranje"] .ptop{background:var(--st-oranje);color:var(--st-donker)}
+.panel.stem[data-urgent="rood"] .ptop{background:var(--st-rood)}
+.panel.stem .ptop #p-over{font-weight:700;letter-spacing:.1em;min-height:1em}
+.panel.stem .ptop b{font-size:3rem;line-height:1;color:inherit;text-align:center}
+.voted{display:none}
+.panel.stem .voted{display:flex;flex-direction:column;gap:4px;overflow:hidden}
+.voted span{display:flex;align-items:center;gap:6px;font-weight:700;font-size:.8rem}
+.voted span svg{flex:none}
+.voted span.nog{opacity:.45}
+.voted span i{font-style:normal;margin-left:auto}
+.full.puzzle .answers.stack{grid-template-columns:1fr}
+.full.puzzle .answers.stack button{font-size:.95rem;min-height:40px;text-align:left;padding:6px 12px}
+/* Duidelijke feedback: groen = goed, rood = fout */
+.full.puzzle .answers button.goed,.full.puzzle .answers button.goed:hover{background:var(--succes)!important;border-color:var(--succes);color:#fff}
+.full.puzzle .answers button.fout,.full.puzzle .answers button.fout:hover{background:var(--st-rood)!important;border-color:var(--st-rood);color:#fff}
+.full.puzzle .answers button.goed::after{content:"  ✓";font-weight:700}
+.full.puzzle .answers button.fout::after{content:"  ✗";font-weight:700}
+.full.puzzle.fb-goed{border-left-color:var(--succes);background:#E3F1E8}
+.full.puzzle.fb-fout{border-left-color:var(--st-rood);background:#FBE3E1}
+.fbmark{position:absolute;right:14px;bottom:10px;font-size:2.4rem;font-weight:700;line-height:1;pointer-events:none}
+.fbmark[hidden]{display:none}
+.fb-goed .fbmark{color:var(--succes)}.fb-fout .fbmark{color:var(--st-rood)}
+.panel[data-uitslag="goed"] .ptop,.panel[data-uitslag="goed"] h2,.panel[data-uitslag="goed"] p{background:var(--succes);color:#fff}
+.panel[data-uitslag="fout"] .ptop,.panel[data-uitslag="fout"] h2,.panel[data-uitslag="fout"] p{background:var(--st-rood);color:#fff}
+/* ---------- Eén vorm voor alle vlakken: contextvlak links, inhoud in het midden, aftelkaart rechts ---------- */
+.panel.stem,.full.puzzle{left:8px;right:8px;top:44px;bottom:8px;width:auto;display:grid;grid-template-columns:104px minmax(0,1fr) clamp(150px,24%,210px);grid-template-rows:auto minmax(0,1fr) auto;gap:8px;overflow:hidden;background:transparent;border:0;box-shadow:none;padding:0;border-radius:0;align-content:stretch}
+.panel.stem>*,.full.puzzle>*{grid-column:2}
+.ctx{grid-column:1!important;grid-row:1 / -1!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;border-radius:18px;background:var(--kind,var(--st-donker));color:#fff;padding:10px 8px;box-shadow:0 6px 20px rgba(29,29,29,.25);font-weight:700;font-size:.85rem;line-height:1.15}
+.ctx b{font-size:2rem;line-height:1}
+.panel[data-kind="muziek"] .ctx,.full.puzzle .ctx{color:var(--st-donker)}
+.panel.stem .ptop,.full.puzzle .ftop{grid-column:3!important;grid-row:1 / -1!important;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:8px;padding:12px;border:0;border-radius:18px;color:#fff;background:var(--succes);box-shadow:0 6px 20px rgba(29,29,29,.25);font-size:.75rem;transition:background .4s}
+.panel.stem[data-urgent="oranje"] .ptop,.full.puzzle[data-urgent="oranje"] .ftop{background:var(--st-oranje);color:var(--st-donker)}
+.panel.stem[data-urgent="rood"] .ptop,.full.puzzle[data-urgent="rood"] .ftop{background:var(--st-rood);color:#fff}
+.panel.stem .ptop b,.full.puzzle .ftop b{font-size:3rem;line-height:1;color:inherit;text-align:center}
+.full.puzzle .ftop span{font-weight:700;letter-spacing:.1em}
+.panel.stem:not([data-timed]) .ptop{display:none}
+.panel.stem:not([data-timed])>*:not(.ctx){grid-column:2 / 4}
+/* Inhoudskaarten groot en gelijk */
+.panel.stem h2,.panel.stem p,.full.puzzle h2{background:#fffffff5;border-radius:16px;padding:12px 18px;box-shadow:0 3px 10px rgba(29,29,29,.18);margin:0}
+.panel.stem h2{font-size:1.5rem}.panel.stem p{font-size:1.1rem;color:var(--st-donker)}
+.full.puzzle h2{grid-row:1;font-size:1.2rem}
+.full.puzzle .answers{grid-row:2;display:grid;grid-template-columns:1fr;grid-auto-rows:minmax(0,1fr);gap:8px;min-height:0}
+.full.puzzle .answers.stack button{font-size:1.1rem;min-height:0;border-radius:16px;padding:6px 18px;border:0;border-left:8px solid var(--kind,#F6A923);background:#fffffff5;box-shadow:0 3px 10px rgba(29,29,29,.18)}
+.full.puzzle .pnote{grid-row:3;margin:0;background:#fffffff0;border-radius:12px;padding:2px 12px;min-height:0}
+.full.puzzle .pnote:empty{display:none}
+.full.puzzle .small{display:none}
+.full.puzzle.fb-goed,.full.puzzle.fb-fout{background:transparent}
+.full.puzzle.fb-goed h2{background:#E3F1E8}.full.puzzle.fb-fout h2{background:#FBE3E1}
+.fbmark{right:calc(clamp(150px,24%,210px) + 26px);bottom:14px;font-size:3rem}
+.panel.stem .opts{grid-auto-rows:minmax(0,1fr)}
+.panel.stem .opts{grid-column:2;grid-row:2}.panel.stem .tiers{grid-column:2;grid-row:3}.panel.stem h2{grid-row:1}
+.panel.stem:not([data-timed]) .opts,.panel.stem:not([data-timed]) .tiers{grid-column:2 / 4}
+.panel.stem[data-uitslag="goed"] h2,.panel.stem[data-uitslag="goed"] p{background:var(--succes);color:#fff}
+.panel.stem[data-uitslag="fout"] h2,.panel.stem[data-uitslag="fout"] p{background:var(--st-rood);color:#fff}
+.panel.stem p{grid-row:2;align-self:start}
+.toast{left:124px!important;right:auto;bottom:14px!important;top:auto!important;transform:none!important;z-index:40}
+.vetobtn{position:absolute;right:10px;top:8px;background:var(--st-rood);color:#fff;border-radius:999px;padding:2px 10px;font-size:.75rem;font-weight:700;cursor:pointer;z-index:2}
+.panel.stem .opt:has(.vetobtn)>.intlabel{margin-top:18px}
+.wbtns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.wbtn{height:38px;padding:0 16px;border-radius:999px;border:0;background:#fff;color:var(--st-donker);font-weight:700;cursor:pointer}
+.wbtn:hover{background:var(--hover)}
+/* Poppetjes klein in de bovenbalk */
+.hdr .rank{display:flex;flex-wrap:nowrap;gap:4px;padding:0;margin:0;max-width:none;width:auto;border:0;background:transparent;overflow:hidden;pointer-events:auto}
+.hdr .rank div{background:#ffffff14;border:1px solid #ffffff26;color:#fff;box-shadow:none;padding:0 7px 0 2px;gap:3px;font-size:.68rem;line-height:1}
+.hdr .rank div.me{background:var(--st-oranje);border-color:var(--st-oranje);color:var(--st-donker)}
+.hdr .rank svg{display:block}
+.hdr .status{min-width:4em}
+.hdr .status.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);flex:none}
+.hdr .rank{flex:1}
+@media (max-width:760px){.hdr .rank div span{display:none}.hdr .zone{display:none}}
+/* Pauze: alles staat stil, het scherm blijft te bekijken en te becommentariëren */
+.pauzelabel{position:absolute;left:50%;top:44px;transform:translateX(-50%);z-index:70;background:var(--st-oranje);color:var(--st-donker);font-weight:700;font-size:.85rem;padding:4px 14px;border-radius:999px;box-shadow:0 3px 10px rgba(29,29,29,.2);white-space:nowrap}
+.pauzelabel[hidden]{display:none}
+#pause{z-index:71;position:relative}
+#pause[aria-pressed="true"]{background:var(--st-oranje);color:var(--st-donker);border-color:var(--st-oranje)}
+.gepauzeerd .party,.gepauzeerd .node.option span{animation-play-state:paused}
+/* Rechtop gehouden telefoon: vraag om te draaien */
+.rotate{display:none;position:absolute;inset:0;z-index:60;background:#1D1D1De6;color:#fff;place-items:center;text-align:center;padding:20px}
+.rotate div{display:grid;gap:8px;justify-items:center}
+.rotate b{font-size:1.3rem}
+@media (orientation:portrait) and (max-width:700px){.rotate{display:grid}.rotate.weg{display:none}}
+@media (prefers-reduced-motion:reduce){.party,.node,.badge,.opt{transition:none}.node.option span{animation:none}.viewport{scroll-behavior:auto}}
+</style>
+
+<div class="wrap">
+  <div class="phone" id="phone">
+    <div class="hud">
+    <div class="hdr">
+      <div class="brand"><b id="grp"></b></div>
+      <div class="rank" id="rank" aria-label="Ranglijst op totaalpunten"></div>
+      <span class="status sr" id="status" aria-live="polite"></span>
+      <span class="zone" id="zone" hidden></span><span class="coins" id="coins">● 0</span>
+      <div class="hour"><b id="hour">00:00</b></div>
+      <button type="button" class="icon" id="pause" aria-label="Pauze" aria-pressed="false">⏸</button>
+      <button type="button" class="icon" id="info" aria-label="Spelregels">ⓘ</button>
+    </div>
+    <div class="hourbar"><i id="hourbar"></i></div>
+    </div>
+    <div class="mapbox">
+      <div class="viewport" id="vp" aria-label="Spelkaart, veeg naar rechts"><div class="scaler" id="scaler"><div class="world" id="world"></div></div></div>
+      <div class="badges" id="badges" aria-label="Finales"></div>
+    </div>
+    <div class="panel" id="panel" hidden>
+      <div class="ctx" id="p-ctx"></div>
+      <div class="ptop"><span id="p-over"></span><b id="p-clock"></b><div class="voted" id="p-voted"></div></div>
+      <h2 id="p-title"></h2><p id="p-text"></p>
+      <div class="opts" id="p-opts"></div>
+      <div class="tiers" id="p-tiers"></div>
+      <button type="button" class="pbtn" id="p-close">Terug naar de kaart</button>
+    </div>
+    <div class="trail">
+      <div class="trail-head" hidden><span id="total"></span></div>
+      <div class="chips" id="chips"></div>
+    </div>
+    <div class="toast" id="toast" hidden></div>
+    <div class="pauzelabel" id="pauzelabel" hidden>Gepauzeerd</div>
+    <div class="rotate" id="rotate"><div><b>Draai je telefoon</b><button type="button" class="pbtn" id="rotate-ok">Toch zo verder</button></div></div>
+
+    <section class="full puzzle" id="puzzle" hidden aria-labelledby="pz-q">
+      <div class="ctx" id="pz-ctx"><b>♫</b><span>Muziekronde</span></div>
+      <div class="ftop"><span id="pz-kind">MINUUTPUZZEL</span><b id="pz-clock"></b></div>
+      <h2 id="pz-q"></h2>
+      <div class="answers" id="pz-ans"></div>
+      <button type="button" class="go" id="pz-submit" hidden>Controleer</button>
+      <p class="pnote" id="pz-note" aria-live="polite"></p>
+      <span class="fbmark" id="pz-mark" hidden></span>
+      <p class="small" id="pz-foot" hidden></p>
+    </section>
+
+    <section class="full workout" id="workout" hidden aria-labelledby="w-title">
+      <span id="w-kind" hidden></span><span id="w-mode" hidden></span>
+      <h2 id="w-title"></h2>
+      <div class="work" id="w-work"></div>
+      <div class="big" id="w-clock"></div>
+      <div class="bar"><i id="w-bar"></i></div>
+      <div class="extra" id="w-extra"></div>
+      <div class="wbtns" id="w-btns"></div>
+    </section>
+
+    <section class="full start" id="start" aria-labelledby="st-title">
+      <h1 id="st-title">Maak je poppetje</h1>
+      <label for="st-name">Schermnaam<input type="text" id="st-name" maxlength="16" value="Nina" autocomplete="nickname"></label>
+      <div class="group-row">
+        <div><b id="st-time-label">Groepstijd</b> <span class="small" id="st-auto"></span><button type="button" class="time-btn" id="st-time" aria-expanded="false" aria-controls="st-cloud" aria-describedby="st-time-label">Kies je moment <span>▾</span></button></div>
+        <div class="cloud" id="st-cloud" hidden role="dialog" aria-label="Kies een groepstijd">
+          <h3>Wanneer train je?</h3>
+          <div id="st-days"></div>
+          <button type="button" class="pbtn" id="st-cloud-close">Klaar</button>
+        </div>
+        <div class="groepkaart" id="st-groep" hidden><span class="small">Jullie groep</span><b id="st-groepnaam"></b></div>
+      </div>
+      <div class="maker">
+        <div class="preview" id="st-preview" aria-label="Voorbeeld van je poppetje"></div>
+        <div style="display:grid;gap:8px;min-width:0">
+          <div class="tabs" id="st-tabs" role="group" aria-label="Wat wil je aanpassen?"></div>
+          <div class="choices" id="st-choices"></div>
+        </div>
+      </div>
+      <div><b>Tempo</b><div class="modes" id="st-modes"></div><p class="small" id="st-modenote" hidden></p></div>
+      <button type="button" class="go" id="st-go">Start de training</button>
+      
+    </section>
+
+    <section class="full finish" id="finish" hidden aria-labelledby="fi-title">
+      <div class="ftop"><span>FINISH</span><b>50:00</b></div>
+      <p class="small" id="fi-group"></p><h2 id="fi-title"></h2>
+      <div><b>Eindstand</b><ol id="fi-rank"></ol></div>
+      <div class="klassement"><b id="fi-kl-title">Groepsintensiteit</b><div id="fi-kl"></div></div>
+      <div><b>Jouw training</b><ol id="fi-trail"></ol></div>
+      <button type="button" class="go" id="fi-again">Nog een keer</button>
+    </section>
+  </div>
+
+  <ul class="notes">
+    <li>Speelversie op één telefoon om spelverloop en uiterlijk bij te stellen. Samir, Joost en Eva zijn nagespeeld.</li>
+    <li>De training duurt precies 50 minuten, van vijf over tot vijf voor: warming-up 7, vier puzzels met stemming 6, winkel 2, drie sets van 9, finale 5 en cooling-down 3 minuten.</li>
+  </ul>
+</div>
+
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+// ---------- Instellingen om bij te stellen ----------
+const PLAN={vote:0,warmup:6*60,puzzle:90,choice:15,shop:60,set:5*60,finale:18*60,cooldown:3*60}; // echte tijden, seconden (samen 50 min; de warming-upstemming valt in de lobby)
+const TOTAL=50*60;
+const DEMO={vote:10,warmup:5,puzzle:35,choice:10,shop:6,set:8,finale:10,cooldown:5};               // demotijden, seconden
+const FAST=location.hash==='#snel'?4:1;
+// Spelklok die stil kan staan: alle timers lezen deze klok, de pauzeknop zet hem stil.
+let pausedAt=null,pausedTotal=0;
+function gameNow(){return (pausedAt??performance.now())-pausedTotal;}
+function setPause(on){if(on&&pausedAt==null)pausedAt=performance.now();if(!on&&pausedAt!=null){pausedTotal+=performance.now()-pausedAt;pausedAt=null;}
+  document.getElementById('pause').textContent=on?'▶':'⏸';document.getElementById('pause').setAttribute('aria-label',on?'Verder spelen':'Pauze');document.getElementById('pause').setAttribute('aria-pressed',String(on));
+  document.getElementById('phone').classList.toggle('gepauzeerd',on);document.getElementById('pauzelabel').hidden=!on;}
+let mode='demo';
+const dur=k=>(mode==='demo'?DEMO[k]:PLAN[k])/FAST;
+const POINTS={correct:1,coins:10,winCoins:5};
+// Intensiteit: vier niveaus met een gewicht. Martijn vult later per oefening in wat elk niveau betekent.
+const TIERS=[{id:1,name:'Lekker Lauw',w:1,hint:'rustig tempo, licht gewicht'},{id:2,name:'Op Stoom',w:2,hint:'stevig tempo, gemiddeld gewicht'},{id:3,name:'Knallen',w:3,hint:'zwaar, korte rust'},{id:4,name:'Niet van Suiker',w:4,hint:'alles eruit, kortste rust'}];
+const WARMUPS=[{id:'kb',name:'Kettlebell-warming-up',w:3,work:'Swings, halo\'s en goblet squats om op te bouwen'},{id:'wac',name:'WAC',w:4,work:'De WAC, zoals je hem kent'},{id:'mix',name:'Joggen · huppelen · de beer',w:2,work:'Inlopen, huppelen en bear crawls'}];
+const MAX_LOAD=4+4*4; // warming-up + drie sets + finale, elk maximaal 4
+const DOUBLE=2; // stemgewicht met de badge van de puzzelwinnaar
+const MAX_TRIES=3;
+
+const W=2520,H=580,LANE={T:175,M:305,B:435};
+const C={grass:'#5dbb4f',grassD:'#3f9a3a',lime:'#a6cf45',limeD:'#8fbd38',sand:'#ecc77a',earth:'#b06a36',earthD:'#87491f',road:'#F9D58A',roadE:'#D9962A',ink:'#1D1D1D',paper:'#fff9e9',gold:'#f3c649',red:'#d9533c',stone:'#9aa7a6',stoneD:'#6f7d7c',tree:'#2f8a45',treeL:'#46a85a'};
+const F={
+  F1:{int:3,name:'De Ladder',icon:'L',color:'#c46a5a',y:110,work:'Step-up + carry · 4 rondes'},
+  F2:{int:4,name:'De Hamer',icon:'H',color:'#f3c649',y:240,work:'Kettlebell swing + thruster · 5 rondes'},
+  F3:{int:4,name:'De Storm',icon:'S',color:'#7fb5d8',y:370,work:'Wall ball + burpee · elke minuut'},
+  F4:{int:3,name:'De Motor',icon:'M',color:'#a6cf45',y:500,work:'Fietsen + roeien · 6 intervallen'},
+};
+const N={
+  S:{x:150,y:LANE.M,label:'Warming-up',kind:'start'},
+  G1:{x:380,y:LANE.M,label:'Vraag',kind:'gate'},
+  T1:{int:2,x:600,y:LANE.T,label:'Squat · lunge',kind:'set',zone:'kracht',side:'Boven',work:'3 × 10 per oefening · eigen niveau',alt:'Box squat · step-back'},
+  B1:{int:2,x:600,y:LANE.B,label:'Row · push-up',kind:'set',zone:'kracht',side:'Onder',work:'3 × 10 per oefening · eigen niveau',alt:'Band row · push-up op bank'},
+  SH:{x:820,y:LANE.M,label:'Winkel',kind:'shop'},
+  G2:{x:1020,y:LANE.M,label:'Vraag',kind:'gate'},
+  T2:{int:3,x:1240,y:LANE.T,label:'Deadlift · carry',kind:'set',zone:'kracht',side:'Boven',work:'4 × 8 deadlift · 4 × 30 m carry',alt:'Kettlebell deadlift · suitcase carry'},
+  M2:{int:2,x:1240,y:LANE.M,label:'Goblet squat · plank',kind:'set',zone:'kracht',side:'Midden',work:'4 × 10 squat · 4 × 40 sec plank',alt:'Box squat · plank op knieën'},
+  B2:{int:2,x:1240,y:LANE.B,label:'Push-up · row',kind:'set',zone:'kracht',side:'Onder',work:'4 × 10 per oefening',alt:'Push-up op bank · band row'},
+  QT:{x:1450,y:LANE.T,label:'Vraag',kind:'mini'},QM:{x:1450,y:LANE.M,label:'Vraag',kind:'mini'},QB:{x:1450,y:LANE.B,label:'Vraag',kind:'mini'},
+  T3:{int:3,x:1670,y:LANE.T,label:'Step-up · carry',kind:'set',zone:'metcon',side:'Boven',work:'40 sec werk · 20 sec rust',alt:'Lage step-up · lichte carry'},
+  M3:{int:3,x:1670,y:LANE.M,label:'Wall ball · sit-up',kind:'set',zone:'metcon',side:'Midden',work:'40 sec werk · 20 sec rust',alt:'Squat met bal · crunch'},
+  B3:{int:4,x:1670,y:LANE.B,label:'Roeien · fietsen',kind:'set',zone:'metcon',side:'Onder',work:'40 sec werk · 20 sec rust',alt:'Rustig tempo, zelfde tijd'},
+  LT:{x:1890,y:LANE.T,label:'Laatste afslag',kind:'sign'},LM:{x:1890,y:LANE.M,label:'Laatste afslag',kind:'sign'},LB:{x:1890,y:LANE.B,label:'Laatste afslag',kind:'sign'},
+  E1:{x:W,y:F.F1.y,kind:'exit'},E2:{x:W,y:F.F2.y,kind:'exit'},E3:{x:W,y:F.F3.y,kind:'exit'},E4:{x:W,y:F.F4.y,kind:'exit'},
+  NPC:{x:250,y:500,label:'Martijn',kind:'npc'},
+};
+const NEXT={S:['G1'],G1:['T1','B1'],T1:['SH'],B1:['SH'],SH:['G2'],G2:['T2','M2','B2'],T2:['QT'],M2:['QM'],B2:['QB'],
+  QT:['T3','M3'],QM:['T3','B3'],QB:['M3','B3'],T3:['LT'],M3:['LM'],B3:['LB'],LT:['E1','E2'],LM:['E2','E3'],LB:['E3','E4']};
+const EXIT={E1:'F1',E2:'F2',E3:'F3',E4:'F4'};
+const reach=(id,seen=new Set())=>{if(EXIT[id])seen.add(EXIT[id]);(NEXT[id]||[]).forEach(n=>reach(n,seen));return seen;};
+const canReach=(a,b)=>a===b||(NEXT[a]||[]).some(n=>canReach(n,b));
+const curve=(a,b)=>{const m=(a.x+b.x)/2;return `M${a.x} ${a.y} C${m} ${a.y},${m} ${b.y},${b.x} ${b.y}`;};
+const rnd=n=>Math.floor(Math.random()*n);
+// ---------- Poppetjes ----------
+const SHIRTS={oranje:'#F6A923',donker:'#1D1D1D',blauw:'#0098D4',rood:'#E32118',zilver:'#B1B2B4',groen:'#2E7D4F',paars:'#7A5BA6',roze:'#E58BB0',geel:'#F2D541',bruin:'#8A5A3B',wit:'#FFFFFF',petrol:'#1F6F78'};
+const SKIN={licht:'#F2CDB0',getint:'#E0A882',bruin:'#B57A52',donker:'#7A4A2E'};
+const HAIR={zwart:'#2A2420',bruin:'#6B4226',blond:'#D9B45A',rood:'#B4532A',grijs:'#A7A7A7'};
+const OPTS={
+  body:{label:'Bouw',items:{slank:'Slank',gemiddeld:'Gemiddeld',stevig:'Stevig',lang:'Lang'}},
+  skin:{label:'Huid',swatch:SKIN},
+  hair:{label:'Haar',swatch:HAIR},
+  shirt:{label:'Shirt',swatch:SHIRTS},
+  head:{label:'Op je hoofd',items:{geen:'Niets',muts:'Muts',pet:'Pet',capuchon:'Capuchon',helm:'Bouwhelm',koptelefoon:'Koptelefoon',haarband:'Haarband'}},
+  headColor:{label:'Kleur hoofddeksel',swatch:SHIRTS},
+  held:{label:'In je hand',items:{geen:'Niets',moersleutel:'Moersleutel',hamer:'Hamer',boek:'Boek',telefoon:'Telefoon',fles:'Waterfles',kettlebell:'Kettlebell',koffie:'Koffie'}},
+};
+const DEFAULT_AV={body:'gemiddeld',skin:'licht',hair:'bruin',shirt:'oranje',head:'geen',headColor:'donker',held:'moersleutel'};
+// Pixelpoppetje als SVG, 32 × 48 eenheden
+function avatarSVG(a,h=48){
+  const W={slank:10,gemiddeld:13,stevig:17,lang:12}[a.body]||13, tall=a.body==='lang'?3:0;
+  const sk=SKIN[a.skin],hr=HAIR[a.hair],sh=SHIRTS[a.shirt],hc=SHIRTS[a.headColor],x=16-W/2,top=6-tall;
+  const ink='#1D1D1D';let g='';
+  g+=`<ellipse cx="16" cy="47" rx="10" ry="1.6" fill="#000" opacity=".15"/>`;
+  g+=`<rect x="${16-W/2+1}" y="${35}" width="${W/2-1.5}" height="11" fill="${ink}"/><rect x="${16+0.5}" y="35" width="${W/2-1.5}" height="11" fill="${ink}"/>`;
+  if(a.head==='capuchon')g+=`<rect x="9" y="${top+2}" width="14" height="${16+tall}" rx="5" fill="${hc}" stroke="${ink}" stroke-width=".8"/>`;
+  g+=`<rect x="${x-3}" y="${21}" width="3" height="10" fill="${sk}"/><rect x="${x+W}" y="21" width="3" height="10" fill="${sk}"/>`;
+  g+=`<rect x="${x}" y="${19-tall}" width="${W}" height="${17+tall}" rx="2" fill="${sh}" stroke="${ink}" stroke-width=".8"/>`;
+  g+=`<rect x="11" y="${top+3}" width="10" height="11" rx="2" fill="${sk}"/>`;
+  g+=`<rect x="13" y="${top+8}" width="1.6" height="1.6" fill="${ink}"/><rect x="17.4" y="${top+8}" width="1.6" height="1.6" fill="${ink}"/>`;
+  if(a.head!=='capuchon'&&a.head!=='helm'&&a.head!=='muts')g+=`<rect x="10.5" y="${top+1.5}" width="11" height="4" rx="1.5" fill="${hr}"/>`;
+  if(a.head==='capuchon')g+=`<rect x="10.5" y="${top+3}" width="11" height="2" fill="${hr}"/>`;
+  if(a.head==='muts')g+=`<rect x="10" y="${top}" width="12" height="6" rx="3" fill="${hc}" stroke="${ink}" stroke-width=".8"/><rect x="10" y="${top+4.5}" width="12" height="2" fill="#fff" opacity=".5"/><circle cx="16" cy="${top-0.5}" r="2" fill="${hc}" stroke="${ink}" stroke-width=".8"/>`;
+  if(a.head==='pet')g+=`<rect x="10.5" y="${top+0.5}" width="11" height="4.5" rx="2" fill="${hc}" stroke="${ink}" stroke-width=".8"/><rect x="19" y="${top+3.5}" width="6" height="1.8" rx=".9" fill="${hc}" stroke="${ink}" stroke-width=".6"/>`;
+  if(a.head==='helm')g+=`<path d="M10 ${top+5} Q16 ${top-2} 22 ${top+5}Z" fill="${hc}" stroke="${ink}" stroke-width=".8"/><rect x="9" y="${top+4.5}" width="14" height="1.6" rx=".8" fill="${hc}" stroke="${ink}" stroke-width=".6"/>`;
+  if(a.head==='koptelefoon')g+=`<path d="M10.5 ${top+7} Q16 ${top-3} 21.5 ${top+7}" fill="none" stroke="${ink}" stroke-width="1.4"/><rect x="9" y="${top+6}" width="3" height="5" rx="1" fill="${hc}" stroke="${ink}" stroke-width=".6"/><rect x="20" y="${top+6}" width="3" height="5" rx="1" fill="${hc}" stroke="${ink}" stroke-width=".6"/>`;
+  if(a.head==='haarband')g+=`<rect x="10.5" y="${top+4}" width="11" height="1.8" fill="${hc}"/>`;
+  const hx=x+W+1.5,hy=29;
+  const held={moersleutel:`<rect x="${hx}" y="${hy-6}" width="1.8" height="8" fill="#8E9499"/><path d="M${hx-1.5} ${hy-9} h5 v3 h-1.5 v-1.5 h-2 v1.5 h-1.5Z" fill="#8E9499"/>`,
+    hamer:`<rect x="${hx}" y="${hy-7}" width="1.6" height="9" fill="#8A5A3B"/><rect x="${hx-2}" y="${hy-9}" width="6" height="3" fill="#8E9499"/>`,
+    boek:`<rect x="${hx-1}" y="${hy-6}" width="5" height="7" fill="#0098D4" stroke="${ink}" stroke-width=".5"/>`,
+    telefoon:`<rect x="${hx-0.5}" y="${hy-6}" width="3.2" height="6" rx=".6" fill="${ink}"/>`,
+    fles:`<rect x="${hx-0.5}" y="${hy-7}" width="3.4" height="8" rx="1.2" fill="#7FC4E8" stroke="${ink}" stroke-width=".5"/><rect x="${hx+0.3}" y="${hy-8.5}" width="1.8" height="1.5" fill="${ink}"/>`,
+    kettlebell:`<circle cx="${hx+1.2}" cy="${hy+1}" r="3" fill="#3A3F3E"/><path d="M${hx-1} ${hy-1} Q${hx+1.2} ${hy-5} ${hx+3.4} ${hy-1}" fill="none" stroke="#3A3F3E" stroke-width="1.2"/>`,
+    koffie:`<rect x="${hx-0.5}" y="${hy-5}" width="3.6" height="5" fill="#fff" stroke="${ink}" stroke-width=".5"/><rect x="${hx-0.5}" y="${hy-5}" width="3.6" height="1.4" fill="#8A5A3B"/>`}[a.held]||'';
+  g+=held;
+  return `<svg width="${h*32/48}" height="${h}" viewBox="0 -4 32 52" aria-hidden="true">${g}</svg>`;
+}
+const randomAvatar=()=>{const pick=o=>{const k=Object.keys(o);return k[rnd(k.length)];};return{body:pick(OPTS.body.items),skin:pick(SKIN),hair:pick(HAIR),shirt:pick(SHIRTS),head:pick(OPTS.head.items),headColor:pick(SHIRTS),held:pick(OPTS.held.items)};};
+
+
+// ---------- Diorama ----------
+const block=(x,y,w,d,h,top)=>`<rect x="${x}" y="${y+d-12}" width="${w}" height="${h+12}" rx="8" fill="${C.earth}"/><rect x="${x}" y="${y+d+h*0.45}" width="${w}" height="3" fill="${C.earthD}" opacity=".5"/><rect x="${x}" y="${y}" width="${w}" height="${d}" rx="12" fill="${top}"/><rect x="${x+6}" y="${y+4}" width="${w-12}" height="6" rx="3" fill="#fff" opacity=".18"/>`;
+const tree=(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="4" rx="22" ry="7" fill="#000" opacity=".12"/><rect x="-4" y="-14" width="8" height="18" fill="${C.earthD}"/><circle cx="0" cy="-30" r="22" fill="${C.tree}"/><circle cx="-8" cy="-36" r="10" fill="${C.treeL}"/></g>`;
+const tent=(x,y)=>`<g transform="translate(${x} ${y})"><path d="M-34 0 L0 -50 L34 0Z" fill="#e8873a" stroke="${C.ink}" stroke-width="3" stroke-linejoin="round"/><path d="M-8 0 L0 -18 L8 0Z" fill="${C.ink}"/><line x1="0" y1="-50" x2="0" y2="-74" stroke="${C.ink}" stroke-width="3"/><path d="M0 -74 L20 -67 L0 -60Z" fill="${C.gold}" stroke="${C.ink}" stroke-width="2"/></g>`;
+const gate=(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><rect x="-40" y="-62" width="18" height="62" fill="${C.stone}" stroke="${C.ink}" stroke-width="3"/><rect x="22" y="-62" width="18" height="62" fill="${C.stone}" stroke="${C.ink}" stroke-width="3"/><rect x="-48" y="-80" width="96" height="22" rx="4" fill="${C.stoneD}" stroke="${C.ink}" stroke-width="3"/><circle cx="0" cy="-69" r="14" fill="${C.paper}" stroke="${C.ink}" stroke-width="3"/><text x="0" y="-63" text-anchor="middle" font-family="Bungee,sans-serif" font-size="16" fill="${C.ink}">?</text></g>`;
+const pad=(x,y)=>`<g transform="translate(${x} ${y})"><ellipse cx="0" cy="-2" rx="34" ry="12" fill="#e7d9a8" stroke="${C.ink}" stroke-width="3"/><g transform="translate(0 -22)"><circle r="12" fill="#3a3f3e" stroke="${C.ink}" stroke-width="3"/><path d="M-8 -9 Q0 -22 8 -9" fill="none" stroke="#3a3f3e" stroke-width="5"/></g></g>`;
+const stall=(x,y)=>{let s='';for(let i=0;i<6;i++)s+=`<rect x="${-42+i*14}" y="-62" width="14" height="18" fill="${i%2?C.paper:C.red}"/>`;return `<g transform="translate(${x} ${y})"><rect x="-38" y="-44" width="76" height="44" fill="#d9a066" stroke="${C.ink}" stroke-width="3"/><rect x="-30" y="-36" width="60" height="16" fill="${C.paper}" stroke="${C.ink}" stroke-width="2"/>${s}<rect x="-42" y="-62" width="84" height="18" fill="none" stroke="${C.ink}" stroke-width="3"/><circle cx="-14" cy="-28" r="5" fill="${C.gold}" stroke="${C.ink}" stroke-width="2"/><circle cx="2" cy="-28" r="5" fill="${C.gold}" stroke="${C.ink}" stroke-width="2"/></g>`;};
+const sign=(x,y)=>`<g transform="translate(${x} ${y}) scale(.85)"><rect x="-4" y="-70" width="8" height="70" fill="${C.earthD}" stroke="${C.ink}" stroke-width="2"/><path d="M-4 -66 H36 L46 -58 L36 -50 H-4Z" fill="${C.paper}" stroke="${C.ink}" stroke-width="3" transform="rotate(-12)"/><path d="M-4 -44 H36 L46 -36 L36 -28 H-4Z" fill="${C.paper}" stroke="${C.ink}" stroke-width="3" transform="rotate(12)"/></g>`;
+const npc=(x,y,c,t)=>`<g transform="translate(${x} ${y})"><ellipse cx="0" cy="2" rx="16" ry="5" fill="#000" opacity=".15"/><rect x="-12" y="-36" width="24" height="34" rx="4" fill="${c}" stroke="${C.ink}" stroke-width="3"/><circle cx="0" cy="-46" r="11" fill="#e6ac80" stroke="${C.ink}" stroke-width="3"/><text x="0" y="-12" text-anchor="middle" font-family="Bungee,sans-serif" font-size="13" fill="${C.paper}">${t}</text></g>`;
+let svg=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<defs><clipPath id="island"><rect x="40" y="60" width="${W}" height="460" rx="40"/></clipPath></defs>
+<rect width="${W}" height="${H}" fill="#bfe6ef"/>
+<rect x="40" y="480" width="${W}" height="80" rx="30" fill="${C.earth}"/><rect x="40" y="526" width="${W}" height="4" fill="${C.earthD}" opacity=".5"/>
+<g clip-path="url(#island)"><rect x="0" y="0" width="1120" height="${H}" fill="${C.grass}"/><rect x="1120" y="0" width="680" height="${H}" fill="${C.lime}"/><rect x="1800" y="0" width="${W}" height="${H}" fill="${C.sand}"/><path d="M1120 60 V520 M1800 60 V520" stroke="#00000014" stroke-width="6"/></g>
+<text x="60" y="548" font-family="Bungee,sans-serif" font-size="16" fill="${C.paper}" opacity=".85">KRACHT</text><text x="1140" y="548" font-family="Bungee,sans-serif" font-size="16" fill="${C.paper}" opacity=".85">METCON</text><text x="1820" y="548" font-family="Bungee,sans-serif" font-size="16" fill="${C.paper}" opacity=".85">NAAR DE FINALE</text>`;
+for(let x=60;x<W;x+=46) svg+=tree(x+(x%3)*6,82+(x%5)*3,0.9+(x%4)*0.06);
+svg+=block(80,255,150,80,22,C.grassD);
+['T1','B1','T2','M2','B2'].forEach(k=>svg+=block(N[k].x-90,N[k].y-50,180,72,20,C.grassD));
+['T3','M3','B3'].forEach(k=>svg+=block(N[k].x-90,N[k].y-50,180,72,20,C.limeD));
+const roads=Object.entries(NEXT).flatMap(([a,l])=>l.map(b=>curve(N[a],N[b]))).join(' ');
+svg+=`<path d="${roads}" fill="none" stroke="${C.roadE}" stroke-width="32" stroke-linecap="round"/><path d="${roads}" fill="none" stroke="${C.road}" stroke-width="24" stroke-linecap="round"/><path id="walked" fill="none" stroke="${C.ink}" stroke-width="5" stroke-dasharray="2 12" stroke-linecap="round"/>`;
+[[290,175],[330,410],[500,305],[720,305],[1130,170],[1130,450],[1560,240],[1560,370],[2000,240],[2010,370],[2120,170],[2120,440],[800,140],[800,470]].forEach(([x,y],i)=>svg+=tree(x,y,0.7+(i%3)*0.1));
+svg+=tent(N.S.x,N.S.y)+gate(N.G1.x,N.G1.y)+gate(N.G2.x,N.G2.y)+gate(N.QT.x,N.QT.y,.7)+gate(N.QM.x,N.QM.y,.7)+gate(N.QB.x,N.QB.y,.7)+stall(N.SH.x,N.SH.y);
+Object.values(N).forEach(n=>{if(n.kind==='set')svg+=pad(n.x,n.y);if(n.kind==='sign')svg+=sign(n.x,n.y);});
+svg+=npc(N.NPC.x,N.NPC.y,'#17634d','M')+'</svg>';
+const world=$('world');world.innerHTML=svg;
+const lift={start:80,gate:86,mini:64,shop:68,set:48,sign:66,npc:60};
+const btn={};
+Object.entries(N).forEach(([id,n])=>{if(n.kind==='exit')return;
+  const b=document.createElement('button');b.type='button';b.className='node';b.dataset.id=id;b.style.left=n.x+'px';b.style.top=(n.y-lift[n.kind])+'px';
+  b.innerHTML='<span></span>'+(n.kind==='npc'?'<small>+1 ★</small>':'');b.querySelector('span').textContent=n.label;
+  b.addEventListener('click',()=>tapNode(id));world.appendChild(b);btn[id]=b;});
+const party=document.createElement('div');party.className='party';world.appendChild(party);
+const badgesEl=$('badges'),bEl={};
+Object.entries(F).forEach(([id,f])=>{const b=document.createElement('button');b.type='button';b.className='badge';
+  b.innerHTML=`<span class="medal-ring"><span class="medal" style="background:${f.color}">${f.icon}</span></span><strong></strong>`;b.querySelector('strong').textContent=f.name;
+  b.addEventListener('click',()=>tapFinale(id));badgesEl.appendChild(b);bEl[id]=b;});
+
+// ---------- Spelers ----------
+let players=[];
+function newPlayers(name,av){
+  players=[{id:'me',name,av:{...av},points:0,wins:0,coins:0},...[['Samir',0.55],['Joost',0.8],['Eva',0.95]].map(([n,skill])=>({id:n.toLowerCase(),name:n,av:randomAvatar(),points:0,wins:0,coins:0,skill}))];
+}
+const me=()=>players[0];
+let leader=null;
+function ranked(){return [...players].sort((a,b)=>b.points-a.points||b.wins-a.wins||a.name.localeCompare(b.name));}
+function renderPeople(){
+  $('rank').innerHTML='';
+  ranked().forEach(p=>{const d=document.createElement('div');if(p.id==='me')d.className='me';d.innerHTML=avatarSVG(p.av,18)+`<span></span><b>${p.points}</b>`;d.querySelector('span').textContent=p.name;$('rank').appendChild(d);});
+  const order=leader?[players.find(p=>p.id===leader),...ranked().filter(p=>p.id!==leader)]:ranked();
+  party.innerHTML='';order.forEach((p,i)=>{const w=document.createElement('div');w.className='walker';w.innerHTML=avatarSVG(p.av,44)+(i===0&&leader?'<b>★</b>':'');party.appendChild(w);});
+  $('coins').textContent='● '+me().coins;
+}
+
+// ---------- Kaart, klok en training ----------
+const vp=$('vp'),scaler=$('scaler');let scale=1;
+function fit(){scale=Math.max(.4,(document.querySelector('.mapbox').clientHeight||380)/H);world.style.transform=`scale(${scale})`;scaler.style.width=W*scale+'px';scaler.style.height=H*scale+'px';
+  Object.entries(F).forEach(([id,f])=>bEl[id].style.top=(f.y*scale)+'px');place(cur,false);}
+let cur='S',walked=['S'],trail=[],clockBase=0,clockPhase=null,choosing=[],round=0,questRound=-1;
+function place(id,scroll=true){const n=N[id];party.style.left=Math.min(n.x,W-140)+'px';party.style.top=(n.y+6)+'px';if(scroll)vp.scrollLeft=Math.max(0,n.x*scale-vp.clientWidth*.25);}
+function renderMap(){
+  const left=reach(cur);
+  Object.keys(F).forEach(id=>bEl[id].classList.toggle('gone',!left.has(id)));
+  Object.keys(btn).forEach(id=>{if(N[id].kind==='npc')return;const n=N[id];btn[id].classList.toggle('done',walked.includes(id)&&n.kind==='set');btn[id].classList.toggle('option',choosing.includes(id));
+    const passed=n.x<N[cur].x&&!walked.includes(id);const unreachable=n.x>N[cur].x&&!canReach(cur,id);btn[id].classList.toggle('gone',passed||unreachable);});
+  btn.NPC.classList.toggle('gone',questRound===round);
+  $('walked').setAttribute('d',walked.slice(1).map((b,i)=>curve(N[walked[i]],N[b])).join(' '));
+  const x=N[cur].x;$('zone').textContent=x<1120?'KRACHT':x<1800?'METCON':'FINALE';
+}
+function renderTrail(){
+  const mins=trail.reduce((a,t)=>a+t.min,0);$('total').textContent=Math.round(mins)+' van 50 min';
+  $('chips').innerHTML='';trail.forEach(t=>{const c=document.createElement('span');c.className='chip '+t.zone;c.innerHTML='<span></span><b></b>';c.firstChild.textContent=t.label;c.lastChild.textContent=(Math.round(t.min*10)/10)+'′';$('chips').appendChild(c);});
+  
+  $('chips').scrollLeft=1e4;
+}
+// Uurklok: telt geplande tijd, niet de demotijd
+function hourTick(){let used=clockBase;if(clockPhase){const f=Math.min(1,(gameNow()-clockPhase.t0)/(clockPhase.secs*1000));used+=f*PLAN[clockPhase.kind];}
+  const s=Math.min(TOTAL,Math.round(used));$('hour').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');$('hourbar').style.width=(s/TOTAL*100)+'%';}
+function startClock(kind){clockPhase={kind,t0:gameNow(),secs:dur(kind)};}
+function endClock(){if(clockPhase){clockBase+=PLAN[clockPhase.kind];clockPhase=null;}}
+setInterval(hourTick,250);
+
+// ---------- Hulpmiddelen ----------
+const wait=ms=>new Promise(r=>{const end=gameNow()+ms/FAST;const t=setInterval(()=>{if(gameNow()>=end){clearInterval(t);r();}},50);});
+const fmt=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
+let toastT=null;
+function toast(msg){const t=$('toast');t.textContent=msg;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,2200);}
+function status(msg){$('status').textContent=msg;}
+const CTX={training:['▲','Kies je training'],muziek:['♫','Muziekronde'],winkel:['●','Winkel'],puzzel:['?','Puzzel'],kennis:['?','Kennisvraag'],'':['i','Info']};
+// Eén aftelkaart voor alle vlakken: groen, onder de helft oranje, laatste vijfde rood
+function countdown(el,left,total){const f=left/total;el.dataset.urgent=f>.5?'groen':f>.2?'oranje':'rood';el.dataset.timed='1';}
+function panel(over,title,text,{opts=[],close=true,kind=''}={}){ $('panel').classList.remove('stem');delete $('panel').dataset.timed;{const c=CTX[kind]||CTX[''];$('p-ctx').innerHTML='<b></b><span></span>';$('p-ctx').firstChild.textContent=c[0];$('p-ctx').lastChild.textContent=c[1];}delete $('panel').dataset.uitslag;delete $('panel').dataset.urgent;$('p-voted').innerHTML='';$('panel').dataset.kind=kind;$('p-tiers').innerHTML='';$('p-over').textContent=over;$('panel').classList.add('stem');$('p-title').textContent=title;$('p-text').textContent=text;$('p-opts').innerHTML='';opts.forEach(o=>$('p-opts').appendChild(o));$('p-close').hidden=!close;$('p-clock').textContent='';$('panel').hidden=false;}
+function hidePanel(){$('panel').hidden=true;}
+$('p-close').addEventListener('click',()=>{if(!choosing.length)hidePanel();});
+async function walkTo(id){walked.push(id);cur=id;place(id);renderMap();renderTrail();await wait(900);}
+
+// ---------- Puzzels ----------
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;};
+function puzzleSum(){for(;;){const t=8+rnd(8),a=1+rnd(t-2),b=t-a;if(a===b)continue;const opts=new Set([a,b]);while(opts.size<4)opts.add(1+rnd(t+3));const arr=[...opts];
+  const pairs=arr.flatMap((x,i)=>arr.slice(i+1).filter(y=>x+y===t));if(pairs.length===1)return{cat:'puzzel',kind:'REKENPUZZEL',q:`Kies twee getallen. Maak samen ${t}.`,opts:shuffle(arr.map(String)),pick:2,check:s=>s.map(Number).reduce((x,y)=>x+y,0)===t};}}
+function puzzleSeq(){const s=2+rnd(6),d=2+rnd(5),ans=s+3*d;const opts=new Set([ans]);while(opts.size<4)opts.add(ans+(rnd(2)?1:-1)*(1+rnd(d+2)));
+  return{cat:'puzzel',kind:'REEKS',q:`Wat komt hierna? ${s} · ${s+d} · ${s+2*d} · …`,opts:shuffle([...opts].map(String)),pick:1,check:s=>Number(s[0])===ans};}
+const ODD=[[['Squat','Lunge','Step-up','Push-up'],'Push-up','De rest is beenwerk.'],[['Roeien','Fietsen','Burpee','Plank'],'Plank','De rest gaat om tempo.'],[['Deadlift','Row','Pull-up','Dip'],'Dip','De rest is trekken.']];
+function puzzleOdd(){const [o,a]=ODD[rnd(ODD.length)];return{cat:'kennis',kind:'WELKE HOORT ER NIET BIJ?',q:'Eén oefening hoort er niet bij.',opts:shuffle([...o]),pick:1,words:true,check:s=>s[0]===a};}
+const QUIZ=[['Hoeveel seconden zitten er in een EMOM-minuut?',['60','45','30','90'],'60'],['Hoeveel rondes is een Tabata?',['8','4','10','6'],'8'],['Welke spier werkt vooral bij een squat?',['Bovenbeen','Biceps','Kuit','Schouder'],'Bovenbeen']];
+function puzzleQuiz(){const [q,o,a]=QUIZ[rnd(QUIZ.length)];return{cat:'kennis',kind:'KORTE QUIZ',q,opts:shuffle([...o]),pick:1,words:isNaN(+o[0]),check:s=>s[0]===a};}
+// Muziekquiz: 41 nummers met elk 8 vragen (bron: Knalfestijn_Muziekquiz_41_nummers.xlsx). Per vraag: [stap, vraag, [A,B,C], index goed].
+const MUSIC=[{"n": 1, "t": "CAN'T STOP THE FEELING!", "a": "Justin Timberlake", "y": 2016, "q": [[1, "Hoe heet dit nummer?", ["Happy", "CAN'T STOP THE FEELING!", "Dance the Night"], 1], [2, "Van welke artiest of groep is deze uitvoering?", ["Pharrell Williams", "Bruno Mars", "Justin Timberlake"], 2], [3, "Uit welk jaar komt deze versie oorspronkelijk?", ["2016", "2011", "2021"], 0], [4, "Maak Justins hit af: Sexy…", ["Dance", "Love", "Back"], 2], [5, "Voor welke animatiefilm werd dit nummer gemaakt?", ["Trolls", "Frozen", "Shrek"], 0], [6, "In welke boyband werd Justin bekend?", ["NSYNC", "Backstreet Boys", "Westlife"], 0], [7, "Welk personage spreekt Justin in bij de Engelse Trolls-films?", ["Olaf", "Sven", "Branch"], 2], [8, "In welk Disney-programma trad Justin als kind op?", ["Hannah Montana", "High School Musical", "The Mickey Mouse Club"], 2]]}, {"n": 2, "t": "Noodgeval", "a": "Goldband", "y": 2021, "q": [[1, "Hoe heet dit nummer?", ["Alarmfase", "Noodsein", "Noodgeval"], 2], [2, "Van welke artiest of groep is deze uitvoering?", ["Goldband", "Chef’Special", "De Jeugd van Tegenwoordig"], 0], [3, "Uit welk jaar komt deze versie oorspronkelijk?", ["2016", "2026", "2021"], 2], [4, "Uit welke stad komt Goldband?", ["Utrecht", "Den Haag", "Rotterdam"], 1], [5, "Met welke zangeres maakte Goldband Stiekem?", ["Maan", "Froukje", "Davina Michelle"], 0], [6, "Hoeveel zangers vormen Goldband?", ["Twee", "Vier", "Drie"], 2], [7, "Welk bouwvak deden de mannen vóór hun doorbraak?", ["Elektricien", "Stukadoor", "Loodgieter"], 1], [8, "Waarnaar is de band Goldband vernoemd?", ["Een muziekprijs", "Een merk stucmiddel", "Een gouden trouwring"], 1]]}, {"n": 3, "t": "Uptown Funk", "a": "Mark Ronson ft. Bruno Mars", "y": 2014, "q": [[1, "Hoe heet dit nummer?", ["Uptown Funk", "Treasure", "24K Magic"], 0], [2, "Van welke artiest of groep is deze uitvoering?", ["Mark Ronson ft. Bruno Mars", "Pharrell Williams", "Justin Timberlake"], 0], [3, "Uit welk jaar komt deze versie oorspronkelijk?", ["2009", "2019", "2014"], 2], [4, "Welk muziekgenre staat letterlijk in de titel?", ["Soul", "Disco", "Funk"], 2], [5, "Welke zangeres zingt op Mark Ronsons hit Valerie?", ["Duffy", "Adele", "Amy Winehouse"], 2], [6, "Welke Amerikaanse plaats wordt in Uptown Funk genoemd?", ["Miami", "Jackson", "Detroit"], 1], [7, "Welke actrice wordt aan het begin bij naam genoemd?", ["Michelle Pfeiffer", "Julia Roberts", "Cameron Diaz"], 0], [8, "Ronson schreef mee aan Shallow. Bij welke film hoort die hit?", ["La La Land", "The Greatest Showman", "A Star Is Born"], 2]]}, {"n": 4, "t": "Amigo", "a": "Chef'Special", "y": 2016, "q": [[1, "Hoe heet dit nummer?", ["Afraid of the Dark", "Amigo", "In Your Arms"], 1], [2, "Van welke artiest of groep is deze uitvoering?", ["DI-RECT", "Chef'Special", "Racoon"], 1], [3, "Uit welk jaar komt deze versie oorspronkelijk?", ["2021", "2011", "2016"], 2], [4, "Maak hun bekende hit af: In Your …", ["Dreams", "Eyes", "Arms"], 2], [5, "Uit welke stad komt Chef’Special?", ["Leiden", "Alkmaar", "Haarlem"], 2], [6, "Wie is de zanger van Chef’Special?", ["Joshua Nolet", "Marcel Veenendaal", "Bart van der Weide"], 0], [7, "Voor wie schreef Joshua het nummer In Your Arms?", ["Zijn eerste vriendin", "Zijn overleden vader", "Zijn pasgeboren dochter"], 1], [8, "Met welke band toerde Chef’Special in 2016 door Amerika?", ["Twenty One Pilots", "Imagine Dragons", "Coldplay"], 0]]}, {"n": 5, "t": "Bad Reputation", "a": "Joan Jett & the Blackhearts", "y": 1980, "q": [[1, "Hoe heet dit nummer?", ["Bad Reputation", "Bad Romance", "Bad Attitude"], 0], [2, "Van welke artiest of groep is deze uitvoering?", ["Joan Jett & the Blackhearts", "Blondie", "Pat Benatar"], 0], [3, "Uit welk jaar komt deze versie oorspronkelijk?", ["1975", "1985", "1980"], 2], [4, "Maak Joans grootste hit af: I Love …", ["Rock ’n’ Roll", "To Dance", "The Nightlife"], 0], [5, "Welk instrument speelt Joan zelf op het podium?", ["Saxofoon", "Drums", "Gitaar"], 2], [6, "In welke meidenrockband begon Joan haar carrière?", ["The Runaways", "The Go-Go’s", "The Bangles"], 0], [7, "Welke Twilight-actrice speelde Joan in The Runaways?", ["Jennifer Lawrence", "Kristen Stewart", "Emma Watson"], 1], [8, "Wat deed Joan toen platenmaatschappijen haar debuut afwezen?", ["Een eigen label starten", "Alleen nog covers zingen", "Stoppen met optreden"], 0]]}, {"n": 6, "t": "Sterrenstof", "a": "De Jeugd Van Tegenwoordig", "y": 2010, "q": [[1, "Hoe heet dit nummer?", ["Sterrennacht", "Sterrenregen", "Sterrenstof"], 2], [2, "Van welke artiest of groep is deze uitvoering?", ["De Kraaien", "De Jeugd Van Tegenwoordig", "Goldband"], 1], [3, "Uit welk jaar komt deze versie oorspronkelijk?", ["2015", "2005", "2010"], 2], [4, "Met welke hit brak de groep door?", ["Drank & Drugs", "Het Land Van…", "Watskeburt?!"], 2], [5, "Uit welke stad komt De Jeugd van Tegenwoordig?", ["Den Haag", "Rotterdam", "Amsterdam"], 2], [6, "Hoeveel rappers staan vóór producer Bas Bron?", ["Twee", "Drie", "Vier"], 1], [7, "Op welk album staat Sterrenstof?", ["De Machine", "De Lachende Derde", "Parels voor de Zwijnen"], 1], [8, "Welk bandlid maakte het kookboek Lekker Fred?", ["Willie Wartaal", "Faberyayo", "Vjèze Fur"], 2]]}, {"n": 7, "t": "Ik Vind Je Lekker", "a": "De Kraaien", "y": 2012, "q": [[1, "Hoe heet dit nummer?", ["Ik Vind Je Lekker", "Ik Vind Je Lief", "Ik Vind Je Leuk"], 0], [2, "Van welke artiest of groep is deze uitvoering?", ["De Jeugd van Tegenwoordig", "De Staat", "De Kraaien"], 2], [3, "Uit welk jaar komt deze versie oorspronkelijk?", ["2017", "2007", "2012"], 2], [4, "Wat dragen De Kraaien meestal voor hun gezicht?", ["Vogelmaskers", "Duikbrillen", "Gashelmen"], 0], [5, "Uit welke stad komen De Kraaien?", ["Groningen", "Den Haag", "Eindhoven"], 1], [6, "Maak hun andere bekende titel af: Pech…", ["vogel", "dag", "strook"], 0], [7, "Welke wereldhit parodieerden ze als Dat Gepijpzeik?", ["Get Lucky", "Happy", "Blurred Lines"], 2], [8, "Onder welke artiestennaam treedt Seb van den Berg op?", ["Vjèze Fur", "Willie Wartaal", "Bernd Ganzebev"], 2]]}, {"n": 8, "t": "Chelsea Dagger", "a": "The Fratellis", "y": 2006, "q": [[1, "Hoe heet dit nummer?", ["Henrietta", "Ruby", "Chelsea Dagger"], 2], [2, "Van welke artiest of groep is deze uitvoering?", ["Kaiser Chiefs", "The Fratellis", "Arctic Monkeys"], 1], [3, "Uit welk jaar komt deze versie oorspronkelijk?", ["2001", "2011", "2006"], 2], [4, "Uit welke Schotse stad komen The Fratellis?", ["Glasgow", "Aberdeen", "Edinburgh"], 0], [5, "Bij welke sport klinkt dit als goaltune van de Chicago Blackhawks?", ["Honkbal", "IJshockey", "Basketbal"], 1], [6, "Wie gebruikte Chelsea Dagger als artiestennaam?", ["De zus van de drummer", "De vrouw van de zanger", "De moeder van de bassist"], 1], [7, "Wat voor optredens gaf zij onder die naam?", ["Goochelshows", "Burlesque", "Stand-upcomedy"], 1], [8, "Op welke popnaam is Chelsea Dagger een woordgrap?", ["Britney Spears", "Gwen Stefani", "Christina Aguilera"], 0]]}, {"n": 9, "t": "Gold on the Ceiling", "a": "The Black Keys", "y": 2011, "q": [[1, "Hoe heet dit nummer?", ["Gold on the Ceiling", "Gold in the Sky", "Gold on the Floor"], 0], [2, "Van welke artiest of groep is deze uitvoering?", ["The Black Keys", "The Black Crowes", "The White Stripes"], 0], [3, "Uit welk jaar komt deze versie oorspronkelijk?", ["2006", "2016", "2011"], 2], [4, "Hoeveel vaste leden vormen The Black Keys?", ["Twee", "Drie", "Vier"], 0], [5, "Maak hun andere hit af: Lonely …", ["Boy", "Girl", "Man"], 0], [6, "Welke instrumenten vormen de kern van dit duo?", ["Bas en viool", "Piano en trompet", "Gitaar en drums"], 2], [7, "Op welk album staat Gold on the Ceiling?", ["El Camino", "Brothers", "Turn Blue"], 0], [8, "Welke producer werkte mee aan dit nummer?", ["Mark Ronson", "Danger Mouse", "Pharrell Williams"], 1]]}, {"n": 10, "t": "Dancing in the Moonlight", "a": "Toploader", "y": 2000, "q": [[1, "Hoe heet dit nummer?", ["Dancing in the Dark", "Dancing on the Ceiling", "Dancing in the Moonlight"], 2], [2, "Van welke artiest of groep is deze uitvoering?", ["Toploader", "Maroon 5", "Train"], 0], [3, "In welk jaar verscheen Toploaders hit als single?", ["2000", "2005", "1995"], 0], [4, "Waarin wordt volgens de titel gedanst?", ["Kaarslicht", "Maanlicht", "Zonlicht"], 1], [5, "Welk instrument bespeelt zanger Joe Washbourn?", ["Piano", "Drums", "Trompet"], 0], [6, "Welk Zweeds duo maakte later een dancehit van dit lied?", ["Icona Pop", "Jubël", "Galantis"], 1], [7, "Bij reclames met welke tv-kok werd deze versie gebruikt?", ["Gordon Ramsay", "Nigella Lawson", "Jamie Oliver"], 2], [8, "Voor welke rockband speelde Toploader in het oude Wembley-stadion?", ["Bon Jovi", "Metallica", "AC/DC"], 0]]}, {"n": 11, "t": "Let's Get It Started", "a": "Black Eyed Peas", "y": 2004, "q": [[1, "Hoe heet dit nummer?", ["Let's Get It Started", "Let’s Get Together", "Let’s Get Loud"], 0], [2, "Van welke artiest of groep is deze uitvoering?", ["Black Eyed Peas", "Outkast", "LMFAO"], 0], [3, "Uit welk jaar komt deze versie oorspronkelijk?", ["2004", "2009", "1999"], 0], [4, "Maak hun wereldhit af: I Gotta …", ["Feeling", "Reason", "Dream"], 0], [5, "Welke zangeres hoorde bij de groep tijdens deze hit?", ["Gwen Stefani", "Nicole Scherzinger", "Fergie"], 2], [6, "Welke rapper hoort bij de Black Eyed Peas?", ["will.i.am", "Pitbull", "Flo Rida"], 0], [7, "Welke popster zingt mee op Where Is the Love?", ["Robbie Williams", "Justin Timberlake", "Bruno Mars"], 1], [8, "Voor play-offs in welke sport werd deze tekstversie gebruikt?", ["Honkbal", "American football", "Basketbal"], 2]]}, {"n": 12, "t": "Black Betty", "a": "Ram Jam", "y": 1977, "q": [[1, "Hoe heet dit nummer?", ["Black Beauty", "Black Velvet", "Black Betty"], 2], [2, "Van welke artiest of groep is deze uitvoering?", ["Ram Jam", "ZZ Top", "Lynyrd Skynyrd"], 0], [3, "Uit welk jaar komt deze versie oorspronkelijk?", ["1982", "1972", "1977"], 2], [4, "Welke kreet volgt steeds op Black Betty?", ["Bam-ba-lam", "Na-na-hey", "Sha-la-la"], 0], [5, "Welk instrument draagt de snelle rockriff?", ["Elektrische gitaar", "Trompet", "Accordeon"], 0], [6, "Wat was Black Betty al vóór deze rockversie?", ["Een oud werklied", "Een discoreclame", "Een operaduet"], 0], [7, "Welke Australische band scoorde later ook met Black Betty?", ["INXS", "Spiderbait", "Midnight Oil"], 1], [8, "Welke hit speelde Bill Bartlett eerder met The Lemon Pipers?", ["My Generation", "House of the Rising Sun", "Green Tambourine"], 2]]}, {"n": 13, "t": "Thunderstruck", "a": "AC/DC", "y": 1990, "q": [[1, "Hoe heet dit nummer?", ["Thunderstruck", "Thunder Road", "Thunder"], 0], [2, "Van welke artiest of groep is deze uitvoering?", ["Metallica", "AC/DC", "Guns N’ Roses"], 1], [3, "Uit welk jaar komt deze versie oorspronkelijk?", ["1990", "1995", "1985"], 0], [4, "Maak de AC/DC-hit af: Highway to …", ["Hell", "Home", "Heaven"], 0], [5, "In welk land werd AC/DC opgericht?", ["Ierland", "Canada", "Australië"], 2], [6, "In welke outfit treedt Angus Young vaak op?", ["Ruimtepak", "Schooluniform", "Brandweerpak"], 1], [7, "Welke twee stroomsoorten betekenen de letters AC/DC?", ["Hoogspanning en laagspanning", "Wisselstroom en gelijkstroom", "Sterkstroom en zwakstroom"], 1], [8, "Op welk huishoudelijk apparaat zagen ze de naam AC/DC?", ["Een stofzuiger", "Een naaimachine", "Een broodrooster"], 1]]}, {"n": 14, "t": "Pour Some Sugar On Me", "a": "Def Leppard", "y": 1987, "q": [[1, "Hoe heet dit nummer?", ["Pour Some Sugar On Me", "Pour Some Love On Me", "Pour Some Honey On Me"], 0], [2, "Van welke artiest of groep is deze uitvoering?", ["Bon Jovi", "Def Leppard", "Aerosmith"], 1], [3, "Uit welk jaar komt deze versie oorspronkelijk?", ["1987", "1992", "1982"], 0], [4, "Wat wil de zanger volgens de titel over zich heen?", ["Honing", "Water", "Suiker"], 2], [5, "Met hoeveel armen speelt drummer Rick Allen?", ["Geen", "Eén", "Twee"], 1], [6, "Op welk album verscheen dit nummer?", ["Adrenalize", "Pyromania", "Hysteria"], 2], [7, "Uit welke Engelse staalstad komt Def Leppard?", ["Bristol", "Liverpool", "Sheffield"], 2], [8, "Welke popster maakte met Def Leppard een CMT-concertspecial?", ["Taylor Swift", "Miley Cyrus", "Katy Perry"], 0]]}, {"n": 15, "t": "Bad Medicine", "a": "Bon Jovi", "y": 1988, "q": [[1, "Hoe heet dit nummer?", ["Bad Habit", "Bad Medicine", "Bad Company"], 1], [2, "Van welke artiest of groep is deze uitvoering?", ["Europe", "Def Leppard", "Bon Jovi"], 2], [3, "Uit welk jaar komt deze versie oorspronkelijk?", ["1993", "1988", "1983"], 1], [4, "Maak hun hit af: Livin’ on a …", ["Highway", "Prayer", "Dream"], 1], [5, "Wie is de zanger van Bon Jovi?", ["Richie Sambora", "Bryan Adams", "Jon Bon Jovi"], 2], [6, "Welke Amerikaanse staat is ook de albumtitel van Bad Medicine?", ["Texas", "California", "New Jersey"], 2], [7, "Hoe heet het stel uit Livin’ on a Prayer?", ["Romeo en Julia", "Jack en Diane", "Tommy en Gina"], 2], [8, "Welke gitarist gebruikte de talkbox in Livin’ on a Prayer?", ["Brian May", "Richie Sambora", "Slash"], 1]]}, {"n": 16, "t": "bad guy", "a": "Billie Eilish", "y": 2019, "q": [[1, "Hoe heet dit nummer?", ["bad guy", "bad girl", "bad boy"], 0], [2, "Van welke artiest of groep is deze uitvoering?", ["Billie Eilish", "Olivia Rodrigo", "Lorde"], 0], [3, "Uit welk jaar komt deze versie oorspronkelijk?", ["2014", "2019", "2024"], 1], [4, "Maak Billies doorbraakhit af: Ocean …", ["Waves", "Blue", "Eyes"], 2], [5, "Welke familieband heeft Billie met producer Finneas?", ["Neef en nicht", "Vader en dochter", "Broer en zus"], 2], [6, "Voor welke film zong Billie What Was I Made For?", ["Barbie", "Frozen", "Inside Out"], 0], [7, "Waar namen Billie en Finneas haar debuutalbum op?", ["In een stadion", "In een kerk", "In hun ouderlijk huis"], 2], [8, "Welke James Bond-titelsong zong Billie?", ["Writing’s on the Wall", "Skyfall", "No Time to Die"], 2]]}, {"n": 17, "t": "Wake Me Up", "a": "Avicii", "y": 2013, "q": [[1, "Hoe heet dit nummer?", ["Wake Me Up", "Wake Me When It’s Over", "Wake Me Up Before You Go-Go"], 0], [2, "Van welke artiest of groep is deze uitvoering?", ["Kygo", "Avicii", "Calvin Harris"], 1], [3, "Uit welk jaar komt deze versie oorspronkelijk?", ["2013", "2008", "2018"], 0], [4, "Uit welk land kwam Avicii?", ["Noorwegen", "Zweden", "Denemarken"], 1], [5, "Welke andere bekende dancetrack is van Avicii?", ["Animals", "Levels", "Titanium"], 1], [6, "Wie zingt de vocalen van Wake Me Up?", ["Aloe Blacc", "Pharrell Williams", "John Legend"], 0], [7, "Wat was Avicii’s echte naam?", ["Timmy Trumpet", "Tijs Verwest", "Tim Bergling"], 2], [8, "Met welke band maakte Avicii A Sky Full of Stars?", ["Imagine Dragons", "Coldplay", "U2"], 1]]}, {"n": 18, "t": "Shut Up and Dance", "a": "WALK THE MOON", "y": 2014, "q": [[1, "Hoe heet dit nummer?", ["Shut Up and Kiss Me", "Shut Up and Sing", "Shut Up and Dance"], 2], [2, "Van welke artiest of groep is deze uitvoering?", ["WALK THE MOON", "OneRepublic", "Imagine Dragons"], 0], [3, "Uit welk jaar komt deze versie oorspronkelijk?", ["2014", "2009", "2019"], 0], [4, "Wat moet je volgens de titel doen?", ["Stil zijn en dansen", "Stil zijn en slapen", "Stil zijn en luisteren"], 0], [5, "Waar kreeg de zanger het idee voor het nummer?", ["Op een voetbalveld", "Op een dansvloer", "In een vliegtuig"], 1], [6, "Welke kleur hadden de sneakers van het meisje dat hem inspireerde?", ["Groen", "Blauw", "Rood"], 2], [7, "Welke Shakespeare-heldin noemt de zanger in de tekst?", ["Ophelia", "Julia", "Desdemona"], 1], [8, "Een lied van welke band inspireerde de naam Walk the Moon?", ["Pink Floyd", "Duran Duran", "The Police"], 2]]}, {"n": 19, "t": "Sweet Child O' Mine", "a": "Guns N' Roses", "y": 1987, "q": [[1, "Hoe heet dit nummer?", ["Sweet Love of Mine", "Sweet Child O' Mine", "Sweet Girl of Mine"], 1], [2, "Van welke artiest of groep is deze uitvoering?", ["Aerosmith", "Bon Jovi", "Guns N' Roses"], 2], [3, "Uit welk jaar komt deze versie oorspronkelijk?", ["1982", "1987", "1992"], 1], [4, "Welke gitarist speelt de beroemde opening?", ["Slash", "Eddie Van Halen", "Brian May"], 0], [5, "Wie is de zanger van Guns N’ Roses?", ["Steven Tyler", "Vince Neil", "Axl Rose"], 2], [6, "Maak hun andere grote hit af: November …", ["Dream", "Night", "Rain"], 2], [7, "Voor wie schreef Axl de tekst van Sweet Child O’ Mine?", ["Zijn pasgeboren dochter", "Zijn moeder", "Zijn toenmalige vriendin"], 2], [8, "Haar vader zat in welk beroemd duo?", ["Hall & Oates", "Simon & Garfunkel", "The Everly Brothers"], 2]]}, {"n": 20, "t": "Are You Gonna Be My Girl", "a": "Jet", "y": 2003, "q": [[1, "Hoe heet dit nummer?", ["Are You Gonna Go My Way", "Are You Gonna Be My Girl", "Are You Gonna Be My Baby"], 1], [2, "Van welke artiest of groep is deze uitvoering?", ["The Hives", "Jet", "The Strokes"], 1], [3, "Uit welk jaar komt deze versie oorspronkelijk?", ["1998", "2008", "2003"], 2], [4, "Uit welk land komt Jet?", ["Nieuw-Zeeland", "Australië", "Canada"], 1], [5, "Welk Apple-apparaat kreeg een reclame met dit nummer?", ["Apple Watch", "iPod", "iPad"], 1], [6, "Welke familieband hebben zanger Nic en drummer Chris Cester?", ["Broers", "Neven", "Vader en zoon"], 0], [7, "Hoe heet Jets debuutalbum met dit nummer?", ["Get Ready", "Get Back", "Get Born"], 2], [8, "De bandnaam Jet komt van een lied van welke ex-Beatle?", ["George Harrison", "John Lennon", "Paul McCartney"], 2]]}, {"n": 21, "t": "Without Me", "a": "Eminem", "y": 2002, "q": [[1, "Hoe heet dit nummer?", ["Without Me", "Without You", "Without Us"], 0], [2, "Van welke artiest of groep is deze uitvoering?", ["Vanilla Ice", "Eminem", "50 Cent"], 1], [3, "Uit welk jaar komt deze versie oorspronkelijk?", ["2007", "1997", "2002"], 2], [4, "Maak zijn andere hit af: The Real Slim …", ["Crazy", "Baby", "Shady"], 2], [5, "In welke film speelt Eminem de hoofdrol?", ["Straight Outta Compton", "Step Up", "8 Mile"], 2], [6, "Welke producer hielp Eminem aan zijn grote doorbraak?", ["Kanye West", "Dr. Dre", "Jay-Z"], 1], [7, "Op welke superheld lijkt Eminems pak in de clip?", ["Superman", "Spider-Man", "Robin"], 2], [8, "Waarvan is de naam Eminem afgeleid?", ["Zijn bijnaam op school", "Zijn initialen M en M", "Zijn favoriete snoepjes"], 1]]}, {"n": 22, "t": "Boom! Shake the Room", "a": "DJ Jazzy Jeff & The Fresh Prince", "y": 1993, "q": [[1, "Hoe heet dit nummer?", ["Boom! Shake the Floor", "Boom! Shake the House", "Boom! Shake the Room"], 2], [2, "Van welke artiest of groep is deze uitvoering?", ["Kris Kross", "Run-D.M.C.", "DJ Jazzy Jeff & The Fresh Prince"], 2], [3, "Uit welk jaar komt deze versie oorspronkelijk?", ["1993", "1988", "1998"], 0], [4, "Welke acteur is The Fresh Prince?", ["Eddie Murphy", "Jamie Foxx", "Will Smith"], 2], [5, "In welke sitcom speelde hij de hoofdrol?", ["Friends", "The Fresh Prince of Bel-Air", "Family Matters"], 1], [6, "Welke filmhit van Will Smith gaat over geheime alienjagers?", ["Men in Black", "Wild Wild West", "Bad Boys"], 0], [7, "Hoe heet DJ Jazzy Jeffs personage in The Fresh Prince?", ["Jazz", "Carlton", "Geoffrey"], 0], [8, "Welke muziekprijs won het duo als eerste rapact?", ["Een Oscar", "Een Tony", "Een Grammy"], 2]]}, {"n": 23, "t": "Insane in the Brain", "a": "Cypress Hill", "y": 1993, "q": [[1, "Hoe heet dit nummer?", ["Insane in the Rain", "Insane in the Brain", "Insane in the Game"], 1], [2, "Van welke artiest of groep is deze uitvoering?", ["House of Pain", "Wu-Tang Clan", "Cypress Hill"], 2], [3, "Uit welk jaar komt deze versie oorspronkelijk?", ["1988", "1998", "1993"], 2], [4, "Bij welk muziekgenre hoort Cypress Hill vooral?", ["Hiphop", "Country", "Reggae"], 0], [5, "In welke tekenfilmserie verscheen Cypress Hill als zichzelf?", ["Family Guy", "South Park", "The Simpsons"], 2], [6, "Welke rapper heeft de opvallend hoge, nasale stem?", ["Snoop Dogg", "B-Real", "Ice Cube"], 1], [7, "Met welk orkest maakte de band de tekenfilmgrap later waar?", ["London Symphony Orchestra", "Koninklijk Concertgebouworkest", "Wiener Philharmoniker"], 0], [8, "Van welke funklegende bevat deze track een sample?", ["Stevie Wonder", "James Brown", "Prince"], 1]]}, {"n": 24, "t": "Come Check This", "a": "FETISH", "y": 2020, "q": [[1, "Hoe heet dit nummer?", ["Come Get This", "Come Try This", "Come Check This"], 2], [2, "Van welke artiest of groep is deze uitvoering?", ["FISHER", "FETISH", "MEDUZA"], 1], [3, "Uit welk jaar komt deze versie oorspronkelijk?", ["2025", "2015", "2020"], 2], [4, "Bij welk genre hoort de muziek van FETISH?", ["Country", "House", "Reggae"], 1], [5, "Op welk videoplatform ging Come Check This viraal?", ["Dailymotion", "Vimeo", "TikTok"], 2], [6, "Welke Amerikaanse stad noemt zijn artiestenbio als thuisbasis?", ["Los Angeles", "Boston", "Detroit"], 0], [7, "Op het EDC-festival in welke gokstad trad FETISH op?", ["Las Vegas", "Atlantic City", "Macau"], 0], [8, "Welke Nederlandse dj noemt zijn bio als vroege supporter?", ["Armin van Buuren", "Don Diablo", "Hardwell"], 1]]}, {"n": 25, "t": "ERICA", "a": "Jaden Bojsen", "y": 2026, "q": [[1, "Hoe heet dit nummer?", ["ANGELA", "MONICA", "ERICA"], 2], [2, "Van welke artiest of groep is deze uitvoering?", ["David Guetta", "HUGEL", "Jaden Bojsen"], 2], [3, "Uit welk jaar komt deze versie oorspronkelijk?", ["2026", "2016", "2021"], 0], [4, "Uit welk land komt Jaden Bojsen?", ["Zweden", "Oostenrijk", "Duitsland"], 2], [5, "Met welke dj bracht Jaden Let’s Go uit?", ["David Guetta", "Calvin Harris", "Tiësto"], 0], [6, "Welke sport beoefent Jaden graag in Malibu?", ["Surfen", "Schermen", "Skiën"], 0], [7, "Waarmee trad Jaden op vóór zijn solocarrière als dj?", ["Een jazzorkest", "Een boyband", "Een punkduo"], 1], [8, "Welke Disney-held speelde hij als kind in een musical?", ["Aladdin", "Simba", "Tarzan"], 2]]}, {"n": 26, "t": "Don't Stop The Music", "a": "Rihanna", "y": 2007, "q": [[1, "Hoe heet dit nummer?", ["Please Don’t Stop", "Don't Stop The Music", "Don’t Stop Me Now"], 1], [2, "Van welke artiest of groep is deze uitvoering?", ["Kelly Rowland", "Beyoncé", "Rihanna"], 2], [3, "Uit welk jaar komt deze versie oorspronkelijk?", ["2007", "2012", "2002"], 0], [4, "Welke hit van Rihanna heeft een paraplu als titel?", ["Disturbia", "Diamonds", "Umbrella"], 2], [5, "Van welk Caribisch eiland komt Rihanna?", ["Jamaica", "Barbados", "Cuba"], 1], [6, "Hoe heet Rihanna’s cosmeticamerk?", ["Kylie Cosmetics", "Fenty Beauty", "Rare Beauty"], 1], [7, "Met welke band zingt Rihanna Princess of China?", ["Maroon 5", "OneRepublic", "Coldplay"], 2], [8, "Van welke wereldster hoor je hier een bekende vocale sample?", ["Michael Jackson", "Prince", "Lionel Richie"], 0]]}, {"n": 27, "t": "Radar Love", "a": "Golden Earring", "y": 1973, "q": [[1, "Hoe heet dit nummer?", ["Radio Love", "Radar Love", "Radar Heart"], 1], [2, "Van welke artiest of groep is deze uitvoering?", ["Focus", "Shocking Blue", "Golden Earring"], 2], [3, "Uit welk jaar komt deze versie oorspronkelijk?", ["1973", "1978", "1968"], 0], [4, "Uit welke stad komt Golden Earring?", ["Amsterdam", "Den Haag", "Rotterdam"], 1], [5, "Maak hun andere internationale hit af: Twilight …", ["Night", "Love", "Zone"], 2], [6, "Wat doet de verteller aan het begin van Radar Love?", ["Vliegen", "Autorijden", "Treinreizen"], 1], [7, "Wie is de drummer uit de klassieke bezetting?", ["Koen Herfst", "Cesar Zuiderwijk", "Han Bennink"], 1], [8, "Welke zangeres hoort de verteller op de radio?", ["Dolly Parton", "Brenda Lee", "Tina Turner"], 1]]}, {"n": 28, "t": "Jailhouse Rock", "a": "Elvis Presley", "y": 1957, "q": [[1, "Hoe heet dit nummer?", ["Jailhouse Twist", "Jailhouse Rock", "Jailhouse Blues"], 1], [2, "Van welke artiest of groep is deze uitvoering?", ["Elvis Presley", "Chuck Berry", "Little Richard"], 0], [3, "Uit welk jaar komt deze versie oorspronkelijk?", ["1957", "1952", "1962"], 0], [4, "Wat is Elvis’ bekendste bijnaam?", ["The Prince", "The King", "The Boss"], 1], [5, "Waar vindt het feest uit het lied plaats?", ["In een school", "In een ziekenhuis", "In de gevangenis"], 2], [6, "Hoe heet Elvis’ beroemde huis?", ["Neverland", "Graceland", "Paisley Park"], 1], [7, "In welk Europees land vervulde Elvis zijn dienstplicht?", ["Frankrijk", "Duitsland", "Italië"], 1], [8, "Wie was Elvis’ beroemde, in Nederland geboren manager?", ["Brian Epstein", "Peter Grant", "Colonel Tom Parker"], 2]]}, {"n": 29, "t": "Come Together", "a": "The Beatles", "y": 1969, "q": [[1, "Hoe heet dit nummer?", ["Come Back", "Come Along", "Come Together"], 2], [2, "Van welke artiest of groep is deze uitvoering?", ["The Rolling Stones", "The Beatles", "The Kinks"], 1], [3, "Uit welk jaar komt deze versie oorspronkelijk?", ["1964", "1974", "1969"], 2], [4, "Hoeveel leden telde de klassieke Beatles-bezetting?", ["Vier", "Drie", "Vijf"], 0], [5, "Uit welke Engelse stad komen The Beatles?", ["Manchester", "Liverpool", "Birmingham"], 1], [6, "Welke Beatle zingt de lead op Come Together?", ["George Harrison", "Paul McCartney", "John Lennon"], 2], [7, "Welk album opent met Come Together?", ["Revolver", "Abbey Road", "Rubber Soul"], 1], [8, "Een tekstregel van welke rocklegende leidde tot een juridisch conflict?", ["Chuck Berry", "Elvis Presley", "Buddy Holly"], 0]]}, {"n": 30, "t": "(I Can't Get No) Satisfaction", "a": "The Rolling Stones", "y": 1965, "q": [[1, "Hoe heet dit nummer?", ["(I Can't Get No) Satisfaction", "(I Can’t Get No) Attraction", "(I Can’t Get No) Reaction"], 0], [2, "Van welke artiest of groep is deze uitvoering?", ["The Beatles", "The Who", "The Rolling Stones"], 2], [3, "Uit welk jaar komt deze versie oorspronkelijk?", ["1965", "1960", "1970"], 0], [4, "Wie is de zanger van The Rolling Stones?", ["Mick Jagger", "Rod Stewart", "Keith Richards"], 0], [5, "Maak hun andere hit af: Paint It …", ["Red", "Black", "Blue"], 1], [6, "Welke gitarist bedacht de riff van Satisfaction?", ["Pete Townshend", "Keith Richards", "Eric Clapton"], 1], [7, "Wanneer kwam de riff volgens Keith Richards bij hem op?", ["Tijdens zijn slaap", "Tijdens het autorijden", "Tijdens een soundcheck"], 0], [8, "Welk effect geeft de gitaar zijn ruwe, zoemende klank?", ["Fuzz", "Chorus", "Wah-wah"], 0]]}, {"n": 31, "t": "Crazy Little Thing Called Love", "a": "Queen", "y": 1979, "q": [[1, "Hoe heet dit nummer?", ["Crazy Little Thing Called Rock", "Crazy Little Thing Called Love", "Crazy Little Thing Called Life"], 1], [2, "Van welke artiest of groep is deze uitvoering?", ["Queen", "Billy Joel", "Elvis Presley"], 0], [3, "Uit welk jaar komt deze versie oorspronkelijk?", ["1979", "1984", "1974"], 0], [4, "Wie is de zanger van Queen op deze opname?", ["Roger Taylor", "Brian May", "Freddie Mercury"], 2], [5, "Aan welke rock-’n-rollster doet de zangstijl sterk denken?", ["Elvis Presley", "Bob Dylan", "Bruce Springsteen"], 0], [6, "Welk instrument speelde Freddie zelf op deze studio-opname?", ["Drums", "Saxofoon", "Akoestische gitaar"], 2], [7, "Op welk Queen-album staat dit nummer?", ["Jazz", "A Kind of Magic", "The Game"], 2], [8, "Waar kreeg Freddie het idee voor dit nummer?", ["In bad", "In een lift", "In de trein"], 0]]}, {"n": 32, "t": "Don't Stop Me Now", "a": "Queen", "y": 1978, "q": [[1, "Hoe heet dit nummer?", ["Don't Stop Me Now", "Don’t Stop Believin’", "Don’t Stop the Music"], 0], [2, "Van welke artiest of groep is deze uitvoering?", ["Supertramp", "Queen", "Electric Light Orchestra"], 1], [3, "Uit welk jaar komt deze versie oorspronkelijk?", ["1973", "1978", "1983"], 1], [4, "Maak de Queen-hit af: We Will …", ["Love You", "Find You", "Rock You"], 2], [5, "Met welk dier vergelijkt Freddie zich in de tekst?", ["Een tijger", "Een adelaar", "Een leeuw"], 0], [6, "In welke zombiekomedie klinkt dit nummer tijdens een gevecht?", ["Zombieland", "Shaun of the Dead", "Warm Bodies"], 1], [7, "In welk wetenschapsgebied promoveerde gitarist Brian May?", ["Biologie", "Astrofysica", "Scheikunde"], 1], [8, "Waarvan maakten Brian en zijn vader de hals van zijn gitaar?", ["Een oude roeiboot", "Een oude schouw", "Een oude kerkbank"], 1]]}, {"n": 33, "t": "Bier en zwere sjek", "a": "Oôs Joôs", "y": 2008, "q": [[1, "Hoe heet dit nummer?", ["Bier en bitterballen", "Bier en rock-’n-roll", "Bier en zwere sjek"], 2], [2, "Van welke artiest of groep is deze uitvoering?", ["Normaal", "Mooi Wark", "Oôs Joôs"], 2], [3, "Uit welk jaar komt deze versie oorspronkelijk?", ["2013", "2003", "2008"], 2], [4, "In welk dialect zingt Oôs Joôs?", ["Twents", "Zeeuws", "Westfries"], 2], [5, "Maak hun bekende titel af: Prut an me …", ["broek", "leerze", "klompe"], 1], [6, "Over welke groente zingen ze in Bloemkôle?", ["Bloemkool", "Boerenkool", "Rode kool"], 0], [7, "Van welke Engelse hit is Bier en zwere sjek een bewerking?", ["You Ain’t Seen Nothing Yet", "Sweet Home Alabama", "Born to Be Wild"], 0], [8, "Welke band maakte die oorspronkelijke hit?", ["Creedence Clearwater Revival", "Bachman–Turner Overdrive", "Lynyrd Skynyrd"], 1]]}, {"n": 34, "t": "9 to 5", "a": "Dolly Parton", "y": 1980, "q": [[1, "Hoe heet dit nummer?", ["9 to 5", "Working All Day", "8 to 4"], 0], [2, "Van welke artiest of groep is deze uitvoering?", ["Dolly Parton", "Tammy Wynette", "Shania Twain"], 0], [3, "Uit welk jaar komt deze versie oorspronkelijk?", ["1975", "1985", "1980"], 2], [4, "Welke vrouwennaam is de titel van een grote Dolly-hit?", ["Angie", "Jolene", "Diana"], 1], [5, "Met welk muziekgenre wordt Dolly vooral geassocieerd?", ["Disco", "Punk", "Country"], 2], [6, "Wie scoorde later een wereldhit met Dolly’s I Will Always Love You?", ["Céline Dion", "Whitney Houston", "Mariah Carey"], 1], [7, "Waarvoor schreef Dolly het nummer 9 to 5?", ["Een verkiezingscampagne", "Een televisiereclame", "Een speelfilm"], 2], [8, "Waarmee tikte Dolly tijdens het schrijven het typemachineritme?", ["Haar hakken", "Twee koffielepels", "Haar kunstnagels"], 2]]}, {"n": 35, "t": "Proud Mary", "a": "Tina Turner", "y": 1971, "q": [[1, "Hoe heet dit nummer?", ["Sweet Mary", "Pretty Mary", "Proud Mary"], 2], [2, "Van welke artiest of groep is deze uitvoering?", ["Tina Turner", "Aretha Franklin", "Whitney Houston"], 0], [3, "In welk jaar scoorden Ike & Tina Turner met dit nummer?", ["1961", "1971", "1981"], 1], [4, "Maak haar andere hit af: The …", ["One", "Best", "Greatest"], 1], [5, "Wat is de Proud Mary in het lied?", ["Een rivierboot", "Een stoomtrein", "Een vrachtwagen"], 0], [6, "Van welke band is het origineel van Proud Mary?", ["Fleetwood Mac", "Creedence Clearwater Revival", "The Rolling Stones"], 1], [7, "Bij welke film hoort Tina’s We Don’t Need Another Hero?", ["Top Gun", "The Bodyguard", "Mad Max Beyond Thunderdome"], 2], [8, "Welke zanger schreef Proud Mary?", ["John Fogerty", "Bob Dylan", "Bruce Springsteen"], 0]]}, {"n": 36, "t": "Raise Your Glass", "a": "P!nk", "y": 2010, "q": [[1, "Hoe heet dit nummer?", ["Raise Your Voice", "Raise Your Hands", "Raise Your Glass"], 2], [2, "Van welke artiest of groep is deze uitvoering?", ["Gwen Stefani", "Kelly Clarkson", "P!nk"], 2], [3, "Uit welk jaar komt deze versie oorspronkelijk?", ["2005", "2015", "2010"], 2], [4, "Maak P!nks hit af: Get the Party …", ["Started", "Going", "Moving"], 0], [5, "Welke spectaculaire act doet P!nk vaak tijdens concerten?", ["Messenwerpen", "Vuurspuwen", "Luchtacrobatiek"], 2], [6, "Wat is P!nks echte naam?", ["Alicia Keys", "Alecia Moore", "Stefani Germanotta"], 1], [7, "Met wie zingt P!nk Just Give Me a Reason?", ["Adam Levine", "James Blunt", "Nate Ruess"], 2], [8, "De schrijfster van Get the Party Started zong in welke band?", ["The Cranberries", "4 Non Blondes", "No Doubt"], 1]]}, {"n": 37, "t": "Don't Start Now", "a": "Dua Lipa", "y": 2019, "q": [[1, "Hoe heet dit nummer?", ["Don’t Look Now", "Don’t Stop Now", "Don't Start Now"], 2], [2, "Van welke artiest of groep is deze uitvoering?", ["Ava Max", "Dua Lipa", "Bebe Rexha"], 1], [3, "Uit welk jaar komt deze versie oorspronkelijk?", ["2024", "2014", "2019"], 2], [4, "Maak Dua’s andere hit af: New …", ["Moves", "Rules", "Shoes"], 1], [5, "Voor welke film zong Dua Dance the Night?", ["Frozen", "Trolls", "Barbie"], 2], [6, "Met wie scoorde Dua de hit Cold Heart?", ["Rod Stewart", "Elton John", "George Michael"], 1], [7, "Op welk album staat Don’t Start Now?", ["Future Nostalgia", "Dua Lipa", "Radical Optimism"], 0], [8, "Wat betekent Dua in het Albanees?", ["Muziek", "Liefde", "Ster"], 1]]}, {"n": 38, "t": "Shake It Off", "a": "Taylor Swift", "y": 2014, "q": [[1, "Hoe heet dit nummer?", ["Shake It Out", "Shake It Up", "Shake It Off"], 2], [2, "Van welke artiest of groep is deze uitvoering?", ["Katy Perry", "Taylor Swift", "Ariana Grande"], 1], [3, "Uit welk jaar komt deze versie oorspronkelijk?", ["2014", "2009", "2019"], 0], [4, "Wat doen de haters volgens het refrein?", ["Haten", "Dansen", "Slapen"], 0], [5, "Maak Taylors andere hit af: Blank …", ["Dream", "Space", "Night"], 1], [6, "Met welk muziekgenre begon Taylor haar carrière?", ["Country", "Soul", "Jazz"], 0], [7, "Met wie zingt Taylor Everything Has Changed?", ["Shawn Mendes", "Ed Sheeran", "Harry Styles"], 1], [8, "Naar welke bekende zanger is Taylor Swift vernoemd?", ["Phil Collins", "Rod Stewart", "James Taylor"], 2]]}, {"n": 39, "t": "Amsterdam", "a": "Nothing But Thieves", "y": 2017, "q": [[1, "Hoe heet dit nummer?", ["Berlin", "Rotterdam", "Amsterdam"], 2], [2, "Van welke artiest of groep is deze uitvoering?", ["Nothing But Thieves", "Royal Blood", "Muse"], 0], [3, "Uit welk jaar komt deze versie oorspronkelijk?", ["2017", "2012", "2022"], 0], [4, "Welke andere hit is ook van Nothing But Thieves?", ["Overcome", "Human", "Believer"], 0], [5, "Hoeveel muzikanten vormen de band?", ["Vijf", "Vier", "Drie"], 0], [6, "Wie is de zanger van Nothing But Thieves?", ["Dan Reynolds", "Conor Mason", "Matt Bellamy"], 1], [7, "Op welk album staat Amsterdam?", ["Broken Machine", "Moral Panic", "Dead Club City"], 0], [8, "Voor welke grote rockband speelde de groep in het voorprogramma?", ["Metallica", "Muse", "AC/DC"], 1]]}, {"n": 40, "t": "I'm Still Standing", "a": "Elton John", "y": 1983, "q": [[1, "Hoe heet dit nummer?", ["I’m Still Here", "I'm Still Standing", "I’m Still Dancing"], 1], [2, "Van welke artiest of groep is deze uitvoering?", ["Elton John", "Billy Joel", "George Michael"], 0], [3, "Uit welk jaar komt deze versie oorspronkelijk?", ["1978", "1983", "1988"], 1], [4, "Welk instrument is onlosmakelijk met Elton verbonden?", ["Piano", "Saxofoon", "Drums"], 0], [5, "Hoe heet de speelfilm over Eltons leven?", ["Bohemian Rhapsody", "Rocketman", "Walk the Line"], 1], [6, "Welk dier zingt dit nummer in de animatiefilm Sing?", ["Een koala", "Een gorilla", "Een varken"], 1], [7, "Wie schreef de tekst van I’m Still Standing?", ["Andrew Lloyd Webber", "Tim Rice", "Bernie Taupin"], 2], [8, "Wat is Eltons oorspronkelijke naam?", ["David Jones", "Reginald Dwight", "Farrokh Bulsara"], 1]]}, {"n": 41, "t": "Smells Like Teen Spirit", "a": "Nirvana", "y": 1991, "q": [[1, "Hoe heet dit nummer?", ["Smells Like Summer Spirit", "Smells Like Teen Spirit", "Smells Like Teen Trouble"], 1], [2, "Van welke artiest of groep is deze uitvoering?", ["Pearl Jam", "Nirvana", "Soundgarden"], 1], [3, "Uit welk jaar komt deze versie oorspronkelijk?", ["1996", "1991", "1986"], 1], [4, "Wie was de zanger van Nirvana?", ["Eddie Vedder", "Kurt Cobain", "Chris Cornell"], 1], [5, "Welke muziekstroming maakte Nirvana wereldberoemd?", ["Britpop", "Grunge", "Glamrock"], 1], [6, "In wat voor ruimte speelt de videoclip zich af?", ["Een gymzaal", "Een parkeergarage", "Een zwembad"], 0], [7, "Welke band richtte Nirvana-drummer Dave Grohl later op?", ["Audioslave", "Foo Fighters", "Queens of the Stone Age"], 1], [8, "Wat was Teen Spirit, zonder dat Kurt dat aanvankelijk wist?", ["Een deodorantmerk", "Een energiedrank", "Een jongerenblad"], 0]]}];
+const STEP_POINTS=[1,1,1,2,2,2,3,3]; // punten per goed antwoord, per stap
+const MUSIC_COINS=2;                  // munten per goed antwoord
+let playlist=[],lastSong=null;
+// Het nummer dat als laatste in het blok speelde; daar gaat de muziekronde over.
+function takeSongs(){if(!playlist.length)playlist=shuffle([...MUSIC]);lastSong=playlist.shift();}
+
+
+// Groepsstemming: iedereen stemt; wie de badge heeft, telt dubbel. Geeft per vraag de winnende id terug.
+// questions: [{key,label,kind:'opt'|'tier',options:[{id,label,sub,dots}]}]
+function groupVote({over,title,secs,questions,doubleId,kind='training'}){return new Promise(resolve=>{
+  const t0=gameNow(),end=t0+secs*1000,votes={};
+  players.forEach(p=>votes[p.id]={});
+  const weight=id=>id===doubleId?DOUBLE:1;
+  const voteRow=(q,id)=>{const n=players.filter(p=>votes[p.id][q.key]===id).reduce((a,p)=>a+weight(p.id),0);return '●'.repeat(n);};
+  function render(){
+    const meDouble=doubleId==='me';const dbl=doubleId&&doubleId!=='me'?players.find(p=>p.id===doubleId).name:'';
+    panel(meDouble?'★ dubbele stem':dbl?'★ '+dbl:'','','',{close:false,kind});$('panel').classList.add('stem');
+    questions.forEach((q,qi)=>{
+      if(q.kind==='opt'){const box=$('p-opts');q.options.forEach(o=>{const el=document.createElement('button');el.type='button';el.className='opt';el.setAttribute('aria-pressed',String(votes.me[q.key]===o.id));
+          el.innerHTML=`<b></b><strong></strong>${o.sub?'<small></small>':''}${o.dots||''}${o.int?`<span class="intlabel">${TIERS[o.int-1].name}</span><span class="intbar" style="--int:var(--int${o.int})"></span>`:''}<span class="votes"></span>`;el.querySelector('b').textContent=o.tag||q.label;el.querySelector('strong').textContent=o.label;if(o.sub)el.querySelector('small').textContent=o.sub;el.querySelector('.votes').textContent=voteRow(q,o.id);
+          el.addEventListener('click',()=>{votes.me[q.key]=o.id;render();});
+          if(bought.veto>0&&q.options.length>1){const v=document.createElement('span');v.className='vetobtn';v.setAttribute('role','button');v.tabIndex=0;v.textContent='✋ Veto';
+            const doVeto=e=>{e.stopPropagation();bought.veto--;q.options=q.options.filter(x=>x.id!==o.id);players.forEach(p=>{if(votes[p.id][q.key]===o.id)delete votes[p.id][q.key];});choosing=choosing.filter(c=>c!==o.id);renderMap();toast('✋ Veto: '+o.label);render();};
+            v.addEventListener('click',doVeto);v.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')doVeto(e);});el.appendChild(v);}
+          box.appendChild(el);});}
+      else{const wrap=document.createElement('div');wrap.innerHTML='<span class="tlabel"></span><div class="tierrow"></div>';wrap.querySelector('.tlabel').textContent=q.label.toUpperCase();
+        q.options.forEach(o=>{const el=document.createElement('button');el.type='button';el.className='tier';el.style.setProperty('--int',`var(--int${o.w})`);el.setAttribute('aria-pressed',String(votes.me[q.key]===o.id));el.title=o.sub||'';
+          el.innerHTML=`<i>${[1,2,3,4].map(k=>`<span class="${k<=o.w?'on':''}"></span>`).join('')}</i><span></span><span class="votes"></span>`;el.children[1].textContent=o.label;el.querySelector('.votes').textContent=voteRow(q,o.id);
+          el.addEventListener('click',()=>{votes.me[q.key]=o.id;render();});wrap.querySelector('.tierrow').appendChild(el);});
+        $('p-tiers').appendChild(wrap);}
+    });
+    tick();
+  }
+  if(questions[0].kind==='opt'){choosing=questions[0].options.map(o=>o.id).filter(id=>N[id]);renderMap();}
+  // Nagespeelde collega's stemmen op een willekeurig moment; intensiteit meestal 2 of 3, soms 4
+  const simAt=players.slice(1).map(p=>({p,at:t0+(0.15+Math.random()*0.6)*secs*1000,done:false}));
+  function simVote(p){questions.forEach(q=>{let id;if(q.kind==='tier'){const r=Math.random();id=r<.1?1:r<.45?2:r<.8?3:4;}else id=q.options[rnd(q.options.length)].id;votes[p.id][q.key]=id;});}
+  function tick(){const left=(end-gameNow())/1000;$('p-clock').textContent=fmt(left);countdown($('panel'),left,secs);
+    // Wie al gekozen heeft (niet wat)
+    const box=$('p-voted');box.innerHTML='';players.forEach(p=>{const done=questions.some(q=>votes[p.id][q.key]!=null);const el=document.createElement('span');if(!done)el.className='nog';el.innerHTML=avatarSVG(p.av,22)+'<em></em><i>'+(done?'✓':'…')+'</i>';el.querySelector('em').textContent=p.id==='me'?'Jij':p.name;el.querySelector('em').style.fontStyle='normal';box.appendChild(el);});}
+  tapVote=(id)=>{const q=questions.find(q=>q.kind==='opt'&&q.options.some(o=>o.id===id));if(q){votes.me[q.key]=id;render();}};
+  render();
+  const iv=setInterval(()=>{const now=gameNow();
+    simAt.forEach(s=>{if(!s.done&&now>=s.at){s.done=true;simVote(s.p);render();}});
+    tick();
+    if(now>=end){clearInterval(iv);tapVote=null;choosing=[];renderMap();
+      const out={};let sys=false;
+      questions.forEach(q=>{const tally={};players.forEach(p=>{const v=votes[p.id][q.key];if(v!=null)tally[v]=(tally[v]||0)+weight(p.id);});
+        const best=Math.max(0,...Object.values(tally));const top=Object.keys(tally).filter(k=>tally[k]===best);
+        if(!top.length){sys=true;out[q.key]=q.options[rnd(q.options.length)].id;}else{if(top.length>1)sys=true;const k=top[rnd(top.length)];out[q.key]=q.options.find(o=>String(o.id)===k).id;}});
+      out.system=sys;resolve(out);}
+  },100);
+});}
+let tapVote=null;
+
+// Eén puzzelronde met vaste tijden: puzzel, daarna groepsstemming over route en intensiteit.
+function puzzleRound(optionIds,isFinale){return new Promise(resolve=>{
+  // Muziekronde: max. 8 vragen over het nummer van het vorige blok. Iedereen in eigen tempo; eerste fout = einde reeks.
+  const song=lastSong||MUSIC[rnd(MUSIC.length)];
+  const P=dur('puzzle')*1000,t0=gameNow(),end=t0+P;
+  const rr={};players.forEach(p=>rr[p.id]={streak:0,points:0,done:false,at:null});
+  let qi=0,locked=false,finished=false;
+  startClock('puzzle');hidePanel();status('Muziekronde');
+  const pointsFor=n=>STEP_POINTS.slice(0,n).reduce((x,y)=>x+y,0);
+  // Nagespeelde collega's: kans op goed daalt met de moeilijkheid, tempo verschilt per persoon
+  const sims=players.slice(1).map(p=>{let n=0,t=0;const pace=(2.5+Math.random()*3)*(mode==='demo'?DEMO.puzzle/PLAN.puzzle*1.6:1)*1000/FAST;
+    while(n<8){t+=pace*(0.7+Math.random()*0.6);if(t0+t>=end)break;const pOk=Math.max(.35,.97-.08*n)*(1.15-p.skill*.3);if(Math.random()>pOk){n=-n-1;break;}n++;}
+    return{p,streak:n<0?-n-1:n,doneAt:t0+t};});
+  function showQ(){const [step,qtext,opts,good]=song.q[qi];locked=false;$('puzzle').classList.remove('fb-goed','fb-fout');$('pz-mark').hidden=true;
+    const order=shuffle([0,1,2]);
+    $('puzzle').dataset.kind='muziek';$('pz-kind').textContent=`♫ ${qi+1}/8`;$('pz-q').textContent=qtext;$('pz-note').textContent='';
+    const ans=$('pz-ans');ans.className='answers stack';ans.innerHTML='';
+    order.forEach(i=>{const b=document.createElement('button');b.type='button';b.textContent=opts[i];b.addEventListener('click',()=>answer(i===good,b));ans.appendChild(b);});
+    $('pz-submit').hidden=true;$('puzzle').hidden=false;}
+  function answer(ok,btn){if(locked||rr.me.done)return;locked=true;
+    [...$('pz-ans').children].forEach(b=>b.disabled=b!==btn);
+    if(ok){rr.me.streak++;btn.classList.add('goed');$('puzzle').classList.add('fb-goed');$('pz-mark').textContent='✓';$('pz-mark').hidden=false;$('pz-note').textContent='Goed! +'+STEP_POINTS[qi];
+      if(rr.me.streak===8){setTimeout(()=>meDone('8 van 8!',true),900);return;}
+      setTimeout(()=>{if(!rr.me.done&&gameNow()<end){qi++;showQ();}},900);}
+    else{btn.classList.add('fout');$('puzzle').classList.add('fb-fout');$('pz-mark').textContent='✗';$('pz-mark').hidden=false;$('pz-note').textContent='Fout';setTimeout(()=>meDone(rr.me.streak+' op rij',false),1300);}}
+  function meDone(msg,ok){rr.me.done=true;rr.me.at=gameNow();$('puzzle').hidden=true;
+    panel('♫ MUZIEKRONDE',msg,(n=>n+(n===1?' punt':' punten'))(pointsFor(rr.me.streak)),{close:false,kind:'muziek'});$('panel').dataset.uitslag=ok?'goed':'fout';}
+  showQ();
+  const iv=setInterval(async()=>{const now=gameNow();
+    $('pz-clock').textContent=fmt((end-now)/1000);countdown($('puzzle'),(end-now)/1000,P/1000);if(!$('panel').hidden&&!finished){$('p-clock').textContent=fmt((end-now)/1000);countdown($('panel'),(end-now)/1000,P/1000);}
+    sims.forEach(x=>{if(!rr[x.p.id].done&&now>=x.doneAt){rr[x.p.id]={streak:x.streak,done:true,at:x.doneAt};}});
+    const allDone=players.every(p=>rr[p.id].done);
+    if(!(allDone||now>=end)||finished)return;
+    finished=true;clearInterval(iv);$('puzzle').hidden=true;
+    if(!rr.me.done){rr.me.done=true;rr.me.at=now;}
+    // Punten, munten en rondewinst: langste reeks wint, bij gelijke reeks wie het eerst klaar was
+    players.forEach(p=>{const r=rr[p.id];p.points+=pointsFor(r.streak);p.coins+=MUSIC_COINS*r.streak;});
+    const best=[...players].filter(p=>rr[p.id].streak>0).sort((a,b)=>rr[b.id].streak-rr[a.id].streak||rr[a.id].at-rr[b.id].at)[0];
+    const winner=best?best.id:null;if(best){best.wins++;best.coins+=POINTS.winCoins;leader=best.id;}renderPeople();
+    if(best)toast('★ '+(best.id==='me'?'Jij':best.name)+' · '+rr[best.id].streak+' op rij');
+    endClock();
+      startClock('choice');
+      const routeOpts=optionIds.map(id=>isFinale?{id,label:F[EXIT[id]].name,sub:F[EXIT[id]].work,tag:'FINALE',int:F[EXIT[id]].int}:{id,label:N[id].label,tag:N[id].side.toUpperCase(),sub:'daarna nog:',int:N[id].int,dots:`<span class="dots">${[...reach(id)].sort().map(k=>`<i style="background:${F[k].color}" title="${F[k].name}">${F[k].icon}</i>`).join('')}</span>`});
+      status('Stemmen');
+      const res=await groupVote({over:isFinale?'LAATSTE AFSLAG':'GROEPSSTEMMING',title:isFinale?'Welke finale, hoe zwaar?':'Welke set, hoe zwaar?',secs:dur('choice'),doubleId:winner,
+        questions:[{key:'route',label:'Route',kind:'opt',options:routeOpts},{key:'tier',label:'Intensiteit',kind:'tier',options:TIERS.map(t=>({id:t.id,label:t.name,w:t.w,sub:t.hint}))}]});
+      endClock();hidePanel();
+      const tier=TIERS.find(t=>t.id===res.tier);const label=isFinale?F[EXIT[res.route]].name:N[res.route].label;
+      toast('→ '+label+' · '+tier.name);
+      trail.push({label:'Muziekronde + stemming',min:(PLAN.puzzle+PLAN.choice)/60,zone:'extra'});round++;
+      resolve({pick:res.route,tier});
+  },100);
+});}
+
+// ---------- Oefenscherm ----------
+function workout(kind,title,work,extra){return new Promise(res=>{
+  const secs=dur(kind),t0=gameNow();startClock(kind);
+  $('w-kind').textContent={warmup:'WARMING-UP',set:'SAMEN TRAINEN',finale:'FINALE',cooldown:'COOLING-DOWN'}[kind];
+  $('w-mode').textContent=mode==='demo'?'demo · echt '+(PLAN[kind]/60)+' min':'';$('w-title').textContent=title;$('w-work').textContent=work;$('w-extra').textContent=extra||'';
+  $('workout').hidden=false;status('Trainen');
+  const wb=()=>{const box=$('w-btns');box.innerHTML='';
+    if(bought.skip>0){const b=document.createElement('button');b.type='button';b.className='wbtn';b.textContent='⏭ Overslaan ('+bought.skip+')';b.onclick=()=>{bought.skip--;toast('⏭ Volgend nummer');wb();};box.appendChild(b);}
+    if(bought.veto>0){const b=document.createElement('button');b.type='button';b.className='wbtn';b.textContent='✋ Veto op dit nummer ('+bought.veto+')';b.onclick=()=>{bought.veto--;takeSongs();toast('✋ Ander nummer');wb();};box.appendChild(b);}};
+  wb();
+  const iv=setInterval(()=>{const left=secs-(gameNow()-t0)/1000;$('w-clock').textContent=fmt(mode==='demo'?left*PLAN[kind]/DEMO[kind]*FAST:left);$('w-bar').style.width=Math.max(0,left/secs*100)+'%';
+    if(left<=0){clearInterval(iv);endClock();$('workout').hidden=true;res();}},100);
+});}
+
+// ---------- Winkel ----------
+let bought={song:null,swap:false,veto:0,skip:0},songQueue=[];
+function shopStop(){return new Promise(res=>{
+  const secs=dur('shop'),t0=gameNow();startClock('shop');let done=false;
+  const items=[['song','Nummer kiezen',10,'Jouw nummer komt in de wachtrij van de boombox'],['swap','Oefening wisselen',15,'Bij de volgende set krijg jij een toegestaan alternatief'],['hat','Oranje pet',5,'Je poppetje krijgt een oranje pet'],['veto','Veto',15,'Schrap één oefening bij een stemming, of één nummer'],['skip','Overslaan',10,'Sla een nummer over; de vragen gaan er toch over']];
+  const opts=items.map(([id,name,price,desc])=>{const o=document.createElement('button');o.type='button';o.className='opt';o.innerHTML=`<b>${price} ●</b><strong></strong>`;o.querySelector('strong').textContent=name;
+    o.disabled=me().coins<price;o.addEventListener('click',()=>buy(id,price,name));return o;});
+  panel('WINKEL','','',{opts,close:false,kind:'winkel'});status('Winkel open');
+  // Nagespeelde collega's kopen soms een nummer
+  players.slice(1).forEach(p=>{if(p.coins>=10&&Math.random()<.5){p.coins-=10;songQueue.push(p.name);}});
+  function buy(id,price,name){if(done)return;done=true;me().coins-=price;
+    if(id==='song'){bought.song=['Opzwepende plaat A','Opzwepende plaat B','Opzwepende plaat C'][rnd(3)];songQueue.unshift(me().name);}
+    if(id==='swap')bought.swap=true;if(id==='veto')bought.veto++;if(id==='skip')bought.skip++;if(id==='hat'){me().av.head='pet';me().av.headColor='oranje';}renderPeople();
+    [...$('p-opts').children].forEach(b=>b.disabled=true);toast(name+' gekocht');}
+  const iv=setInterval(()=>{const left=secs-(gameNow()-t0)/1000;$('p-clock').textContent=fmt(left);countdown($('panel'),left,secs);if(left<=0){clearInterval(iv);endClock();hidePanel();trail.push({label:'Winkel',min:PLAN.shop/60,zone:'extra'});res();}},100);
+});}
+
+// ---------- Spelverloop ----------
+let running=false,load=[];
+async function game(){
+  running=true;
+  startClock('vote');status('Stemmen');
+  const wv=await groupVote({over:'STARTSTEMMING',title:'Met welke warming-up beginnen we?',secs:mode==='demo'?DEMO.vote/FAST:30,doubleId:null,
+    questions:[{key:'w',label:'Warming-up',kind:'opt',options:WARMUPS.map(w=>({id:w.id,label:w.name,tag:' ',int:w.w}))}]});
+  endClock();hidePanel();const wu=WARMUPS.find(w=>w.id===wv.w);load.push(wu.w);
+  toast('Warming-up: '+wu.name);
+  trail.push({label:wu.name,min:PLAN.warmup/60,zone:'kracht'});renderTrail();
+  takeSongs('warmup');await workout('warmup',wu.name,wu.work);
+  while(!cur.startsWith('E')){
+    const next=NEXT[cur];
+    if(next.length===1){await walkTo(next[0]);if(N[cur].kind==='shop')await shopStop();continue;}
+    const isFinale=next.every(n=>EXIT[n]);
+    const {pick,tier}=await puzzleRound(next,isFinale);load.push(tier.w);
+    await walkTo(pick);
+    if(isFinale){const id=EXIT[pick],f=F[id];bEl[id].classList.add('chosen');trail.push({label:'Finale '+f.name+' · '+tier.name,min:PLAN.finale/60,zone:'finale'});renderTrail();
+      await workout('finale',f.name,f.work+' · '+tier.hint,[tier.name,musicLine()].filter(Boolean).join(' · '));
+      trail.push({label:'Cooling-down',min:PLAN.cooldown/60,zone:'kracht'});renderTrail();
+      await workout('cooldown','Cooling-down','Uitlopen en rekken');}
+    else{const n=N[pick];trail.push({label:n.label+' · '+tier.name,min:PLAN.set/60,zone:n.zone});renderTrail();
+      const extra=[tier.name,bought.swap?'Jouw wissel: '+n.alt:'',musicLine()].filter(Boolean).join(' · ');bought.swap=false;
+      takeSongs('set');await workout('set',n.label.replace(' · ',' + '),n.work+' · '+tier.hint,extra);}
+  }
+  clockBase=TOTAL;finish();running=false;
+}
+function musicLine(){if(!songQueue.length)return'';const who=songQueue.shift();return '♫ Nummer van '+who;}
+function finish(){const r=ranked();const top=r.filter(p=>p.points===r[0].points&&p.wins===r[0].wins);
+  const end=slot?' · '+slot.d+' '+span(slot.h):'';
+  $('fi-group').textContent=groupName+end;
+  $('fi-title').textContent=top.length>1?'Gedeelde winst: '+top.map(p=>p.name).join(' en '):r[0].id==='me'?'Jij wint de Knalfeest-training!':r[0].name+' wint de training';
+  $('fi-rank').innerHTML='';r.forEach(p=>{const li=document.createElement('li');li.innerHTML='<span></span> · <b></b> punten · <b></b> rondewinst';li.children[0].textContent=p.name+(p.id==='me'?' (jij)':'');li.children[1].textContent=p.points;li.children[2].textContent=p.wins;$('fi-rank').appendChild(li);});
+  // Klassement groepsintensiteit: ma+di of wo+do, balken zonder cijfers
+  const blok=slot&&['woensdag','donderdag'].includes(slot.d)?['woensdag','donderdag']:['maandag','dinsdag'];
+  $('fi-kl-title').textContent='Groepsintensiteit · '+blok.join(' & ');
+  const ours=load.reduce((a,b)=>a+b,0)/MAX_LOAD;
+  const others=GROUPS.filter(g=>g!==groupName).sort(()=>Math.random()-.5).slice(0,4).map(g=>{const d=blok[rnd(2)],hrs=SLOTS[d];return{name:g,when:d.slice(0,2)+' '+String(hrs[rnd(hrs.length)]).padStart(2,'0')+':05',v:.35+Math.random()*.6};});
+  const rows=[...others,{name:groupName,when:groupTime,v:ours,ons:true}].sort((a,b)=>b.v-a.v);
+  $('fi-kl').innerHTML='';rows.forEach(r=>{const d=document.createElement('div');d.className='kl-row'+(r.ons?' ons':'');d.innerHTML='<span></span><div class="kl-bar"><i></i></div>';d.querySelector('span').textContent=r.name+(r.ons?' (jullie)':'');d.querySelector('span').title=r.when||'';d.querySelector('i').style.width=Math.round(Math.min(1,r.v)*100)+'%';$('fi-kl').appendChild(d);});
+  $('fi-trail').innerHTML='';trail.filter(t=>t.zone!=='extra').forEach(t=>{const li=document.createElement('li');li.textContent=t.label+' · '+t.min+' min';$('fi-trail').appendChild(li);});
+  $('finish').hidden=false;status('Klaar');}
+
+// ---------- Tikken op de kaart ----------
+function tapNode(id){
+  if(choosing.includes(id)){if(tapVote)tapVote(id);return;}
+  if(choosing.length||!$('panel').hidden&&$('p-close').hidden)return;
+  const n=N[id];
+  if(n.kind==='npc')return quest();
+  const info={start:['START','Warming-up','6 minuten samen opwarmen.'],gate:['MUZIEKRONDE','Muziekronde','Tot 8 vragen over het laatste nummer. Langste reeks: dubbele stem.'],mini:['MUZIEKRONDE','Muziekronde','Tot 8 vragen over het laatste nummer.'],shop:['WINKELSTOP','De Knalwinkel','Opent als de groep hier aankomt.'],sign:['LAATSTE AFSLAG','Laatste afslag','Hier kies je tussen de twee finales die nog bereikbaar zijn.'],set:['TRAININGSSET · '+(n.zone||'').toUpperCase(),n.label,'9 minuten · '+n.work+'. Hierna nog bereikbaar: '+[...reach(id)].map(k=>F[k].name).join(', ')+'.']}[n.kind];
+  panel(info[0],info[1],info[2]);
+}
+function tapFinale(id){if(choosing.length)return;const f=F[id];panel('FINALE',f.name,f.work+' · 5 minuten. '+(reach(cur).has(id)?'Nog bereikbaar vanaf hier.':'Niet meer bereikbaar met deze route.'));}
+function quest(){
+  if(questRound===round){panel('SIDEQUEST','Al geclaimd','Eén bonus per ronde. Kom na de volgende puzzel terug.');return;}
+  const opts=[['Martijn',true],['Een collega',false]].map(([t,ok])=>{const o=document.createElement('button');o.type='button';o.className='opt';o.innerHTML='<strong></strong>';o.querySelector('strong').textContent=t;
+    o.addEventListener('click',()=>{questRound=round;if(ok){me().points++;renderPeople();$('p-text').textContent='Goed! +1 bonuspunt.';}else $('p-text').textContent='Nee, dat zegt Martijn zelf.';[...$('p-opts').children].forEach(b=>b.disabled=true);renderMap();});return o;});
+  panel('SIDEQUEST','Wie zegt dit? “Je bent toch niet van suiker?”','Eén bonuspunt per ronde. De klok loopt door.',{opts});
+}
+$('info').addEventListener('click',()=>{if(choosing.length)return;panel('SPELREGELS','Zo werkt het','Muziekronde: tot 8 vragen over het laatste nummer, één poging per vraag; bij een fout stopt je reeks. Vraag 1–3: 1 punt, 4–6: 2 punten, 7–8: 3 punten; 2 munten per goed antwoord. Langste reeks (bij gelijkspel de snelste) krijgt de rondewinst en de dubbele stem. Daarna stemt de groep over de volgende set (boven, midden of onder) en over de intensiteit: Lekker Lauw, Op Stoom, Knallen of Niet van Suiker. Bij gelijke stand kiest het systeem. Hoe zwaarder jullie kiezen, hoe hoger de groep in het intensiteitsklassement. De badges rechts tonen welke finales nog haalbaar zijn.');});
+
+// ---------- Start ----------
+const GROUPS=['De Vrolijke Vogels','De Brullende Beren','De Kettlekoningen','De Squatsquad','De Burpeebazen','De Moersleutelmeppers','De Roeiende Reigers','De Zweetdruppels','De Plankenkoorts','De Knalpotten','De Dansende Dumbbells','De Sjouwende Schildpadden'];
+const randomGroup=()=>GROUPS[rnd(GROUPS.length)];
+// Iedereen in hetzelfde tijdslot op dezelfde dag krijgt dezelfde groep en groepsnaam: de naam volgt vast uit datum + tijdslot.
+const DAGNR={maandag:1,dinsdag:2,woensdag:3,donderdag:4};
+function slotDate(sl){const now=new Date(),d=new Date(now);const diff=(DAGNR[sl.d]-now.getDay()+7)%7;d.setDate(now.getDate()+diff);return d.toISOString().slice(0,10);}
+function groupNameFor(sl){const key=slotDate(sl)+'|'+sl.d+'|'+sl.h;let h=0;for(const c of key)h=(h*31+c.charCodeAt(0))>>>0;return GROUPS[h%GROUPS.length];}
+// Herken het tijdslot dat nu loopt (vanaf 20 minuten ervoor tot vijf voor het einde)
+function currentSlot(){const now=new Date(),names=['zondag','maandag','dinsdag','woensdag','donderdag','vrijdag','zaterdag'],d=names[now.getDay()];const mins=now.getHours()*60+now.getMinutes();
+  const hrs=SLOTS_LATER()[d]||[];for(const h of hrs){if(mins>=h*60-20&&mins<h*60+55)return{d,h};}return null;}
+let groupName='',groupTime='',slot=null,autoSlot=false;
+const SLOTS={maandag:[11,13,15,16],dinsdag:[7,10,11,13,15,16],woensdag:[11,13,15,16],donderdag:[7,10,11,13,15,16]};
+const hh=h=>String(h).padStart(2,'0')+':00';
+function SLOTS_LATER(){return SLOTS;}
+const span=h=>String(h).padStart(2,'0')+':05–'+String(h).padStart(2,'0')+':55';
+function renderSlots(){$('st-days').innerHTML='';Object.entries(SLOTS).forEach(([d,hours])=>{const row=document.createElement('div');row.className='day';row.innerHTML='<b></b><div class="slots"></div>';row.querySelector('b').textContent=d[0].toUpperCase()+d.slice(1);
+  hours.forEach(h=>{const b=document.createElement('button');b.type='button';b.textContent=hh(h);b.setAttribute('aria-label',d+' '+hh(h));b.setAttribute('aria-pressed',String(!!slot&&slot.d===d&&slot.h===h));
+    b.addEventListener('click',()=>{slot={d,h};autoSlot=false;renderSlots();setTimeBtn();setTimeout(closeCloud,250);});row.querySelector('.slots').appendChild(b);});$('st-days').appendChild(row);});}
+function setTimeBtn(){const b=$('st-time');$('st-groep').hidden=!slot;if(slot)$('st-groepnaam').textContent=groupNameFor(slot);$('st-auto').textContent='';if(!slot){b.innerHTML='Kies je moment <span>▾</span>';b.classList.remove('set');return;}b.innerHTML='';b.append(slot.d[0].toUpperCase()+slot.d.slice(1)+' '+span(slot.h)+' ');const sp=document.createElement('span');sp.textContent='wijzig';b.appendChild(sp);b.classList.add('set');}
+function openCloud(){$('st-cloud').hidden=false;$('st-time').setAttribute('aria-expanded','true');renderSlots();($('st-days').querySelector('[aria-pressed="true"]')||$('st-days').querySelector('button')).focus();}
+function closeCloud(){$('st-cloud').hidden=true;$('st-time').setAttribute('aria-expanded','false');}
+$('st-time').addEventListener('click',()=>$('st-cloud').hidden?openCloud():closeCloud());
+$('st-cloud-close').addEventListener('click',()=>{closeCloud();$('st-time').focus();});
+$('st-cloud').addEventListener('keydown',e=>{if(e.key==='Escape'){closeCloud();$('st-time').focus();}});
+{const cs=currentSlot();if(cs){slot=cs;autoSlot=true;}else{try{const sv=JSON.parse(localStorage.getItem('knalfeest-groepstijd')||'null');if(sv&&SLOTS[sv.d]?.includes(sv.h))slot=sv;}catch{}}}
+setTimeBtn();
+let av={...DEFAULT_AV},tab='body';
+try{const saved=JSON.parse(localStorage.getItem('knalfeest-poppetje')||'null');if(saved)av={...av,...saved};}catch{}
+function renderMaker(){
+  $('st-preview').innerHTML=avatarSVG(av,130);
+  $('st-tabs').innerHTML='';Object.entries(OPTS).forEach(([k,o])=>{if(k==='headColor'&&['geen'].includes(av.head))return;const b=document.createElement('button');b.type='button';b.textContent=o.label;b.setAttribute('aria-pressed',String(k===tab));b.addEventListener('click',()=>{tab=k;renderMaker();});$('st-tabs').appendChild(b);});
+  const o=OPTS[tab];$('st-choices').innerHTML='';
+  if(o.swatch)Object.entries(o.swatch).forEach(([k,c])=>{const b=document.createElement('button');b.type='button';b.className='sw';b.style.background=c;b.setAttribute('aria-label',k);b.title=k;b.setAttribute('aria-pressed',String(av[tab]===k));b.addEventListener('click',()=>{av[tab]=k;renderMaker();});$('st-choices').appendChild(b);});
+  else Object.entries(o.items).forEach(([k,l])=>{const b=document.createElement('button');b.type='button';b.textContent=l;b.setAttribute('aria-pressed',String(av[tab]===k));b.addEventListener('click',()=>{av[tab]=k;if(tab==='head'&&k!=='geen'&&av.headColor===av.shirt)av.headColor='donker';renderMaker();});$('st-choices').appendChild(b);});
+}
+renderMaker();
+const modeBox=$('st-modes');[['demo','Demo (± 4 min)'],['echt','Echte tijden (50 min)']].forEach(([m,l])=>{const b=document.createElement('button');b.type='button';b.textContent=l;b.setAttribute('aria-pressed',String(m===mode));
+  b.addEventListener('click',()=>{mode=m;[...modeBox.children].forEach(x=>x.setAttribute('aria-pressed',String(x===b)));$('st-modenote').textContent=m==='demo'?'Puzzel 20 sec, keuze 10 sec, oefenblokken een paar seconden. De uurklok telt wel de echte minuten.':'Puzzel 60 sec, keuze 30 sec, sets van 9 minuten: precies 50 minuten, van vijf over tot vijf voor.';});modeBox.appendChild(b);});
+$('st-modenote').textContent='Puzzel 20 sec, keuze 10 sec, oefenblokken een paar seconden. De uurklok telt wel de echte minuten.';
+try{const n=localStorage.getItem('knalfeest-naam');if(n)$('st-name').value=n;}catch{}
+function reset(){load=[];playlist=[];lastSong=null;cur='S';walked=['S'];trail=[];clockBase=0;clockPhase=null;choosing=[];round=0;questRound=-1;leader=null;bought={song:null,swap:false,veto:0,skip:0};songQueue=[];
+  Object.values(bEl).forEach(b=>b.classList.remove('chosen','pick'));Object.values(btn).forEach(b=>b.classList.remove('option'));hidePanel();place('S');renderMap();renderTrail();hourTick();}
+$('st-go').addEventListener('click',()=>{if(running)return;const name=$('st-name').value.trim().slice(0,16)||'Speler';try{localStorage.setItem('knalfeest-naam',name);}catch{}
+  try{localStorage.setItem('knalfeest-poppetje',JSON.stringify(av));}catch{}
+  groupName=slot?groupNameFor(slot):randomGroup();groupTime=slot?slot.d.slice(0,2)+' '+String(slot.h).padStart(2,'0')+':05':'';try{localStorage.setItem('knalfeest-groepstijd',JSON.stringify(slot));}catch{}
+  $('grp').textContent=groupName;
+  newPlayers(name,av);reset();renderPeople();$('start').hidden=true;game();});
+$('fi-again').addEventListener('click',()=>{$('finish').hidden=true;$('start').hidden=false;});
+window.addEventListener('resize',fit);
+$('rotate-ok').addEventListener('click',()=>$('rotate').classList.add('weg'));
+$('pause').addEventListener('click',()=>setPause(pausedAt==null));
+document.addEventListener('keydown',e=>{if(e.key==='p'&&!e.target.closest('input'))setPause(pausedAt==null);});
+newPlayers('Nina',av);renderPeople();fit();renderMap();renderTrail();
+})();
+</script>
+
+</body>
+</html>
