@@ -408,6 +408,13 @@ button{font:inherit;color:inherit}
 @keyframes situp{0%,100%{transform:translateY(-4px) rotate(-80deg)}50%{transform:rotate(-10deg)}}
 @keyframes jog{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-10px) rotate(4deg)}}
 @keyframes stretch{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(14deg)}}
+/* Onderbalk met afgelegde onderdelen vervalt; gekozen intensiteit staat als markers onderin de aftelkaart */
+.trail{display:none!important}
+.picks{display:none}
+.panel.stem[data-timed] .picks,.full.puzzle .picks{display:flex;gap:4px;margin-top:auto;padding-top:6px;border-top:1px solid #ffffff40}
+.picks:empty{display:none!important}
+.picks i{flex:1;max-width:30px;height:16px;border-radius:5px;background:var(--int);box-shadow:inset 0 0 0 1.5px #ffffffb0;display:flex;align-items:flex-end;justify-content:center;gap:1px;padding-bottom:2px}
+.picks i u{display:block;width:3px;background:#0D3C48;border-radius:1px}
 @media (prefers-reduced-motion:reduce){.fig .body,.fig .kb{animation:none!important}}
 </style>
 
@@ -418,7 +425,7 @@ button{font:inherit;color:inherit}
       <div class="brand"><b id="grp"></b></div>
       <div class="rank" id="rank" aria-label="Ranglijst op totaalpunten"></div>
       <span class="status sr" id="status" aria-live="polite"></span>
-      <div class="gscore" id="gscore" aria-label="Groepspunten"><span class="ons" title="Jullie groep"></span><span class="best" title="Beste andere groep"></span></div><span class="zone" id="zone" hidden></span><span class="coins" id="coins">● 0</span>
+      <div class="gscore" id="gscore" aria-label="Groepspunten"><span class="ons" title="Gemiddeld per speler, jullie groep"></span><span class="best" title="Gemiddeld per speler, beste andere groep"></span></div><span class="zone" id="zone" hidden></span><span class="coins" id="coins">● 0</span>
       <div class="hour"><b id="hour">00:00</b></div>
       <button type="button" class="icon" id="pause" aria-label="Pauze" aria-pressed="false">⏸</button>
       <button type="button" class="icon" id="info" aria-label="Spelregels">ⓘ</button>
@@ -431,7 +438,7 @@ button{font:inherit;color:inherit}
     </div>
     <div class="panel" id="panel" hidden>
       <div class="ctx" id="p-ctx"></div>
-      <div class="ptop"><span id="p-over"></span><b id="p-clock"></b><div class="voted" id="p-voted"></div></div>
+      <div class="ptop"><span id="p-over"></span><b id="p-clock"></b><div class="voted" id="p-voted"></div><div class="picks" aria-label="Gekozen intensiteit"></div></div>
       <h2 id="p-title"></h2><p id="p-text"></p>
       <div class="opts" id="p-opts"></div>
       <div class="tiers" id="p-tiers"></div>
@@ -447,7 +454,7 @@ button{font:inherit;color:inherit}
 
     <section class="full puzzle" id="puzzle" hidden aria-labelledby="pz-q">
       <div class="ctx" id="pz-ctx"><b>♫</b><span>Muziekronde</span></div>
-      <div class="ftop"><span id="pz-kind">MINUUTPUZZEL</span><b id="pz-clock"></b><div class="who" id="pz-who"></div></div>
+      <div class="ftop"><span id="pz-kind">MINUUTPUZZEL</span><b id="pz-clock"></b><div class="who" id="pz-who"></div><div class="picks" aria-label="Gekozen intensiteit"></div></div>
       <h2 id="pz-q"></h2>
       <div class="answers" id="pz-ans"></div>
       <button type="button" class="go" id="pz-submit" hidden>Controleer</button>
@@ -665,10 +672,10 @@ function renderPeople(){
   party.innerHTML='';order.forEach((p,i)=>{const w=document.createElement('div');w.className='walker';w.innerHTML=avatarSVG(p.av,44)+(i===0&&leader?'<b>★</b>':'');party.appendChild(w);});
   $('coins').textContent='● '+me().coins;
   // Groepstotaal en de beste andere groep (nagespeeld: eerder deze week gespeeld)
-  if(!rival){const g=GROUPS.filter(x=>x!==groupName);rival={name:g[rnd(g.length)],pts:70+rnd(40)};}
-  const tot=players.reduce((a,p)=>a+p.points,0);
-  $('gscore').querySelector('.ons').textContent='Wij '+tot;
-  const b=$('gscore').querySelector('.best');b.textContent='🏆 '+rival.name;const n=document.createElement('b');n.textContent=rival.pts;b.appendChild(n);
+  if(!rival){const g=GROUPS.filter(x=>x!==groupName);rival={name:g[rnd(g.length)],pts:(170+rnd(110))/10};}
+  const avg=players.reduce((a,p)=>a+p.points,0)/players.length,nl=x=>x.toFixed(1).replace('.',',');
+  $('gscore').querySelector('.ons').textContent='Wij '+nl(avg);
+  const b=$('gscore').querySelector('.best');b.textContent='🏆 '+rival.name;const n=document.createElement('b');n.textContent=nl(rival.pts);b.appendChild(n);
 }
 let rival=null;
 
@@ -687,7 +694,10 @@ function renderMap(){
   $('walked').setAttribute('d',walked.slice(1).map((b,i)=>curve(N[walked[i]],N[b])).join(' '));
   const x=N[cur].x;$('zone').textContent=x<1120?'KRACHT':x<1800?'METCON':'FINALE';
 }
+let picks=[];
+function renderPicks(){document.querySelectorAll('.picks').forEach(box=>{box.innerHTML='';picks.forEach(pk=>{const i=document.createElement('i');i.style.setProperty('--int','var(--int'+pk.w+')');i.title=pk.label;i.innerHTML='<u></u>'.repeat(pk.w);[...i.children].forEach((u,k)=>u.style.height=(4+k*2)+'px');box.appendChild(i);});});}
 function renderTrail(){
+  renderPicks();
   const mins=trail.reduce((a,t)=>a+t.min,0);$('total').textContent=Math.round(mins)+' van 50 min';
   $('chips').innerHTML='';trail.forEach(t=>{const c=document.createElement('span');c.className='chip '+t.zone;c.innerHTML='<span></span><b></b>';c.firstChild.textContent=t.label;c.lastChild.textContent=(Math.round(t.min*10)/10)+'′';$('chips').appendChild(c);});
   
@@ -897,7 +907,7 @@ async function game(){
   startClock('vote');status('Stemmen');
   const wv=await groupVote({over:'STARTSTEMMING',title:'Met welke warming-up beginnen we?',secs:mode==='demo'?DEMO.vote/FAST:30,doubleId:null,
     questions:[{key:'w',label:'Warming-up',kind:'opt',options:WARMUPS.map(w=>({id:w.id,label:w.name,tag:' ',int:w.w}))}]});
-  endClock();hidePanel();const wu=WARMUPS.find(w=>w.id===wv.w);load.push(wu.w);
+  endClock();hidePanel();const wu=WARMUPS.find(w=>w.id===wv.w);load.push(wu.w);picks.push({label:wu.name,w:wu.w});renderPicks();
   toast('Warming-up: '+wu.name);
   trail.push({label:wu.name,min:PLAN.warmup/60,zone:'kracht'});renderTrail();
   takeSongs('warmup');await workout('warmup',wu.name,wu.work);
@@ -910,11 +920,11 @@ async function game(){
     if(isFinale){while(bonusPool>=10){const r=await puzzleRound(null,false,{bonus:Math.min(bonusPool,PLAN.puzzle)});bonusPool=r.left+Math.max(0,bonusPool-PLAN.puzzle);}
       if(bonusPool>0){clockBase+=bonusPool;trail.push({label:'Overgang',min:bonusPool/60,zone:'extra'});bonusPool=0;}}
     await walkTo(pick);
-    if(isFinale){const id=EXIT[pick],f=F[id];bEl[id].classList.add('chosen');trail.push({label:'Finale '+f.name+' · '+tier.name,min:PLAN.finale/60,zone:'finale'});renderTrail();
+    if(isFinale){const id=EXIT[pick],f=F[id];bEl[id].classList.add('chosen');picks.push({label:'Finale '+f.name+' · '+tier.name,w:tier.w});renderPicks();trail.push({label:'Finale '+f.name+' · '+tier.name,min:PLAN.finale/60,zone:'finale'});renderTrail();
       await workout('finale',f.name,f.work+' · '+tier.hint,[tier.name,musicLine()].filter(Boolean).join(' · '));
       trail.push({label:'Cooling-down',min:PLAN.cooldown/60,zone:'kracht'});renderTrail();
       await workout('cooldown','Cooling-down','Uitlopen en rekken');}
-    else{const n=N[pick];trail.push({label:n.label+' · '+tier.name,min:PLAN.set/60,zone:n.zone});renderTrail();
+    else{const n=N[pick];picks.push({label:n.label+' · '+tier.name,w:tier.w});renderPicks();trail.push({label:n.label+' · '+tier.name,min:PLAN.set/60,zone:n.zone});renderTrail();
       const extra=[tier.name,bought.swap?'Jouw wissel: '+n.alt:'',musicLine()].filter(Boolean).join(' · ');bought.swap=false;
       takeSongs('set');await workout('set',n.label.replace(' · ',' + '),n.work+' · '+tier.hint,extra);}
   }
@@ -995,7 +1005,7 @@ const modeBox=$('st-modes');[['demo','Demo (± 4 min)'],['echt','Echte tijden (5
   b.addEventListener('click',()=>{mode=m;[...modeBox.children].forEach(x=>x.setAttribute('aria-pressed',String(x===b)));$('st-modenote').textContent=modeNote(m);});modeBox.appendChild(b);});
 $('st-modenote').textContent=modeNote('demo');
 try{const n=localStorage.getItem('knalfeest-naam');if(n)$('st-name').value=n;}catch{}
-function reset(){rival=null;bonusPool=0;load=[];playlist=[];lastSong=null;cur='S';walked=['S'];trail=[];clockBase=0;clockPhase=null;choosing=[];round=0;questRound=-1;leader=null;bought={song:null,swap:false,veto:0,skip:0};songQueue=[];
+function reset(){rival=null;picks=[];bonusPool=0;load=[];playlist=[];lastSong=null;cur='S';walked=['S'];trail=[];clockBase=0;clockPhase=null;choosing=[];round=0;questRound=-1;leader=null;bought={song:null,swap:false,veto:0,skip:0};songQueue=[];
   Object.values(bEl).forEach(b=>b.classList.remove('chosen','pick'));Object.values(btn).forEach(b=>b.classList.remove('option'));hidePanel();place('S');renderMap();renderTrail();hourTick();}
 $('st-go').addEventListener('click',()=>{if(running)return;const name=$('st-name').value.trim().slice(0,16)||'Speler';try{localStorage.setItem('knalfeest-naam',name);}catch{}
   try{localStorage.setItem('knalfeest-poppetje',JSON.stringify(av));}catch{}
