@@ -358,6 +358,57 @@ button{font:inherit;color:inherit}
 .rotate b{font-size:1.3rem}
 @media (orientation:portrait) and (max-width:700px){.rotate{display:grid}.rotate.weg{display:none}}
 @media (prefers-reduced-motion:reduce){.party,.node,.badge,.opt{transition:none}.node.option span{animation:none}.viewport{scroll-behavior:auto}}
+/* ---------- Consolepalet (30 nov): marine, koningsblauw, paars, geel; geen grote zwarte vlakken ---------- */
+:root{--nacht:#16195A;--nacht2:#262A7A;--koning:#2F5BEA;--paars:#6B3FD4;--winkelpaars:#8E44D9;--geel:#FFD23F}
+.hdr{background:var(--nacht)}
+.hourbar{background:#2E3285}.hourbar i{background:var(--geel)}
+[data-kind="training"]{--kind:#2F5BEA}
+[data-kind="winkel"]{--kind:#8E44D9}
+.opt[aria-pressed="true"],.tier[aria-pressed="true"]{background:var(--koning);border-color:var(--koning)}
+.go,.pbtn,.toast{background:var(--nacht)}
+.go:hover:not(:disabled){background:var(--nacht2)}
+.rank div.me,.tabs button[aria-pressed="true"],.choices button[aria-pressed="true"],.time-btn.set,.modes button[aria-pressed="true"]{background:var(--nacht);border-color:var(--nacht)}
+.choices button.sw[aria-pressed="true"]{box-shadow:0 0 0 2px var(--nacht)}
+.rotate{background:#16195Ae6}
+.workout{background:linear-gradient(135deg,var(--koning),var(--paars))}
+.workout .big{color:var(--geel)}
+.workout .extra{background:var(--geel);color:var(--nacht)}
+.workout .bar{background:#ffffff33}.workout .bar i{background:var(--geel)}
+.wbtn{color:var(--nacht)}
+/* Oefenscherm: tekst links, bewegende poppetjes rechts */
+.workout:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);grid-auto-rows:min-content;align-content:center;column-gap:16px;padding:16px 20px}
+.workout>*{grid-column:1;justify-self:center}
+.workout .bar{justify-self:stretch}
+.crew{grid-column:2!important;grid-row:1 / span 8;align-self:stretch;justify-self:stretch!important;display:flex;flex-wrap:nowrap;align-items:flex-end;justify-content:center;gap:4px 10px;background:#ffffff1a;border-radius:22px;padding:14px 10px 18px;position:relative;overflow:hidden}
+.crew::after{content:"";position:absolute;left:8%;right:8%;bottom:14px;height:6px;border-radius:999px;background:#00000026}
+.fig{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;z-index:1}
+.fig .body{transform-origin:50% 100%;animation-duration:1.1s;animation-iteration-count:infinite;animation-timing-function:ease-in-out}
+.fig small{font-size:.7rem;font-weight:700;color:#fff;opacity:.9}
+.fig .kb{position:absolute;width:14px;height:14px;border-radius:50% 50% 45% 45%;background:var(--geel);border:2px solid var(--nacht);left:50%;bottom:22px;margin-left:-7px;transform-origin:50% -26px;animation:kb 1.1s ease-in-out infinite}
+.phone:has(#pause[aria-pressed="true"]) .fig .body,.phone:has(#pause[aria-pressed="true"]) .fig .kb{animation-play-state:paused}
+.a-pushup,.a-plank,.a-situp{margin-left:46px}
+.a-squat .body{animation-name:squat}
+.a-pushup .body{animation-name:pushup}
+.a-row .body{animation-name:row}
+.a-bike .body{animation-name:bike;animation-duration:.5s}
+.a-jump .body{animation-name:jump;animation-duration:.8s}
+.a-swing .body{animation-name:swing}
+.a-plank .body{animation-name:plank;animation-duration:2.4s}
+.a-jog .body{animation-name:jog;animation-duration:.45s}
+.a-situp .body{animation-name:situp;animation-duration:1.2s}
+.a-stretch .body{animation-name:stretch;animation-duration:3s}
+@keyframes squat{0%,100%{transform:none}50%{transform:scaleY(.68) scaleX(1.12)}}
+@keyframes pushup{0%,100%{transform:translateY(-6px) rotate(-78deg)}50%{transform:translateY(2px) rotate(-84deg)}}
+@keyframes row{0%,100%{transform:translateX(-10px) rotate(-12deg)}50%{transform:translateX(10px) rotate(14deg)}}
+@keyframes bike{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-4px) rotate(-2deg)}}
+@keyframes jump{0%,100%{transform:scaleY(.86)}40%{transform:translateY(-26px) scaleY(1.05)}70%{transform:translateY(-4px)}}
+@keyframes swing{0%,100%{transform:rotate(18deg) scaleY(.9)}50%{transform:rotate(-6deg) scaleY(1)}}
+@keyframes kb{0%,100%{transform:rotate(-20deg) translateY(18px)}50%{transform:rotate(150deg) translateY(0)}}
+@keyframes plank{0%,100%{transform:translateY(-4px) rotate(-74deg)}50%{transform:translateY(-6px) rotate(-74deg) scaleX(1.04)}}
+@keyframes situp{0%,100%{transform:translateY(-4px) rotate(-80deg)}50%{transform:rotate(-10deg)}}
+@keyframes jog{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-10px) rotate(4deg)}}
+@keyframes stretch{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(14deg)}}
+@media (prefers-reduced-motion:reduce){.fig .body,.fig .kb{animation:none!important}}
 </style>
 
 <div class="wrap">
@@ -412,6 +463,7 @@ button{font:inherit;color:inherit}
       <div class="big" id="w-clock"></div>
       <div class="bar"><i id="w-bar"></i></div>
       <div class="extra" id="w-extra"></div>
+      <div class="crew" id="w-crew" aria-hidden="true"></div>
       <div class="wbtns" id="w-btns"></div>
     </section>
 
@@ -805,6 +857,11 @@ function workout(kind,title,work,extra){return new Promise(res=>{
   $('w-kind').textContent={warmup:'WARMING-UP',set:'SAMEN TRAINEN',finale:'FINALE',cooldown:'COOLING-DOWN'}[kind];
   $('w-mode').textContent=mode==='demo'?'demo · echt '+(PLAN[kind]/60)+' min':'';$('w-title').textContent=title;$('w-work').textContent=work;$('w-extra').textContent=extra||'';
   $('workout').hidden=false;status('Trainen');
+  // Poppetjes doen de oefeningen ongeveer voor; ieder een oefening uit dit blok
+  const moves=movesFor(title+' '+work+' '+kind);const crew=$('w-crew');crew.innerHTML='';
+  players.forEach((p,i)=>{const m=moves[i%moves.length],f=document.createElement('div');f.className='fig a-'+m;
+    f.innerHTML='<div class="body">'+avatarSVG(p.av,80)+'</div>'+(m==='swing'?'<i class="kb"></i>':'')+'<small></small>';f.querySelector('small').textContent=p.id==='me'?'Jij':p.name;
+    f.querySelector('.body').style.animationDelay=(-i*.17)+'s';crew.appendChild(f);});
   const wb=()=>{const box=$('w-btns');box.innerHTML='';
     if(bought.skip>0){const b=document.createElement('button');b.type='button';b.className='wbtn';b.textContent='⏭ Overslaan ('+bought.skip+')';b.onclick=()=>{bought.skip--;toast('⏭ Volgend nummer');wb();};box.appendChild(b);}
     if(bought.veto>0){const b=document.createElement('button');b.type='button';b.className='wbtn';b.textContent='✋ Veto op dit nummer ('+bought.veto+')';b.onclick=()=>{bought.veto--;takeSongs();toast('✋ Ander nummer');wb();};box.appendChild(b);}};
@@ -812,6 +869,9 @@ function workout(kind,title,work,extra){return new Promise(res=>{
   const iv=setInterval(()=>{const left=secs-(gameNow()-t0)/1000;$('w-clock').textContent=fmt(mode==='demo'?left*PLAN[kind]/DEMO[kind]*FAST:left);$('w-bar').style.width=Math.max(0,left/secs*100)+'%';
     if(left<=0){clearInterval(iv);endClock();$('workout').hidden=true;res();}},100);
 });}
+
+const MOVES=[[/squat|lunge|thruster|goblet|wall ?ball/,'squat'],[/push|opdruk|dip/,'pushup'],[/roei|row/,'row'],[/fiets|bike|airbike/,'bike'],[/spring|jump|burpee|jack|touw|box/,'jump'],[/kettlebell|swing|wac|clean|snatch/,'swing'],[/plank|hollow|core/,'plank'],[/deadlift|rdl|hinge/,'swing'],[/sit-up|situp|crunch/,'situp'],[/step-up|stepup/,'jog'],[/carry|farmer|wandel|crawl/,'jog'],[/jog|huppel|beer|loop|ren|sprint|shuttle/,'jog'],[/cooling|stretch|rek|mobil/,'stretch']];
+function movesFor(t){t=t.toLowerCase();const hit=[];MOVES.forEach(([re,m])=>{const i=t.search(re);if(i>=0)hit.push([i,m]);});hit.sort((a,b)=>a[0]-b[0]);const out=[...new Set(hit.map(h=>h[1]))];return out.length?out:['jog'];}
 
 // ---------- Winkel ----------
 let bought={song:null,swap:false,veto:0,skip:0},songQueue=[];
