@@ -437,6 +437,36 @@ button{font:inherit;color:inherit}
 .workout{position:absolute}
 .workout h2{font-size:1.35rem;line-height:1.2}.workout .work{font-size:.95rem}
 .panel.stem .opt strong{font-size:.92rem;line-height:1.15}.panel.stem .opt small{font-size:.74rem}
+.dank{background:linear-gradient(135deg,var(--koning),var(--paars));color:#fff;display:grid;place-items:center;text-align:center;padding:30px;z-index:45}
+.dank[hidden]{display:none}.dank h2{font-size:1.9rem;line-height:1.25;max-width:16em;margin:0}
+.finish:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);grid-template-rows:auto minmax(0,1fr);gap:8px 18px;padding:10px 18px;overflow:hidden;background:linear-gradient(180deg,#fff9e9,#ffeec4)}
+.finish>.ftop{grid-column:1 / -1;border:0;padding:0;color:var(--nacht);position:relative;z-index:2}
+.finish>.ftop span{letter-spacing:.04em;font-size:.85rem}
+.fi-links,.finish .klassement{position:relative;z-index:2;display:flex;flex-direction:column;gap:6px;min-height:0}
+.finish h2{margin:0;font-size:1.5rem;color:var(--nacht);text-align:center}
+.podium{flex:1;display:grid;grid-template-columns:repeat(3,1fr);align-items:end;gap:6px;min-height:0}
+.trede{display:flex;flex-direction:column;align-items:center;gap:1px;font-size:.78rem;font-weight:700;text-align:center}
+.trede em{font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.trede>div{width:100%;border-radius:10px 10px 0 0;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+.trede>div b{font-size:1.5rem}.trede>div span{font-size:.75rem;font-weight:400}
+.t1>div{height:92px;background:var(--st-oranje);color:var(--nacht)}.t2>div{height:66px;background:var(--koning)}.t3>div{height:48px;background:var(--winkelpaars)}
+#fi-rank{margin:0;padding-left:1.6em;font-size:.8rem}
+.finish .klassement{background:#ffffffd9;border-radius:16px;padding:10px 12px}
+.kl-kop,.finish .kl-row{display:grid;grid-template-columns:minmax(0,1fr) 3.2em 5.5em;gap:8px;align-items:center}
+.kl-kop{font-size:.62rem;letter-spacing:.06em;color:var(--tekst2);text-transform:uppercase}.kl-kop span:nth-child(2){text-align:right}
+.finish .kl-row{font-size:.82rem}.finish .kl-row b{text-align:right;font-variant-numeric:tabular-nums}
+.finish .kl-row.ons{background:#F6A92333;border-radius:8px;padding:2px 4px;margin:0 -4px}
+.finish .go{margin-top:auto;height:38px;font-size:.95rem}
+.feest{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1}
+.feest i{position:absolute;display:block;animation-iteration-count:infinite;animation-timing-function:linear}
+.feest .ballon{bottom:-60px;width:26px;height:32px;border-radius:50% 50% 48% 48%;background:var(--k);opacity:.85;animation-name:stijg}
+.feest .ballon::after{content:"";position:absolute;left:50%;top:100%;width:1px;height:22px;background:#0003}
+.feest .bubbel{bottom:-20px;width:12px;height:12px;border-radius:50%;border:2px solid var(--k);opacity:.7;animation-name:stijg}
+.feest .confetti{top:-14px;width:7px;height:12px;background:var(--k);animation-name:val}
+@keyframes stijg{to{transform:translateY(-460px) translateX(18px)}}
+@keyframes val{to{transform:translateY(420px) rotate(540deg)}}
+.gepauzeerd .feest i{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){.feest{display:none}}
 @media (prefers-reduced-motion:reduce){.fig .body,.fig .kb{animation:none!important}}
 </style>
 
@@ -521,19 +551,20 @@ button{font:inherit;color:inherit}
       
     </section>
 
+    <section class="full dank" id="dank" hidden><h2>Bedankt dat je meedeed aan dit Knalfestijn van Martijn!</h2></section>
     <section class="full finish" id="finish" hidden aria-labelledby="fi-title">
-      <div class="ftop"><span>FINISH</span><b id="fi-clock">50:00</b></div>
-      <p class="small" id="fi-group"></p><h2 id="fi-title"></h2>
-      <div><b>Eindstand</b><ol id="fi-rank"></ol></div>
-      <div class="klassement"><b id="fi-kl-title">Groepsintensiteit</b><div id="fi-kl"></div></div>
-      <div><b>Jouw training</b><ol id="fi-trail"></ol></div>
-      <button type="button" class="go" id="fi-again">Nog een keer</button>
+      <div class="feest" id="fi-feest" aria-hidden="true"></div>
+      <div class="ftop"><span id="fi-group"></span><b id="fi-clock">50:00</b></div>
+      <div class="fi-links"><h2 id="fi-title"></h2><div class="podium" id="fi-podium"></div><ol id="fi-rank" start="4"></ol></div>
+      <div class="klassement"><b id="fi-kl-title">Groepen</b><div class="kl-kop"><span></span><span>punten p.p.</span><span>zwaarte</span></div><div id="fi-kl"></div>
+        <button type="button" class="go" id="fi-again">Nog een keer</button></div>
+      <ol id="fi-trail" hidden></ol>
     </section>
   </div>
 
   <ul class="notes">
     <li>Speelversie op één telefoon om spelverloop en uiterlijk bij te stellen. Samir, Joost en Eva zijn nagespeeld.</li>
-    <li>De training duurt precies 50 minuten, van vijf over tot vijf voor: warming-up 4, vier muziekrondes van 1½, stemmen ¼, drie sets van 5, twee keer winkel ½, finale 20 en een slotronde van 2 minuten. Elke stap zwaarder geeft 20 seconden extra slotronde; daardoor kan de training tot 2 minuten uitlopen. Tijd die een muziekronde overhoudt, wordt een bonusronde.</li>
+    <li>De training duurt precies 50 minuten, van vijf over tot vijf voor: warming-up 4, vier muziekrondes van 1½, stemmen ¼, drie sets van 5, twee keer winkel ½, finale 20 en een slotronde van 2 minuten. Elke stap zwaarder geeft 20 seconden extra slotronde; daardoor kan de training tot 2 minuten uitlopen. Munten die je over hebt, kopen vóór de slotronde automatisch tijd: 20 munten is 20 seconden, samen hooguit 1 minuut.</li>
   </ul>
 </div>
 
@@ -993,12 +1024,13 @@ async function game(){
     if(isFinale){const id=EXIT[pick],f=F[id];bEl[id].classList.add('chosen');picks.push({label:'Finale '+f.name+' · '+tier.name,w:tier.w});renderPicks();trail.push({label:'Finale '+f.name+' · '+tier.name,min:PLAN.finale/60,zone:'finale'});renderTrail();
       markDone(id);await workout('finale',f.name,f.work,[tier.name,musicLine()].filter(Boolean).join(' · '));
       // Slotronde: 2 minuten, plus 20 seconden per stap zwaarder die de groep koos. Steeds een nieuw nummer; zoveel vragen als lukt.
+      // Overgebleven munten kopen automatisch slottijd: 20 munten = 20 seconden, samen hooguit 3 keer
+      {let n=0;[...players].sort((a,b)=>b.coins-a.coins).forEach(p=>{while(n<SLOT_BUY_MAX&&p.coins>=SLOT_PRICE){p.coins-=SLOT_PRICE;n++;}});
+        if(n){slotBonus+=20*n;renderPeople();toast('● Munten ingezet: slotronde +'+fmt(20*n));await wait(1800);}}
       let left=SLOT_BASE+slotBonus;renderPicks();
       while(left>=5){const r=await puzzleRound(null,false,{bonus:left});left=r.left;}
       clockBase+=left;
-      // Tijd die over is tot vijf voor wordt uitlopen (ook de tijd die eerder klaar zijn opleverde)
-      const rest=TOTAL-clockBase;if(rest>=10){PLAN.cooldown=rest;DEMO.cooldown=Math.max(2,5*rest/180);trail.push({label:'Uitlopen',min:rest/60,zone:'kracht'});renderTrail();
-        await workout('cooldown','Uitlopen','Rustig uitlopen en rekken');}}
+      $('dank').hidden=false;await wait(3500);$('dank').hidden=true;}
     else{const n=N[pick];picks.push({label:n.label+' · '+tier.name,w:tier.w});renderPicks();trail.push({label:n.label+' · '+tier.name,min:PLAN.set/60,zone:n.zone});renderTrail();
       const extra=[tier.name,musicLine()].filter(Boolean).join(' · ');markDone(n.k);
       takeSongs('set');await workout('set',n.label.replace(' · ',' + '),n.work,extra);}
@@ -1009,20 +1041,26 @@ async function game(){
 let gedaan=new Set();try{gedaan=new Set(JSON.parse(localStorage.getItem('knalfeest-gedaan')||'[]'));}catch{}
 const nuGedaan=[];function markDone(k){nuGedaan.push(k);}
 function saveDone(){nuGedaan.forEach(k=>gedaan.add(k));nuGedaan.length=0;try{localStorage.setItem('knalfeest-gedaan',JSON.stringify([...gedaan]));}catch{}}
-const SLOT_BASE=120;let slotBonus=0;
+const SLOT_BASE=120,SLOT_PRICE=20,SLOT_BUY_MAX=3;let slotBonus=0;
 function musicLine(){if(!songQueue.length)return'';const who=songQueue.shift();return '♫ Nummer van '+who;}
 function finish(){hourTick();$('fi-clock').textContent=$('hour').textContent;const r=ranked();const top=r.filter(p=>p.points===r[0].points&&p.wins===r[0].wins);
   const end=slot?' · '+slot.d+' '+span(slot.h):'';
   $('fi-group').textContent=groupName+end;
-  $('fi-title').textContent=top.length>1?'Gedeelde winst: '+top.map(p=>p.name).join(' en '):r[0].id==='me'?'Jij wint de Knalfeest-training!':r[0].name+' wint de training';
-  $('fi-rank').innerHTML='';r.forEach(p=>{const li=document.createElement('li');li.innerHTML='<span></span> · <b></b> punten · <b></b> rondewinst';li.children[0].textContent=p.name+(p.id==='me'?' (jij)':'');li.children[1].textContent=p.points;li.children[2].textContent=p.wins;$('fi-rank').appendChild(li);});
-  // Klassement groepsintensiteit: ma+di of wo+do, balken zonder cijfers
+  $('fi-title').textContent=top.length>1?'Gedeelde winst: '+top.map(p=>p.name).join(' en '):r[0].id==='me'?'Jij wint!':r[0].name+' wint!';
+  // Podium: 2 – 1 – 3
+  const pod=$('fi-podium');pod.innerHTML='';[1,0,2].forEach(k=>{const p=r[k];if(!p)return;const d=document.createElement('div');d.className='trede t'+(k+1);
+    d.innerHTML=avatarSVG(p.av,k===0?58:46)+'<em></em><div><b>'+(k+1)+'</b><span></span></div>';d.querySelector('em').textContent=p.name+(p.id==='me'?' (jij)':'');d.querySelector('span').textContent=p.points+' pt';pod.appendChild(d);});
+  $('fi-rank').innerHTML='';r.slice(3).forEach(p=>{const li=document.createElement('li');li.textContent=p.name+(p.id==='me'?' (jij)':'')+' · '+p.points+' pt';$('fi-rank').appendChild(li);});
+  // Vergelijking met andere groepen: punten per speler en zwaarte (balk zonder cijfers), ma+di of wo+do
   const blok=slot&&['woensdag','donderdag'].includes(slot.d)?['woensdag','donderdag']:['maandag','dinsdag'];
-  $('fi-kl-title').textContent='Groepsintensiteit · '+blok.join(' & ');
-  const ours=load.reduce((a,b)=>a+b,0)/MAX_LOAD;
-  const others=GROUPS.filter(g=>g!==groupName).sort(()=>Math.random()-.5).slice(0,4).map(g=>{const d=blok[rnd(2)],hrs=SLOTS[d];return{name:g,when:d.slice(0,2)+' '+String(hrs[rnd(hrs.length)]).padStart(2,'0')+':05',v:.35+Math.random()*.6};});
-  const rows=[...others,{name:groupName,when:groupTime,v:ours,ons:true}].sort((a,b)=>b.v-a.v);
-  $('fi-kl').innerHTML='';rows.forEach(r=>{const d=document.createElement('div');d.className='kl-row'+(r.ons?' ons':'');d.innerHTML='<span></span><div class="kl-bar"><i></i></div>';d.querySelector('span').textContent=r.name+(r.ons?' (jullie)':'');d.querySelector('span').title=r.when||'';d.querySelector('i').style.width=Math.round(Math.min(1,r.v)*100)+'%';$('fi-kl').appendChild(d);});
+  $('fi-kl-title').textContent='Groepen · '+blok.join(' & ');
+  const ours=load.reduce((a,b)=>a+b,0)/MAX_LOAD,avg=players.reduce((a,p)=>a+p.points,0)/players.length,nl=x=>x.toFixed(1).replace('.',',');
+  const others=GROUPS.filter(g=>g!==groupName&&g!==rival.name).sort(()=>Math.random()-.5).slice(0,3).map(g=>({name:g,v:.35+Math.random()*.6,pts:rival.pts*(.45+Math.random()*.5)}));
+  const rows=[...others,{name:rival.name,v:.4+Math.random()*.5,pts:rival.pts},{name:groupName,v:ours,pts:avg,ons:true}].sort((a,b)=>b.pts-a.pts);
+  $('fi-kl').innerHTML='';rows.forEach(r=>{const d=document.createElement('div');d.className='kl-row'+(r.ons?' ons':'');d.innerHTML='<span></span><b></b><div class="kl-bar"><i></i></div>';d.querySelector('span').textContent=r.name+(r.ons?' (jullie)':'');d.querySelector('b').textContent=nl(r.pts);d.querySelector('i').style.width=Math.round(Math.min(1,r.v)*100)+'%';$('fi-kl').appendChild(d);});
+  // Feest: ballonnen, bubbels en confetti
+  const fe=$('fi-feest');fe.innerHTML='';const kl=['#F6A923','#f3c649','#d9533c','#0E6F86','#5dbb4f','#7fb5d8'];
+  for(let i=0;i<34;i++){const e=document.createElement('i');const t=i%3;e.className=['ballon','bubbel','confetti'][t];e.style.left=(Math.random()*100)+'%';e.style.setProperty('--k',kl[i%kl.length]);e.style.animationDelay=(-Math.random()*6)+'s';e.style.animationDuration=(4+Math.random()*4)+'s';fe.appendChild(e);}
   $('fi-trail').innerHTML='';trail.filter(t=>t.zone!=='extra').forEach(t=>{const li=document.createElement('li');li.textContent=t.label+' · '+(Math.round(t.min*10)/10).toString().replace('.',',')+' min';$('fi-trail').appendChild(li);});
   $('finish').hidden=false;status('Klaar');}
 
@@ -1042,7 +1080,7 @@ function quest(){
     o.addEventListener('click',()=>{questRound=round;if(ok){me().points++;renderPeople();$('p-text').textContent='Goed! +1 bonuspunt.';}else $('p-text').textContent='Nee, dat zegt Martijn zelf.';[...$('p-opts').children].forEach(b=>b.disabled=true);renderMap();});return o;});
   panel('SIDEQUEST','Wie zegt dit? “Je bent toch niet van suiker?”','Eén bonuspunt per ronde. De klok loopt door.',{opts});
 }
-$('info').addEventListener('click',()=>{if(choosing.length)return;panel('SPELREGELS','Zo werkt het','Muziekronde: tot 8 vragen over het laatste nummer, één poging per vraag; bij een fout stopt je reeks. Vraag 1–3: 1 punt, 4–6: 2 punten, 7–8: 3 punten; 2 munten per goed antwoord. Langste reeks (bij gelijkspel de snelste) krijgt de rondewinst en de dubbele stem. Daarna stemt de groep over de volgende set. Elke set heeft een vaste zwaarte: licht, middelzwaar, zwaar of heel zwaar. Na de finale volgt de slotronde: 2 minuten, plus 20 seconden per stap zwaarder die jullie kozen. Steeds een nieuw nummer, zoveel vragen als lukt. Bij gelijke stand kiest het systeem. Hoe zwaarder jullie kiezen, hoe hoger de groep in het intensiteitsklassement. Tik tijdens het oefenen op een woord voor uitleg. De badges rechts tonen welke finales nog haalbaar zijn.');});
+$('info').addEventListener('click',()=>{if(choosing.length)return;panel('SPELREGELS','Zo werkt het','Muziekronde: tot 8 vragen over het laatste nummer, één poging per vraag; bij een fout stopt je reeks. Vraag 1–3: 1 punt, 4–6: 2 punten, 7–8: 3 punten; 2 munten per goed antwoord. Langste reeks (bij gelijkspel de snelste) krijgt de rondewinst en de dubbele stem. Daarna stemt de groep over de volgende set. Elke set heeft een vaste zwaarte: licht, middelzwaar, zwaar of heel zwaar. Na de finale volgt de slotronde: 2 minuten, plus 20 seconden per stap zwaarder die jullie kozen. Steeds een nieuw nummer, zoveel vragen als lukt. Munten die je over hebt, kopen automatisch extra slottijd: 20 munten is 20 seconden, samen hooguit 1 minuut. Bij gelijke stand kiest het systeem. Hoe zwaarder jullie kiezen, hoe hoger de groep in het intensiteitsklassement. Tik tijdens het oefenen op een woord voor uitleg. De badges rechts tonen welke finales nog haalbaar zijn.');});
 
 // ---------- Start ----------
 const GROUPS=['De Vrolijke Vogels','De Brullende Beren','De Kettlekoningen','De Squatsquad','De Burpeebazen','De Moersleutelmeppers','De Roeiende Reigers','De Zweetdruppels','De Plankenkoorts','De Knalpotten','De Dansende Dumbbells','De Sjouwende Schildpadden'];
