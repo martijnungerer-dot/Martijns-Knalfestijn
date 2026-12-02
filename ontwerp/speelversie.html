@@ -417,6 +417,10 @@ button{font:inherit;color:inherit}
 .picks i{flex:1;max-width:30px;height:16px;border-radius:5px;background:var(--int);box-shadow:inset 0 0 0 1.5px #ffffffb0;display:flex;align-items:flex-end;justify-content:center;gap:1px;padding-bottom:2px}
 .picks i u{display:block;width:3px;background:#0D3C48;border-radius:1px}
 .node.leeg span{display:none}
+.streep{float:right;font:inherit;font-size:.8rem;font-weight:700;border:0;border-radius:999px;padding:3px 12px;background:var(--geel);color:var(--nacht);cursor:pointer}
+.answers button.weg{opacity:.35;text-decoration:line-through}
+.muntval{position:absolute;top:-16px;width:16px;height:16px;border-radius:50%;background:var(--geel);border:2px solid #b8860b;z-index:6;pointer-events:none;animation:muntval 1.1s ease-in forwards}
+@keyframes muntval{to{transform:translateY(380px) rotate(360deg);opacity:.2}}
 .intlabel em{display:block;font-style:normal;font-weight:400;font-size:.72rem;text-align:right}
 .badge{width:88px}.badge strong{white-space:normal;text-align:center;font-size:10.5px;border-radius:9px;padding:1px 5px}
 .badge .medal{width:38px;height:43px;font-size:15px}
@@ -564,7 +568,7 @@ button{font:inherit;color:inherit}
 
   <ul class="notes">
     <li>Speelversie op één telefoon om spelverloop en uiterlijk bij te stellen. Samir, Joost en Eva zijn nagespeeld.</li>
-    <li>De training duurt precies 50 minuten, van vijf over tot vijf voor: warming-up 4, vier muziekrondes van 1½, stemmen ¼, drie sets van 5, twee keer winkel ½, finale 20 en een slotronde van 2 minuten. Elke stap zwaarder geeft 20 seconden extra slotronde; daardoor kan de training tot 2 minuten uitlopen. Munten die je over hebt, kopen vóór de slotronde automatisch tijd: 20 munten is 20 seconden, samen hooguit 1 minuut.</li>
+    <li>De training duurt precies 50 minuten, van vijf over tot vijf voor: warming-up 4, vier muziekrondes van 1½, stemmen ¼, drie sets van 5, twee keer winkel ½, finale 20 en een slotronde van 2 minuten. Elke stap zwaarder geeft 20 seconden extra slotronde; daardoor kan de training tot ruim 3 minuten over de 50 heen gaan. Munten die je over hebt, kopen vóór de slotronde automatisch tijd: de munten van de groep tellen samen, en per 5 munten per speler krijgt de groep 20 seconden, hooguit 1 minuut.</li>
   </ul>
 </div>
 
@@ -596,9 +600,9 @@ const MAX_TRIES=3;
 const W=2520,H=580,LANE={T:175,M:305,B:435};
 const C={grass:'#5dbb4f',grassD:'#3f9a3a',lime:'#a6cf45',limeD:'#8fbd38',sand:'#ecc77a',earth:'#b06a36',earthD:'#87491f',road:'#F9D58A',roadE:'#D9962A',ink:'#1D1D1D',paper:'#fff9e9',gold:'#f3c649',red:'#d9533c',stone:'#9aa7a6',stoneD:'#6f7d7c',tree:'#2f8a45',treeL:'#46a85a'};
 const F={
-  F1:{int:2,name:'Onder spanning',icon:'O',color:'#c46a5a',y:110,mat:'Stang',work:'3 rondes van 4 × 100 s · 10 × squat, press, curl, Romanian deadlift · 5 s omlaag, 5 s omhoog'},
+  F1:{int:4,name:'Onder spanning',icon:'O',color:'#c46a5a',y:110,mat:'Stang',work:'3 rondes van 4 × 100 s · 10 × squat, press, curl, Romanian deadlift · 5 s omlaag, 5 s omhoog'},
   F2:{int:3,name:'Kettlebellknaller',icon:'K',color:'#f3c649',y:240,mat:'Kettlebell',work:'AMRAP · 5 swings · 5 cleans · 5 racked reverse lunges · 5 push press · alles links en rechts'},
-  F3:{int:3,name:'De springfabriek',icon:'S',color:'#7fb5d8',y:370,mat:'Lichaamsgewicht',work:'4 rondes · 40 s werk, 20 s rust · 1 min setrust · wisselsprongen, plank shoulder taps, schaatssprongen, mountain climbers'},
+  F3:{int:3,name:'De springfabriek',icon:'S',color:'#7fb5d8',y:370,mat:'Lichaamsgewicht',work:'4 rondes · 40 s werk, 20 s rust · 1 min rust na elke ronde · wisselsprongen, plank shoulder taps, schaatssprongen, mountain climbers'},
   F4:{int:2,name:'De vloer is van jou',icon:'V',color:'#a6cf45',y:500,mat:'Lichaamsgewicht',work:'AMRAP · ladder · squat, push-up, reverse lunge, sit-up · 2 – 4 – 6 – 8 – 10 en terug'},
 };
 // Twaalf sets van 5 minuten: per ronde vier, elk met een vaste zwaarte (1 licht … 4 heel zwaar)
@@ -608,16 +612,16 @@ const SETS={
      {k:'s2',mat:'Kettlebell',label:'Swing · Push press',work:'EMOM · om en om · elk 1 minuut',int:1},
      {k:'s3',mat:'Lichaamsgewicht',label:'Reverse lunge · Push-up',work:'AMRAP · 20 – 10',int:1},
      {k:'s10',mat:'Stang',label:'Romanian deadlift · Push press',work:'EMOM · elke minuut 8 + 6',int:2}],
-  2:[{k:'s4',mat:'Stang',label:'Lunge · Overhead press',work:'AMRAP · 20 – 10',int:2},
-     {k:'s5',mat:'Kettlebell',label:'Goblet squat · Snatch',work:'EMOM · '+OMENOM,int:1},
-     {k:'s6',mat:'Bankje',label:'Step-up · Mountain climber',work:'Tabata · 10 × 20 s werk, 10 s rust',int:4},
-     {k:'s12',mat:'Bankje',label:'Schaatssprongen · Plank shoulder taps',work:'Ladder · 20 – 16 – 12 – 8 – 4',int:3}],
-  3:[{k:'s7',mat:'Lichaamsgewicht',label:'Wisselsprongen · De beer',work:'Tabata · 10 × 20 s werk, 10 s rust',int:4},
-     {k:'s8',mat:'Kettlebell',label:'Kettlebell lopen · Kettlebell lopen op de borst',work:'Continu · '+OMENOM,int:3},
-     {k:'s9',mat:'Lichaamsgewicht',label:'Squat jump · Burpee',work:'AMRAP · 8 – 8',int:4},
-     {k:'s11',mat:'Kettlebell',label:'Kettlebell-deadlift · Clean + row',work:'AMRAP · 10 deadlifts · 5 cleans en 5 rows per arm',int:3}]};
+  2:[{k:'s4',t:'stang',mat:'Stang',label:'Lunge · Overhead press',work:'AMRAP · 20 – 10',int:2},
+     {k:'s5',t:'kb',mat:'Kettlebell',label:'Goblet squat · Push press',work:'EMOM · '+OMENOM,int:1},
+     {k:'s6',t:'vloer',mat:'Bankje',label:'Step-up · Mountain climber',work:'Tabata · 10 × 20 s werk, 10 s rust',int:4},
+     {k:'s12',t:'spring',mat:'Lichaamsgewicht',label:'Schaatssprongen · Plank shoulder taps',work:'Ladder · 20 – 16 – 12 – 8 – 4',int:3}],
+  3:[{k:'s7',t:'spring',mat:'Lichaamsgewicht',label:'Wisselsprongen · De beer',work:'Tabata · 10 × 20 s werk, 10 s rust',int:4},
+     {k:'s8',t:'kb',mat:'Kettlebell',label:'Kettlebell lopen · Kettlebell lopen op de borst',work:'Continu · '+OMENOM,int:3},
+     {k:'s9',t:'spring',mat:'Lichaamsgewicht',label:'Squat jump · Burpee',work:'AMRAP · 8 – 8',int:4},
+     {k:'s11',t:'kb',mat:'Kettlebell',label:'Kettlebell-deadlift · Clean + row',work:'AMRAP · 10 deadlifts · 5 cleans en 5 rows per arm',int:3}]};
 const ROW=[150,250,350,450],MIDY=300;
-const N={S:{x:150,y:MIDY,label:'Warming-up',kind:'start'},G1:{x:380,y:MIDY,label:'Vraag',kind:'gate'},NPC:{x:250,y:520,label:'Martijn',kind:'npc'}};
+const N={S:{x:150,y:MIDY,label:'Warming-up',kind:'start'},G1:{x:380,y:MIDY,label:'Vraag',kind:'gate'}};
 const XS={A:600,W1:790,Q2:960,B:1180,Q3:1390,C:1610,W2:1800,L:1980};
 for(let r=1;r<=4;r++){const y=ROW[r-1];
   ['A','B','C'].forEach((c,i)=>N[c+r]={x:XS[c],y,label:'',kind:'set',zone:i<2?'kracht':'metcon',ronde:i+1});
@@ -633,8 +637,16 @@ const EXIT={E1:'F1',E2:'F2',E3:'F3',E4:'F4'};
 // Elke dag een andere indeling: sets wisselen binnen hun ronde van rij, finales wisselen van plek
 function arrange(seed){let h=0;for(const c of seed)h=(h*31+c.charCodeAt(0))>>>0;const r=()=>(h=(h*1664525+1013904223)>>>0)/4294967296;
   const sh=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
-  ['A','B','C'].forEach((c,i)=>sh(SETS[i+1]).forEach((d,k)=>{Object.assign(N[c+(k+1)],d);if(btn[c+(k+1)])btn[c+(k+1)].querySelector('span').textContent=d.label;}));
-  sh(['F1','F2','F3','F4']).forEach((f,k)=>{EXIT['E'+(k+1)]=f;F[f].y=[70,190,310,430][k];});}
+  const zet=(c,row,d)=>{Object.assign(N[c+row],d);if(btn[c+row])btn[c+row].querySelector('span').textContent=d.label;};
+  // Helft A (twee rijen naast elkaar) krijgt in ronde 3 de springsets en eindigt bij stang of kettlebell.
+  // Helft B krijgt in ronde 3 de kettlebellsets en eindigt bij De springfabriek of de vloerfinale.
+  const top=r()<.5,A=top?[1,2]:[3,4],B=top?[3,4]:[1,2],buitenA=top?1:4,buitenB=top?4:1;
+  const fin=(rows,ids)=>sh(ids).forEach((f,i)=>{EXIT['E'+rows[i]]=f;F[f].y=[70,190,310,430][rows[i]-1];});
+  fin(A,['F1','F2']);fin(B,['F3','F4']);
+  const s3=SETS[3];sh(s3.filter(d=>d.t==='spring')).forEach((d,i)=>zet('C',A[i],d));sh(s3.filter(d=>d.t==='kb')).forEach((d,i)=>zet('C',B[i],d));
+  // Ronde 2: de springset kan alleen door naar kettlebell; de vloerset staat aan de kant van de springsets; stang en kettlebell in het midden
+  const s2=SETS[2],by=t=>s2.find(d=>d.t===t);zet('B',buitenB,by('spring'));zet('B',buitenA,by('vloer'));sh([by('stang'),by('kb')]).forEach((d,i)=>zet('B',[2,3][i],d));
+  sh(SETS[1]).forEach((d,i)=>zet('A',i+1,d));}
 const reach=(id,seen=new Set())=>{if(EXIT[id])seen.add(EXIT[id]);(NEXT[id]||[]).forEach(n=>reach(n,seen));return seen;};
 const canReach=(a,b)=>a===b||(NEXT[a]||[]).some(n=>canReach(n,b));
 const curve=(a,b)=>{const m=(a.x+b.x)/2;return `M${a.x} ${a.y} C${m} ${a.y},${m} ${b.y},${b.x} ${b.y}`;};
@@ -710,7 +722,7 @@ svg+=`<path d="${roads}" fill="none" stroke="${C.roadE}" stroke-width="32" strok
 [[290,150],[300,455],[480,95],[2130,150],[2140,460],[2250,300]].forEach(([x,y],i)=>svg+=tree(x,y,0.7+(i%3)*0.1));
 svg+=tent(N.S.x,N.S.y)+gate(N.G1.x,N.G1.y);Object.values(N).forEach(n=>{if(n.kind==='mini')svg+=gate(n.x,n.y,.5);if(n.kind==='shop')svg+=`<g transform="translate(${n.x} ${n.y}) scale(.6)">${stall(0,0)}</g>`;});
 Object.values(N).forEach(n=>{if(n.kind==='set')svg+=pad(n.x,n.y);if(n.kind==='sign')svg+=`<g transform="translate(${n.x} ${n.y}) scale(.7)">${sign(0,0)}</g>`;});
-svg+=npc(N.NPC.x,N.NPC.y,'#17634d','M')+'</svg>';
+svg+='</svg>';
 const world=$('world');world.innerHTML=svg;
 const lift={start:80,gate:86,mini:44,shop:44,set:44,sign:48,npc:60};
 const btn={};
@@ -740,7 +752,7 @@ function renderPeople(){
   party.innerHTML='';order.forEach((p,i)=>{const w=document.createElement('div');w.className='walker';w.innerHTML=avatarSVG(p.av,44)+(i===0&&leader?'<b>★</b>':'');party.appendChild(w);});
   $('coins').textContent='● '+me().coins;
   // Groepstotaal en de beste andere groep (nagespeeld: eerder deze week gespeeld)
-  if(!rival){const g=GROUPS.filter(x=>x!==groupName);rival={name:g[rnd(g.length)],pts:(170+rnd(110))/10};}
+  if(!rival){const g=GROUPS.filter(x=>x!==groupName);rival={name:g[rnd(g.length)],pts:(280+rnd(170))/10};}
   const avg=players.reduce((a,p)=>a+p.points,0)/players.length,nl=x=>x.toFixed(1).replace('.',',');
   $('gscore').querySelector('.ons').textContent='Wij '+nl(avg);
   const b=$('gscore').querySelector('.best');b.textContent='🏆 '+rival.name;const n=document.createElement('b');n.textContent=nl(rival.pts);b.appendChild(n);
@@ -758,7 +770,6 @@ function renderMap(){
   Object.keys(F).forEach(id=>bEl[id].classList.toggle('gone',!left.has(id)));
   Object.keys(btn).forEach(id=>{if(N[id].kind==='npc')return;const n=N[id];btn[id].classList.toggle('done',walked.includes(id)&&n.kind==='set');btn[id].classList.toggle('option',choosing.includes(id));
     const passed=n.x<N[cur].x&&!walked.includes(id);const unreachable=n.x>N[cur].x&&!canReach(cur,id);btn[id].classList.toggle('gone',passed||unreachable);});
-  btn.NPC.classList.toggle('gone',questRound===round);
   $('walked').setAttribute('d',walked.slice(1).map((b,i)=>curve(N[walked[i]],N[b])).join(' '));
   const x=N[cur].x;$('zone').textContent=x<1120?'KRACHT':x<1800?'METCON':'FINALE';
 }
@@ -827,9 +838,6 @@ function groupVote({over,title,secs,questions,doubleId,kind='training'}){return 
       if(q.kind==='opt'){const box=$('p-opts');q.options.forEach(o=>{const el=document.createElement('button');el.type='button';el.className='opt';el.setAttribute('aria-pressed',String(votes.me[q.key]===o.id));
           el.innerHTML=`<b></b><strong></strong>${o.sub?'<small></small>':''}${o.dots||''}${o.int?`<span class="intlabel">${TIERS[o.int-1].name}${o.int>1?'<em>slotronde +'+fmt(20*(o.int-1))+'</em>':''}</span><span class="intbar" style="--int:var(--int${o.int})"></span>`:''}<span class="votes"></span>`;el.querySelector('b').textContent=o.tag||q.label;el.querySelector('strong').textContent=o.label;if(o.sub)el.querySelector('small').textContent=o.sub;el.querySelector('.votes').textContent=voteRow(q,o.id);
           el.addEventListener('click',()=>{votes.me[q.key]=o.id;render();});
-          if(bought.veto>0&&q.options.length>1){const v=document.createElement('span');v.className='vetobtn';v.setAttribute('role','button');v.tabIndex=0;v.textContent='✋ Veto';
-            const doVeto=e=>{e.stopPropagation();bought.veto--;q.options=q.options.filter(x=>x.id!==o.id);players.forEach(p=>{if(votes[p.id][q.key]===o.id)delete votes[p.id][q.key];});choosing=choosing.filter(c=>c!==o.id);renderMap();toast('✋ Veto: '+o.label);render();};
-            v.addEventListener('click',doVeto);v.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')doVeto(e);});el.appendChild(v);}
           box.appendChild(el);});}
       else{const wrap=document.createElement('div');wrap.innerHTML='<span class="tlabel"></span><div class="tierrow"></div>';wrap.querySelector('.tlabel').textContent=q.label.toUpperCase();
         q.options.forEach(o=>{const el=document.createElement('button');el.type='button';el.className='tier';el.style.setProperty('--int',`var(--int${o.w})`);el.setAttribute('aria-pressed',String(votes.me[q.key]===o.id));el.title=o.sub||'';
@@ -855,7 +863,7 @@ function groupVote({over,title,secs,questions,doubleId,kind='training'}){return 
       const out={};let sys=false;
       questions.forEach(q=>{const tally={};players.forEach(p=>{const v=votes[p.id][q.key];if(v!=null)tally[v]=(tally[v]||0)+weight(p.id);});
         const best=Math.max(0,...Object.values(tally));const top=Object.keys(tally).filter(k=>tally[k]===best);
-        if(!top.length){sys=true;out[q.key]=q.options[rnd(q.options.length)].id;}else{if(top.length>1)sys=true;const k=top[rnd(top.length)];out[q.key]=q.options.find(o=>String(o.id)===k).id;}});
+        if(!top.length){sys=true;out[q.key]=q.options[rnd(q.options.length)].id;}else{const dv=doubleId!=null&&votes[doubleId]?votes[doubleId][q.key]:null;let k;if(top.length>1&&dv!=null&&top.includes(String(dv)))k=String(dv);else{if(top.length>1)sys=true;k=top[rnd(top.length)];}out[q.key]=q.options.find(o=>String(o.id)===k).id;}});
       out.system=sys;resolve(out);}
   },100);
 });}
@@ -869,46 +877,54 @@ function puzzleRound(optionIds,isFinale,{bonus=0}={}){return new Promise(resolve
   const kindClock=bonus?'bonus':'puzzle';
   const P=dur(kindClock)*1000,t0=gameNow(),end=t0+P;
   $('pz-ctx').lastChild.textContent=bonus?'Slotronde':'Muziekronde';
-  const rr={};players.forEach(p=>rr[p.id]={streak:0,points:0,done:false,at:null});
+  const rr={};players.forEach(p=>rr[p.id]={streak:0,extra:0,fout:false,done:false,at:null});
+  const score=r=>pointsFor(r.streak)+r.extra,munt=r=>MUSIC_COINS*r.streak+r.extra;
   let qi=0,locked=false,finished=false;
   startClock(kindClock);hidePanel();status(bonus?'Slotronde':'Muziekronde');
   const pointsFor=n=>STEP_POINTS.slice(0,n).reduce((x,y)=>x+y,0);
   // Nagespeelde collega's: kans op goed daalt met de moeilijkheid, tempo verschilt per persoon
   const sims=players.slice(1).map(p=>{let n=0,t=0;const pace=(2.5+Math.random()*3)*(mode==='demo'?DEMO.puzzle/PLAN.puzzle*1.6:1)*1000/FAST;
-    while(n<8){t+=pace*(0.7+Math.random()*0.6);if(t0+t>=end)break;const pOk=Math.max(.35,.97-.08*n)*(1.15-p.skill*.3);if(Math.random()>pOk){n=-n-1;break;}n++;}
-    return{p,streak:n<0?-n-1:n,doneAt:t0+t};});
+    let fout=false,extra=0,at=null;
+    for(let q=0;q<8;q++){t+=pace*(0.7+Math.random()*0.6);if(t0+t>=end)break;const pOk=Math.max(.35,.97-.08*q)*(1.15-p.skill*.3);const ok=Math.random()<=pOk;
+      if(!fout){if(ok)n++;else{fout=true;at=t0+t;}}else if(ok)extra++;}
+    return{p,streak:n,extra,fout,at:at??t0+t,doneAt:t0+t};});
   function showQ(){const [step,qtext,opts,good]=song.q[qi];locked=false;$('puzzle').classList.remove('fb-goed','fb-fout');$('pz-mark').hidden=true;
     const order=shuffle([0,1,2]);
-    $('puzzle').dataset.kind='muziek';$('pz-kind').textContent=`♫ ${qi+1}/8`;$('pz-q').textContent=qtext;$('pz-note').textContent='';
+    $('puzzle').dataset.kind='muziek';$('pz-kind').textContent=`♫ ${qi+1}/8`+(rr.me.fout?' · 1 pt':'');$('pz-q').textContent=qtext;$('pz-note').textContent='';
     const ans=$('pz-ans');ans.className='answers stack';ans.innerHTML='';
-    order.forEach(i=>{const b=document.createElement('button');b.type='button';b.textContent=opts[i];b.addEventListener('click',()=>answer(i===good,b));ans.appendChild(b);});
+    order.forEach(i=>{const b=document.createElement('button');b.type='button';b.textContent=opts[i];if(i!==good)b.dataset.fout='1';b.addEventListener('click',()=>answer(i===good,b));ans.appendChild(b);});
+    // Gekocht in de winkel: één fout antwoord wegstrepen
+    if(bought.streep>0){const sb=document.createElement('button');sb.type='button';sb.className='streep';sb.textContent='✂ Streep weg';
+      sb.addEventListener('click',()=>{if(locked||bought.streep<1)return;bought.streep--;const f=[...ans.children].filter(b=>b.dataset.fout);const w=f[rnd(f.length)];w.disabled=true;w.classList.add('weg');sb.remove();});$('pz-q').appendChild(sb);}
     $('pz-submit').hidden=true;$('puzzle').hidden=false;}
-  function answer(ok,btn){if(locked||rr.me.done)return;locked=true;
-    [...$('pz-ans').children].forEach(b=>b.disabled=b!==btn);
-    if(ok){rr.me.streak++;btn.classList.add('goed');$('puzzle').classList.add('fb-goed');$('pz-mark').textContent='✓';$('pz-mark').hidden=false;$('pz-note').textContent='Goed! +'+STEP_POINTS[qi];
-      if(rr.me.streak===8){rr.me.at=gameNow();wait(900).then(()=>meDone('8 van 8!',true));return;}
-      wait(900).then(()=>{if(!rr.me.done&&gameNow()<end){qi++;showQ();}});}
-    else{rr.me.at=gameNow();btn.classList.add('fout');$('puzzle').classList.add('fb-fout');$('pz-mark').textContent='✗';$('pz-mark').hidden=false;$('pz-note').textContent='Fout';wait(1300).then(()=>meDone(rr.me.streak+' op rij',false));}}
+  function answer(ok,btn){if(locked||rr.me.done)return;locked=true;const r=rr.me;
+    [...$('pz-ans').children].forEach(b=>b.disabled=b!==btn);const sb=$('pz-q').querySelector('.streep');if(sb)sb.remove();
+    if(ok){const pt=r.fout?1:STEP_POINTS[qi],mu=r.fout?1:MUSIC_COINS;if(r.fout)r.extra++;else r.streak++;
+      btn.classList.add('goed');$('puzzle').classList.add('fb-goed');$('pz-mark').textContent='✓';$('pz-mark').hidden=false;$('pz-note').textContent='Goed! +'+pt+' · +'+mu+' ●';muntenFeest(mu);
+      if(r.streak===8)r.at=gameNow();}
+    else{const eerste=!r.fout;if(eerste){r.fout=true;r.at=gameNow();}btn.classList.add('fout');$('puzzle').classList.add('fb-fout');$('pz-mark').textContent='✗';$('pz-mark').hidden=false;
+      $('pz-note').textContent=eerste&&qi<7?'Fout · speel door voor 1 punt per goed antwoord':'Fout';}
+    wait(ok?900:1300).then(()=>{if(r.done)return;if(qi<7&&gameNow()<end){qi++;showQ();}else meDone(r.streak===8?'8 van 8!':r.streak+' op rij',r.streak===8);});}
   function meDone(msg,ok){if(finished)return;rr.me.done=true;rr.me.at=rr.me.at??gameNow();$('puzzle').hidden=true;
-    panel('♫ MUZIEKRONDE',msg,(n=>n+(n===1?' punt':' punten'))(pointsFor(rr.me.streak)),{close:false,kind:'muziek'});$('panel').dataset.uitslag=ok?'goed':'fout';}
+    panel('♫ MUZIEKRONDE',msg,(n=>n+(n===1?' punt':' punten'))(score(rr.me)),{close:false,kind:'muziek'});$('panel').dataset.uitslag=ok?'goed':'fout';}
   // Aftelkaart: wie nog bezig is, punten en wat iemand nog in handen heeft
   let whoSig='';
-  function renderWho(){const rows=players.map(p=>{const r=rr[p.id],it=p.id==='me'?(bought.song?'♫':'')+(bought.swap?'⇄':'')+'✋'.repeat(bought.veto)+'⏭'.repeat(bought.skip):'';
-      const st=r.done?(r.streak===8?'★ 8/8':(p.id==='me'||r.streak<8?'✗ ':'')+r.streak+' op rij'):'bezig…';return{p,st,it,done:r.done,pts:p.points+(r.done||p.id==='me'?pointsFor(r.streak):0)};});
+  function renderWho(){const rows=players.map(p=>{const r=rr[p.id],it=p.id==='me'?(bought.song?'♫':'')+(bought.swap?'⇄':'')+'✋'.repeat(bought.veto)+'⏭'.repeat(bought.skip)+'✂'.repeat(bought.streep):'';
+      const st=r.done?(r.streak===8?'★ 8/8':(p.id==='me'||r.streak<8?'✗ ':'')+r.streak+' op rij'):'bezig…';return{p,st,it,done:r.done,pts:p.points+(r.done||p.id==='me'?score(r):0)};});
     const sig=JSON.stringify(rows.map(x=>[x.st,x.it,x.pts]));if(sig===whoSig)return;whoSig=sig;
     const box=$('pz-who');box.innerHTML='';rows.forEach(({p,st,it,done,pts})=>{const d=document.createElement('div');if(done)d.className='klaar';
       d.innerHTML=avatarSVG(p.av,20)+'<em></em><b></b><small></small>';d.querySelector('em').textContent=p.id==='me'?'Jij':p.name;d.querySelector('b').textContent=pts;d.querySelector('small').textContent=st+(it?' · '+it:'');box.appendChild(d);});}
   showQ();renderWho();
   const iv=setInterval(async()=>{const now=gameNow();
     $('pz-clock').textContent=fmt((end-now)/1000);countdown($('puzzle'),(end-now)/1000,P/1000);if(!$('panel').hidden&&!finished){$('p-clock').textContent=fmt((end-now)/1000);countdown($('panel'),(end-now)/1000,P/1000);}
-    sims.forEach(x=>{if(!rr[x.p.id].done&&now>=x.doneAt){rr[x.p.id]={streak:x.streak,done:true,at:x.doneAt};}});
+    sims.forEach(x=>{if(!rr[x.p.id].done&&now>=x.doneAt){rr[x.p.id]={streak:x.streak,extra:x.extra,fout:x.fout,done:true,at:x.at};}});
     renderWho();
     const allDone=players.every(p=>rr[p.id].done);
     if(!(allDone||now>=end)||finished)return;
     finished=true;clearInterval(iv);$('puzzle').hidden=true;
     if(!rr.me.done){rr.me.done=true;rr.me.at=now;}
     // Punten, munten en rondewinst: langste reeks wint, bij gelijke reeks wie het eerst klaar was
-    players.forEach(p=>{const r=rr[p.id];p.points+=pointsFor(r.streak);p.coins+=MUSIC_COINS*r.streak;});
+    players.forEach(p=>{const r=rr[p.id];p.points+=score(r);p.coins+=munt(r);});
     const best=[...players].filter(p=>rr[p.id].streak>0).sort((a,b)=>rr[b.id].streak-rr[a.id].streak||rr[a.id].at-rr[b.id].at)[0];
     const winner=best?best.id:null;if(best&&!bonus){best.wins++;best.coins+=POINTS.winCoins;leader=best.id;}renderPeople();
     if(best)toast('★ '+(best.id==='me'?'Jij':best.name)+' · '+rr[best.id].streak+' op rij');
@@ -988,10 +1004,10 @@ const MOVES=[[/emom|amrap|tabata|ladder|continu/,'jog'],[/press|curl|snatch|clea
 function movesFor(t){t=t.toLowerCase();const hit=[];MOVES.forEach(([re,m])=>{const i=t.search(re);if(i>=0)hit.push([i,m]);});hit.sort((a,b)=>a[0]-b[0]);const out=[...new Set(hit.map(h=>h[1]))];return out.length?out:['jog'];}
 
 // ---------- Winkel ----------
-let bought={song:null,swap:false,veto:0,skip:0},songQueue=[];
+let bought={song:null,swap:false,veto:0,skip:0,streep:0},songQueue=[];
 function shopStop(){return new Promise(res=>{
   const secs=dur('shop'),t0=gameNow();startClock('shop');let done=false;
-  const items=[['song','Nummer kiezen',10,'Jouw nummer komt in de wachtrij van de boombox'],['hat','Oranje pet',5,'Je poppetje krijgt een oranje pet'],['veto','Veto',15,'Schrap één oefening bij een stemming, of één nummer'],['skip','Overslaan',10,'Sla een nummer over; de vragen gaan er toch over']];
+  const items=[['song','Nummer kiezen',10,'Jouw nummer komt in de wachtrij van de boombox'],['hat','Oranje pet',5,'Je poppetje krijgt een oranje pet'],['veto','Veto op een nummer',15,'Schrap één nummer tijdens het oefenen'],['streep','Fout antwoord wegstrepen',5,'Streep bij één vraag een fout antwoord weg'],['skip','Overslaan',10,'Sla een nummer over; de vragen gaan er toch over']];
   const opts=items.map(([id,name,price,desc])=>{const o=document.createElement('button');o.type='button';o.className='opt';o.innerHTML=`<b>${price} ●</b><strong></strong>`;o.querySelector('strong').textContent=name;
     o.disabled=me().coins<price;o.addEventListener('click',()=>buy(id,price,name));return o;});
   panel('WINKEL','','',{opts,close:false,kind:'winkel'});status('Winkel open');
@@ -999,7 +1015,7 @@ function shopStop(){return new Promise(res=>{
   players.slice(1).forEach(p=>{if(p.coins>=10&&Math.random()<.5){p.coins-=10;songQueue.push(p.name);}});
   function buy(id,price,name){if(done)return;done=true;me().coins-=price;
     if(id==='song'){bought.song=['Opzwepende plaat A','Opzwepende plaat B','Opzwepende plaat C'][rnd(3)];songQueue.unshift(me().name);}
-    if(id==='swap')bought.swap=true;if(id==='veto')bought.veto++;if(id==='skip')bought.skip++;if(id==='hat'){me().av.head='pet';me().av.headColor='oranje';}renderPeople();
+    if(id==='swap')bought.swap=true;if(id==='veto')bought.veto++;if(id==='streep')bought.streep++;if(id==='skip')bought.skip++;if(id==='hat'){me().av.head='pet';me().av.headColor='oranje';}renderPeople();
     [...$('p-opts').children].forEach(b=>b.disabled=true);toast(name+' gekocht');}
   const iv=setInterval(()=>{const left=secs-(gameNow()-t0)/1000;$('p-clock').textContent=fmt(left);countdown($('panel'),left,secs);if(left<=0){clearInterval(iv);endClock();hidePanel();trail.push({label:'Winkel',min:PLAN.shop/60,zone:'extra'});res();}},100);
 });}
@@ -1024,9 +1040,10 @@ async function game(){
     if(isFinale){const id=EXIT[pick],f=F[id];bEl[id].classList.add('chosen');picks.push({label:'Finale '+f.name+' · '+tier.name,w:tier.w});renderPicks();trail.push({label:'Finale '+f.name+' · '+tier.name,min:PLAN.finale/60,zone:'finale'});renderTrail();
       markDone(id);await workout('finale',f.name,f.work,[tier.name,musicLine()].filter(Boolean).join(' · '));
       // Slotronde: 2 minuten, plus 20 seconden per stap zwaarder die de groep koos. Steeds een nieuw nummer; zoveel vragen als lukt.
-      // Overgebleven munten kopen automatisch slottijd: 20 munten = 20 seconden, samen hooguit 3 keer
-      {let n=0;[...players].sort((a,b)=>b.coins-a.coins).forEach(p=>{while(n<SLOT_BUY_MAX&&p.coins>=SLOT_PRICE){p.coins-=SLOT_PRICE;n++;}});
-        if(n){slotBonus+=20*n;renderPeople();toast('● Munten ingezet: slotronde +'+fmt(20*n));await wait(1800);}}
+      // Overgebleven munten vormen één groepspot: per 5 munten per speler 20 seconden, hooguit 3 keer
+      {const unit=SLOT_PRICE_PP*players.length,pot=players.reduce((a,p)=>a+p.coins,0),n=Math.min(SLOT_BUY_MAX,Math.floor(pot/unit));
+        if(n){let cost=n*unit;[...players].sort((a,b)=>b.coins-a.coins).forEach(p=>{const d=Math.min(p.coins,cost);p.coins-=d;cost-=d;});
+          slotBonus+=20*n;renderPeople();toast('● Munten ingezet: slotronde +'+fmt(20*n));await wait(1800);}}
       let left=SLOT_BASE+slotBonus;renderPicks();
       while(left>=5){const r=await puzzleRound(null,false,{bonus:left});left=r.left;}
       clockBase+=left;
@@ -1041,7 +1058,12 @@ async function game(){
 let gedaan=new Set();try{gedaan=new Set(JSON.parse(localStorage.getItem('knalfeest-gedaan')||'[]'));}catch{}
 const nuGedaan=[];function markDone(k){nuGedaan.push(k);}
 function saveDone(){nuGedaan.forEach(k=>gedaan.add(k));nuGedaan.length=0;try{localStorage.setItem('knalfeest-gedaan',JSON.stringify([...gedaan]));}catch{}}
-const SLOT_BASE=120,SLOT_PRICE=20,SLOT_BUY_MAX=3;let slotBonus=0;
+const SLOT_BASE=120,SLOT_PRICE_PP=5,SLOT_BUY_MAX=3;let slotBonus=0;
+// Rinkeltje en vallende munten bij een goed antwoord
+let actx=null;
+function muntenFeest(n){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();[1320,1760].forEach((f,i)=>{const o=actx.createOscillator(),g=actx.createGain();o.type='triangle';o.frequency.value=f;
+    const t=actx.currentTime+i*.08;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.18,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+.35);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+.4);});}catch{}
+  const box=$('puzzle');for(let i=0;i<n*3;i++){const c=document.createElement('i');c.className='muntval';c.style.left=(28+Math.random()*40)+'%';c.style.animationDelay=(i*.07)+'s';box.appendChild(c);setTimeout(()=>c.remove(),1400);}}
 function musicLine(){if(!songQueue.length)return'';const who=songQueue.shift();return '♫ Nummer van '+who;}
 function finish(){hourTick();$('fi-clock').textContent=$('hour').textContent;const r=ranked();const top=r.filter(p=>p.points===r[0].points&&p.wins===r[0].wins);
   const end=slot?' · '+slot.d+' '+span(slot.h):'';
@@ -1080,7 +1102,7 @@ function quest(){
     o.addEventListener('click',()=>{questRound=round;if(ok){me().points++;renderPeople();$('p-text').textContent='Goed! +1 bonuspunt.';}else $('p-text').textContent='Nee, dat zegt Martijn zelf.';[...$('p-opts').children].forEach(b=>b.disabled=true);renderMap();});return o;});
   panel('SIDEQUEST','Wie zegt dit? “Je bent toch niet van suiker?”','Eén bonuspunt per ronde. De klok loopt door.',{opts});
 }
-$('info').addEventListener('click',()=>{if(choosing.length)return;panel('SPELREGELS','Zo werkt het','Muziekronde: tot 8 vragen over het laatste nummer, één poging per vraag; bij een fout stopt je reeks. Vraag 1–3: 1 punt, 4–6: 2 punten, 7–8: 3 punten; 2 munten per goed antwoord. Langste reeks (bij gelijkspel de snelste) krijgt de rondewinst en de dubbele stem. Daarna stemt de groep over de volgende set. Elke set heeft een vaste zwaarte: licht, middelzwaar, zwaar of heel zwaar. Na de finale volgt de slotronde: 2 minuten, plus 20 seconden per stap zwaarder die jullie kozen. Steeds een nieuw nummer, zoveel vragen als lukt. Munten die je over hebt, kopen automatisch extra slottijd: 20 munten is 20 seconden, samen hooguit 1 minuut. Bij gelijke stand kiest het systeem. Hoe zwaarder jullie kiezen, hoe hoger de groep in het intensiteitsklassement. Tik tijdens het oefenen op een woord voor uitleg. De badges rechts tonen welke finales nog haalbaar zijn.');});
+$('info').addEventListener('click',()=>{if(choosing.length)return;panel('SPELREGELS','Zo werkt het','Muziekronde: tot 8 vragen over het laatste nummer, één poging per vraag; bij een fout stopt je reeks, maar je speelt door voor 1 punt en 1 munt per goed antwoord. Vraag 1–3: 1 punt, 4–6: 2 punten, 7–8: 3 punten; 2 munten per goed antwoord. Langste reeks (bij gelijkspel de snelste) krijgt de rondewinst en de dubbele stem. Daarna stemt de groep over de volgende set. Elke set heeft een vaste zwaarte: licht, middelzwaar, zwaar of heel zwaar. Na de finale volgt de slotronde: 2 minuten, plus 20 seconden per stap zwaarder die jullie kozen. Steeds een nieuw nummer, zoveel vragen als lukt. De munten die de groep over heeft, kopen automatisch extra slottijd: per 5 munten per speler 20 seconden, hooguit 1 minuut. Bij gelijke stand kiest het systeem. Hoe zwaarder jullie kiezen, hoe hoger de groep in het intensiteitsklassement. Tik tijdens het oefenen op een woord voor uitleg. De badges rechts tonen welke finales nog haalbaar zijn.');});
 
 // ---------- Start ----------
 const GROUPS=['De Vrolijke Vogels','De Brullende Beren','De Kettlekoningen','De Squatsquad','De Burpeebazen','De Moersleutelmeppers','De Roeiende Reigers','De Zweetdruppels','De Plankenkoorts','De Knalpotten','De Dansende Dumbbells','De Sjouwende Schildpadden'];
@@ -1123,7 +1145,7 @@ const modeBox=$('st-modes');[['demo','Demo (± 4 min)'],['echt','Echte tijden (5
   b.addEventListener('click',()=>{mode=m;[...modeBox.children].forEach(x=>x.setAttribute('aria-pressed',String(x===b)));$('st-modenote').textContent=modeNote(m);});modeBox.appendChild(b);});
 $('st-modenote').textContent=modeNote('demo');
 try{const n=localStorage.getItem('knalfeest-naam');if(n)$('st-name').value=n;}catch{}
-function reset(){slotBonus=0;rival=null;picks=[];bonusPool=0;load=[];playlist=[];lastSong=null;cur='S';walked=['S'];trail=[];clockBase=0;clockPhase=null;choosing=[];round=0;questRound=-1;leader=null;bought={song:null,swap:false,veto:0,skip:0};songQueue=[];
+function reset(){slotBonus=0;rival=null;picks=[];bonusPool=0;load=[];playlist=[];lastSong=null;cur='S';walked=['S'];trail=[];clockBase=0;clockPhase=null;choosing=[];round=0;questRound=-1;leader=null;bought={song:null,swap:false,veto:0,skip:0,streep:0};songQueue=[];
   Object.values(bEl).forEach(b=>b.classList.remove('chosen','pick'));Object.values(btn).forEach(b=>b.classList.remove('option'));hidePanel();place('S');renderMap();renderTrail();hourTick();}
 $('st-go').addEventListener('click',()=>{if(running)return;const name=$('st-name').value.trim().slice(0,16)||'Speler';try{localStorage.setItem('knalfeest-naam',name);}catch{}
   try{localStorage.setItem('knalfeest-poppetje',JSON.stringify(av));}catch{}
