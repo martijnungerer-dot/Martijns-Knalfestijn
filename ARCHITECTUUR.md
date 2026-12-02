@@ -1,5 +1,7 @@
 # Architectuurplan — Martijns Knalfestijn
 
+> **Let op (30 november 2026):** het spelmodel in dit document (60 minuten, puzzels, 12 blokken van 2 minuten) is vervallen. Geldend zijn de productregels in `AGENTS.md` (50 minuten, muziekrondes, groepsstemming) en het spelverloop in `ontwerp/speelversie.html`. Hosting is Cloudflare Workers + Durable Objects.
+
 **Status:** ontwerp voor de volgende bouwfase. De huidige repository bevat alleen het zelfstandige prototype, exporthulpmiddelen en tests daarvan. Dit document claimt geen werkende server of hosting.
 
 ## 1. Hoofdkeuze

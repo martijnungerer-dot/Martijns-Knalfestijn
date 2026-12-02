@@ -2,6 +2,19 @@
 
 ## Werkend
 
+### Speelversie (30 november, ontwerp op één telefoon)
+
+**Bijgewerkt 2 december:** nieuwe indeling met Martijn vastgesteld en gebouwd. Kaart met vier rijen (ronde 1 vier keuzes, daarna steeds twee), twaalf sets en vier finales uit Martijns oefeningenbestand, vaste zwaarte per set (licht tot heel zwaar, geen aparte intensiteitsstemming meer), warming-up 4 en finale 20 minuten, twee winkelmomenten van 30 seconden, dagelijks andere indeling, merkje "al gedaan" en uitleg bij aantikbare termen op het oefenscherm. "Oefening wisselen" is uit de winkel gehaald. Getest met Playwright: volledige ronde zonder fouten op 50:00, veto en pauze werken. De beschrijving hieronder is deels ouder.
+
+**Slotronde (2 december):** de cooling-down en de bonusronde zijn vervangen door een slotronde na de finale: 2 minuten plus 20 seconden per stap zwaarder. Het keuzevlak toont wat een set oplevert en de aftelkaart toont de opgebouwde slotronde. Warming-ups zijn licht. Getest: volledige rondes zonder fouten, meerdere nummers achter elkaar in de slotronde.
+
+**Einde (2 december):** geen uitlopen meer. Overgebleven munten kopen automatisch slottijd (20 munten = 20 s, samen max. 1 minuut). Na de slotronde een bedankscherm en dan de uitslag met podium, ballonnen, bubbels en confetti, en een vergelijking met andere groepen (punten per speler en zwaarte; de andere groepen zijn nagespeeld).
+
+**Na de reviews van ChatGPT en Gemini (2 december):** doorspelen na de eerste fout (1 punt en 1 munt per goed antwoord), rinkeltje en vallende munten, "fout antwoord wegstrepen" in de winkel, veto alleen nog op een nummer, dubbele stem beslist bij gelijke stand, bonuspoppetje van de kaart, munten voor slottijd als groepspot, snatch vervangen door push press, Onder spanning heel zwaar, rust na elke ronde in De springfabriek, en een kaartindeling die eenzijdige routes vermijdt. Getest: volledige rondes zonder fouten. Nog open: wisselklok en tijd om materiaal te pakken op het oefenscherm (wacht op Martijn), en een uitgebreider winkelaanbod.
+
+`ontwerp/speelversie.html` bevat het met Martijn uitgewerkte spelverloop, met nagespeelde medespelers en zonder server: poppetje maken, automatische groep per tijdslot, warming-upstemming, muziekronde met de echte vragenbank, groepsstemming met dubbele stem, intensiteitsniveaus en -klassement, winkel met veto en overslaan, pauzeknop, liggend scherm in de huisstijl en een klok die op precies 50 minuten uitkomt. Getest met Playwright op een liggende iPhone: volledige ronde zonder fouten, 8/8-reeks geeft 15 punten, veto schrapt een optie. Bonusronde: tijd die muziekrondes overhouden, wordt vóór de finale een extra muziekronde; de klok eindigt op 50:00. Bovenbalk toont het gemiddelde per speler van de groep en van de beste andere groep (nagespeeld); de onderbalk met afgelegde onderdelen is vervangen door intensiteitsmarkers onderin de aftelkaart; de aftelkaart van de muziekronde toont per speler punten, stand en items. Kleuren: palet uit de wereldkaart (petrol als tegenkleur van oranje, aarde voor de winkel, goud) in plaats van zwart, contrast WCAG AA; op het oefenscherm doen de poppetjes de oefening ongeveer voor (staan stil bij pauze). Nog niet in de speelversie: echte audio, kennisvragen (nieuw kader volgt).
+
+
 ### Gedeelde ronde (mijlpaal 1)
 
 - `npm start` draait een server. Op `/` maak je een sessie (eventueel met demotijden 20/10/15 s). De maker krijgt de startknop en een deellink `/s/CODE` met een onvoorspelbare code van acht tekens.

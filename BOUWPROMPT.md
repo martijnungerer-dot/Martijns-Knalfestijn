@@ -1,5 +1,7 @@
 # Bouwopdracht: Martijns Knalfeest
 
+> **Let op (30 november 2026):** het spelmodel in dit document (60 minuten, puzzels, 12 blokken van 2 minuten) is vervallen. Geldend zijn de productregels in `AGENTS.md` (50 minuten, muziekrondes, groepsstemming) en het spelverloop in `ontwerp/speelversie.html`. Hosting is Cloudflare Workers + Durable Objects.
+
 Je werkt in deze GitHub-repository. Maak van het aanwezige interactieve prototype een echte mobiele trainingsapp voor een eerste live test op **vrijdag 4 december 2026**, in tijdzone **Europe/Amsterdam**. De export is een ontwerp, geen voltooide groepsapp. Lees eerst `README.md`, `STAPPENPLAN.md` en `src/prototype.html`. Bewaar de visuele richting en de hieronder vastgelegde keuzes. Bestaande tests controleren alleen het prototype; ze bewijzen geen werkende productie-app.
 
 ## Product en gebruik
