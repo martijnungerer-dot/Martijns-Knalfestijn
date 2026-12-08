@@ -17,7 +17,7 @@ Dit project is een mobiele spelhost voor een zelfstandig begeleide training van 
 - Hosting is Cloudflare Workers + Durable Objects (`wrangler.jsonc`), gekozen door Martijn. Dit vervangt Fastify/SQLite-op-schijf uit `ARCHITECTUUR.md`. React is nog niet ingevoerd. Spelregels en kamer blijven platformonafhankelijk; zet Cloudflare-specifieke code alleen in `apps/worker/`.
 - `tests/integration/` start de echte Node-server met een nagemaakte klok en speelt met meerdere deelnemers via HTTP, inclusief herstart met dezelfde opslag.
 - `ontwerp/speelversie.html` is het actuele, met Martijn uitgewerkte spelontwerp op één telefoon (nagespeelde medespelers, geen server). Het is de referentie voor spelverloop, schermindeling en teksten bij de volgende bouwstap. `ontwerp/uitleg.html` is de doorklikuitleg voor deelnemers op de laptop.
-- `content/muziekvragen.json`: vragenbank voor de muziekronde, 41 nummers met elk 8 vragen (concept, nog te beoordelen door Martijn). Geen audiobestanden in deze repository.
+- `content/muziekvragen.json`: vragenbank voor de muziekronde, 40 nummers met elk 8 vragen (concept, nog te beoordelen door Martijn). Geen audiobestanden in deze repository.
 - De huisstijl staat in de skill `.claude/skills/schouten-techniek-huisstijl`.
 - Overige mappen uit de voorgestelde architectuur bestaan nog niet. Maak ze pas bij de bijbehorende taak.
 
