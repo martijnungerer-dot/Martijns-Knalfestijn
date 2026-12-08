@@ -181,5 +181,12 @@ test('server: meedoen, dubbele naam, handelen zonder deelname, herladen en een n
     v = await (await fetch(`${base}/state`)).json();
     assert.equal(v.fase, 'lobby'); assert.deepEqual(v.spelers.map(p => p.naam), ['Eva']);
     assert.equal((await fetch(`http://localhost:${server.address().port}/api/groep/geen-geldige-sleutel!/state`)).status, 404);
+    // Poppetje thuis bewaren en op de telefoon ophalen, op naam (hoofdletters maken niet uit).
+    const P = `http://localhost:${server.address().port}/api/profiel`;
+    assert.equal((await fetch(P + '?naam=Joost')).status, 404);
+    const zet = await fetch(P, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ naam: ' Joost ', av: { shirt: 'paars', kwaad: '<script>', head: 'x'.repeat(50) } }) });
+    assert.equal(zet.status, 200);
+    assert.deepEqual(await (await fetch(P + '?naam=joost')).json(), { naam: 'Joost', av: { shirt: 'paars' } });
+    assert.equal((await fetch(P, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ naam: '  ', av: {} }) })).status, 400);
   } finally { server.close(); }
 });

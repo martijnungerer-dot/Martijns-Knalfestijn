@@ -335,8 +335,21 @@ $('st-go').addEventListener('click', async () => {
   $('st-go').disabled = false;
   if (!r.ok) { meld(r.message || 'Meedoen lukt nu niet.'); KEY = null; return; }
   try { localStorage.setItem('knalfeest-groep', KEY); } catch {}
+  fetch('/api/profiel', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ naam, av }) }).catch(() => {});
   klaarGetoond = false; $('start').hidden = true; blijfWakker(); verbind();
 });
+// Poppetje dat thuis op de computer is gemaakt: zodra de naam is ingevuld, haalt de telefoon het op.
+let profielVan = '', profielT = null;
+async function haalProfiel() {
+  const naam = $('st-name').value.trim(); if (!naam || naam.toLowerCase() === profielVan) return;
+  try {
+    const r = await fetch('/api/profiel?naam=' + encodeURIComponent(naam), { cache: 'no-store' }); if (!r.ok) { $('st-profiel').hidden = true; return; }
+    const p = await r.json(); profielVan = naam.toLowerCase(); av = { ...DEFAULT_AV, ...p.av }; renderMaker();
+    $('st-profiel').textContent = 'Poppetje van ' + p.naam + ' geladen'; $('st-profiel').hidden = false;
+  } catch {}
+}
+$('st-name').addEventListener('input', () => { clearTimeout(profielT); profielT = setTimeout(haalProfiel, 500); });
+$('st-name').addEventListener('change', haalProfiel);
 $('fi-again').addEventListener('click', verlaat);
 $('info').addEventListener('click', () => { if (S && (S.stem || S.winkel || S.fase === 'lobby')) return; panel('SPELREGELS', 'Zo werkt het', 'Muziekronde: tot 8 vragen over het laatste nummer, één poging per vraag. Bij een fout stopt je reeks, maar je speelt door voor 1 punt en 1 munt per goed antwoord. Vraag 1–3: 1 punt, 4–6: 2 punten, 7–8: 3 punten; 2 munten per goed antwoord. De langste reeks wint de ronde en krijgt de dubbele stem. Daarna stemt de groep over de volgende set. Elke set heeft een vaste zwaarte. Na de finale volgt de slotronde: 2 minuten, plus 20 seconden per stap zwaarder die jullie kozen. De munten die de groep over heeft, kopen daar extra tijd bij. Tik tijdens het oefenen op een woord voor uitleg.'); });
 $('p-close').addEventListener('click', () => { hidePanel(); getekend = ''; teken(); });
@@ -344,7 +357,7 @@ $('u-dicht').addEventListener('click', () => { $('w-uitleg').hidden = true; });
 $('rotate-ok').addEventListener('click', () => $('rotate').classList.add('weg'));
 window.addEventListener('resize', fit);
 document.addEventListener('visibilitychange', () => { if (document.hidden || !KEY) return; blijfWakker(); if (!klaarGetoond && (!bron || bron.readyState === 2)) verbind(); });
-try { const n = localStorage.getItem('knalfeest-naam'); if (n) $('st-name').value = n; } catch {}
+try { const n = localStorage.getItem('knalfeest-naam'); if (n) { $('st-name').value = n; haalProfiel(); } } catch {}
 
 // Na herladen: sluit weer aan bij de groep waarin deze telefoon meedeed.
 fit(); renderMap();

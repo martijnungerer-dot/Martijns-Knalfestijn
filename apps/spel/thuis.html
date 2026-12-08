@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0D3C48">
+<title>Martijns Knalfeest · voorbereiden</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Carlito:wght@400;700&display=swap">
+<style>
+:root{--nacht:#0D3C48;--koning:#0E6F86;--groen:#1D6962;--geel:#F3C649;--oranje:#F6A923;--creme:#FBF8F2;--rand:#E9DED0;--tekst2:#5c6b70;--rood:#B3261E;--succes:#2E7D4F}
+*{box-sizing:border-box}
+body{margin:0;background:var(--creme);color:var(--nacht);font:17px/1.5 Carlito,Calibri,Arial,sans-serif}
+header{background:var(--nacht);color:#fff;padding:14px 24px;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+header b{font-size:1.4rem}header span{opacity:.8}
+main{max-width:1100px;margin:0 auto;padding:22px 20px 40px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:22px;align-items:start}
+@media (max-width:820px){main{grid-template-columns:1fr}}
+.kaart{background:#fff;border:1px solid var(--rand);border-radius:20px;padding:20px 22px;box-shadow:0 3px 12px rgba(13,60,72,.07)}
+h1{margin:0 0 4px;font-size:1.5rem}h2{margin:0 0 8px;font-size:1.25rem}
+p{margin:0 0 10px}.klein{color:var(--tekst2);font-size:.92rem}
+/* Uitleg */
+.stap{min-height:330px;display:flex;flex-direction:column;gap:6px}
+.stap .nr{font-size:.8rem;font-weight:700;letter-spacing:.12em;color:var(--koning)}
+.stap ul{margin:0 0 8px;padding-left:1.2em}.stap li{margin-bottom:4px}
+.plaat{margin-top:auto;border-radius:16px;padding:14px;background:linear-gradient(135deg,var(--koning),var(--groen));color:#fff;display:flex;gap:12px;align-items:center;flex-wrap:wrap;min-height:96px}
+.plaat .vak{background:#fffffff2;color:var(--nacht);border-radius:12px;padding:7px 12px;font-weight:700;font-size:.92rem}
+.plaat .vak small{display:block;font-weight:400;color:var(--tekst2)}
+.plaat .vak.goed{background:var(--succes);color:#fff}.plaat .vak.fout{background:var(--rood);color:#fff}.plaat .vak.geel{background:var(--geel)}
+.plaat .groot{font-size:2rem;font-weight:700;color:var(--geel);font-variant-numeric:tabular-nums}
+.nav{display:flex;align-items:center;gap:10px;margin-top:14px}
+.nav .punten{display:flex;gap:6px;margin:0 auto}
+.nav .punten i{width:9px;height:9px;border-radius:50%;background:var(--rand)}.nav .punten i.aan{background:var(--koning)}
+button{font:inherit;cursor:pointer}
+.knop{height:44px;padding:0 20px;border-radius:999px;border:2px solid var(--nacht);background:#fff;color:var(--nacht);font-weight:700}
+.knop.vol{background:var(--nacht);color:#fff}.knop.oranje{background:var(--oranje);border-color:var(--oranje);font-size:1.05rem}
+.knop:disabled{opacity:.4;cursor:default}
+.knop:focus-visible,input:focus-visible,.tabs button:focus-visible,.choices button:focus-visible{outline:3px solid var(--oranje);outline-offset:2px}
+/* Poppetje */
+label{display:grid;gap:4px;font-weight:700;margin-bottom:12px}
+input[type=text]{height:46px;padding:0 16px;border:1px solid var(--rand);border-radius:999px;font:inherit;color:var(--nacht);background:#fff}
+.maker{display:grid;grid-template-columns:150px 1fr;gap:14px;align-items:start;margin-bottom:14px}
+.preview{display:grid;place-items:center;background:#cfe9ee;border-radius:16px;height:200px}
+.tabs,.choices{display:flex;gap:6px;flex-wrap:wrap}
+.tabs{margin-bottom:10px}
+.tabs button,.choices button{height:34px;padding:0 13px;border-radius:999px;border:1px solid var(--rand);background:#fff;font-size:.9rem;font-weight:700;white-space:nowrap;color:var(--nacht)}
+.tabs button[aria-pressed="true"],.choices button[aria-pressed="true"]{background:var(--nacht);color:#fff;border-color:var(--nacht)}
+.choices{min-height:80px;align-content:flex-start}
+.choices button.sw{width:34px;padding:0;border:2px solid #fff;box-shadow:0 0 0 1px var(--rand)}
+.choices button.sw[aria-pressed="true"]{box-shadow:0 0 0 3px var(--nacht)}
+.melding{font-weight:700;margin:10px 0 0;min-height:1.5em}.melding.ok{color:var(--succes)}.melding.mis{color:var(--rood)}
+.link{background:var(--creme);border:1px dashed var(--rand);border-radius:12px;padding:10px 14px;font-weight:700;word-break:break-all;margin:6px 0 0}
+</style>
+</head>
+<body>
+<header><b>Martijns Knalfeest</b><span>Bereid je voor: lees hoe het werkt en maak je poppetje</span></header>
+<main>
+  <section class="kaart" aria-labelledby="u-kop">
+    <h1 id="u-kop">Zo werkt het</h1>
+    <div class="stap" id="stap" aria-live="polite"></div>
+    <div class="nav">
+      <button type="button" class="knop" id="vorige">Vorige</button>
+      <div class="punten" id="punten" aria-hidden="true"></div>
+      <button type="button" class="knop vol" id="volgende">Volgende</button>
+    </div>
+  </section>
+
+  <section class="kaart" aria-labelledby="p-kop">
+    <h2 id="p-kop">Maak je poppetje</h2>
+    <p class="klein">Vul dezelfde naam in die je straks op je telefoon gebruikt. Dan staat je poppetje daar vanzelf klaar.</p>
+    <label for="naam">Je naam<input type="text" id="naam" maxlength="16" autocomplete="nickname" placeholder="Bijvoorbeeld Nina"></label>
+    <div class="maker">
+      <div class="preview" id="preview" aria-label="Voorbeeld van je poppetje"></div>
+      <div><div class="tabs" id="tabs" role="group" aria-label="Wat wil je aanpassen?"></div><div class="choices" id="choices"></div></div>
+    </div>
+    <button type="button" class="knop oranje" id="bewaar">Bewaar mijn poppetje</button>
+    <p class="melding" id="melding" role="status"></p>
+    <p class="klein" style="margin-top:14px">Op de dag van je training open je deze link op je telefoon:</p>
+    <p class="link" id="link"></p>
+  </section>
+</main>
+<script src="/poppetje.js"></script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const pop = (a, h = 54) => avatarSVG({ ...DEFAULT_AV, ...a }, h);
+// ---------- Uitleg in stappen ----------
+const STAPPEN = [
+  { kop: 'Samen trainen, de telefoon is de trainer', tekst: ['Het Knalfeest is een training van ongeveer 50 minuten, van vijf over het hele uur tot vijf voor.', 'Er is geen trainer bij. Het spel op je telefoon vertelt de groep wat er gebeurt en houdt de tijd bij.', 'Tussen het sporten door beantwoord je muziekvragen. Daarmee verdien je punten en munten.'],
+    plaat: () => `${pop({ shirt: 'oranje' })}${pop({ shirt: 'petrol', head: 'pet', headColor: 'oranje' })}${pop({ shirt: 'groen', hair: 'blond' })}${pop({ shirt: 'paars', skin: 'bruin', hair: 'zwart' })}<div class="vak">Je groep<small>iedereen in jouw tijdslot</small></div>` },
+  { kop: 'Meedoen: open de link en kies je tijd', tekst: ['Open de link op je telefoon en houd hem liggend.', 'Vul je naam in en kies het tijdslot waarop je traint. Iedereen met hetzelfde tijdslot komt vanzelf in dezelfde groep. Een code of wachtwoord is niet nodig.', 'Eén telefoon gaat op de boombox en speelt de muziek. Daarna tikt iemand op Start.'],
+    plaat: () => `<div class="vak">Je naam<small>dezelfde als hier</small></div><div class="vak">Woensdag 13:05–13:55<small>jouw tijdslot</small></div><div class="vak geel">🔊 Boombox</div><div class="vak geel">Start</div>` },
+  { kop: 'De groep kiest samen wat jullie doen', tekst: ['Voor de warming-up, elke set en de finale stemt de groep. Je hebt 15 seconden.', 'Bij elke keuze staat hoe zwaar hij is: licht, middelzwaar, zwaar of heel zwaar.', 'Je ziet wie al gestemd heeft, maar niet wat. Bij gelijke stand kiest het spel.'],
+    plaat: () => `<div class="vak">Squat · Bent-over row<small>Stang · licht</small></div><div class="vak">Step-up · Mountain climber<small>Bankje · heel zwaar · slotronde +1:00</small></div><div class="groot">0:09</div>` },
+  { kop: 'Trainen met een klok die meedenkt', tekst: ['Na het stemmen krijg je 20 seconden om je spullen te pakken.', 'Tijdens de set zie je groot wat je nu doet, hoe lang nog, en wat er daarna komt. Bij elke wissel hoor je een piep.', 'Ken je een woord niet, zoals EMOM of bent-over row? Tik erop voor een korte uitleg.'],
+    plaat: () => `<div class="vak geel">Pak je spullen<small>Nodig: stang</small></div><div class="vak">Squat<small>hierna: Bent-over row</small></div><div class="groot">0:38</div>` },
+  { kop: 'Muziekronde: hoe goed luisterde je?', tekst: ['Na elk blok krijg je vragen over de nummers die net klonken: titel, artiest, jaar en daarna lastigere vragen.', 'Elk goed antwoord op rij levert meer punten op. Bij je eerste fout stopt je reeks, maar je speelt door voor 1 punt per goed antwoord.', 'Wie de langste reeks heeft, wint de ronde. Diens stem telt de volgende keer dubbel.'],
+    plaat: () => `<div class="vak">Hoe heet dit nummer?</div><div class="vak goed">Radar Love ✓</div><div class="vak">Radar Lover</div><div class="vak geel">+1 punt · +2 munten</div>` },
+  { kop: 'Elke keuze stuurt jullie naar een finale', tekst: ['Op de kaart loopt jullie groep van links naar rechts. Rechts wachten vier finales van 20 minuten.', 'Met elke set die jullie kiezen, vallen er finales af. Op elk keuzevlak zie je welke finales daarna nog kunnen.', 'De kaart is elke dag anders ingedeeld. Wie vaker meedoet, krijgt dus niet dezelfde training.'],
+    plaat: () => `<div class="vak" style="background:#c46a5a;color:#fff">O · Onder spanning</div><div class="vak" style="background:#f3c649">K · Kettlebellknaller</div><div class="vak" style="background:#7fb5d8">S · De springfabriek</div><div class="vak" style="background:#a6cf45">V · De vloer is van jou</div>` },
+  { kop: 'De winkel: geef je munten uit', tekst: ['Twee keer kom je langs de winkel. Je hebt een halve minuut en mag één ding kopen.', 'Kies het volgende nummer, sla een nummer over, spreek een veto uit over een nummer, of streep bij een vraag een fout antwoord weg.', 'En er is een oranje pet.'],
+    plaat: () => `<div class="vak">Nummer kiezen<small>10 munten</small></div><div class="vak">Wegstrepen<small>5 munten</small></div><div class="vak">Veto<small>15 munten</small></div>${pop({ shirt: 'blauw', head: 'pet', headColor: 'oranje' })}` },
+  { kop: 'Slotronde en uitslag', tekst: ['Na de finale volgt de slotronde: steeds een fragment van een nieuw nummer, met vragen. Beantwoord er zoveel als je kunt.', 'De slotronde duurt 2 minuten. Elke zwaardere set die jullie kozen, maakt hem langer. Munten die de groep over heeft, kopen ook extra tijd.', 'Daarna zie je het podium van jullie groep. Hoe hard je sport, telt niet mee in de punten.'],
+    plaat: () => `<div class="vak geel">Slotronde 4:20</div>${pop({ shirt: 'groen' }, 44)}${pop({ shirt: 'oranje', head: 'pet', headColor: 'rood' }, 62)}${pop({ shirt: 'paars' }, 40)}<div class="vak">2 · 1 · 3</div>` },
+];
+let stap = 0;
+function toonStap() {
+  const s = STAPPEN[stap], box = $('stap'); box.innerHTML = '';
+  const nr = document.createElement('div'); nr.className = 'nr'; nr.textContent = `STAP ${stap + 1} VAN ${STAPPEN.length}`; box.appendChild(nr);
+  const h = document.createElement('h2'); h.textContent = s.kop; box.appendChild(h);
+  const ul = document.createElement('ul'); s.tekst.forEach(t => { const li = document.createElement('li'); li.textContent = t; ul.appendChild(li); }); box.appendChild(ul);
+  const plaat = document.createElement('div'); plaat.className = 'plaat'; plaat.setAttribute('aria-hidden', 'true'); plaat.innerHTML = s.plaat(); box.appendChild(plaat);
+  $('vorige').disabled = stap === 0; $('volgende').disabled = stap === STAPPEN.length - 1;
+  $('punten').innerHTML = STAPPEN.map((_, i) => `<i class="${i === stap ? 'aan' : ''}"></i>`).join('');
+}
+$('vorige').addEventListener('click', () => { if (stap > 0) { stap--; toonStap(); } });
+$('volgende').addEventListener('click', () => { if (stap < STAPPEN.length - 1) { stap++; toonStap(); } });
+document.addEventListener('keydown', e => { if (e.target.closest('input')) return; if (e.key === 'ArrowRight') $('volgende').click(); if (e.key === 'ArrowLeft') $('vorige').click(); });
+toonStap();
+
+// ---------- Poppetje maken en bewaren ----------
+let av = { ...DEFAULT_AV }, tab = 'body', geladenVoor = '';
+try { const saved = JSON.parse(localStorage.getItem('knalfeest-poppetje') || 'null'); if (saved) av = { ...av, ...saved }; } catch {}
+function renderMaker() {
+  $('preview').innerHTML = avatarSVG(av, 170);
+  $('tabs').innerHTML = ''; Object.entries(OPTS).forEach(([k, o]) => { if (k === 'headColor' && av.head === 'geen') return; const b = document.createElement('button'); b.type = 'button'; b.textContent = o.label; b.setAttribute('aria-pressed', String(k === tab)); b.addEventListener('click', () => { tab = k; renderMaker(); }); $('tabs').appendChild(b); });
+  const o = OPTS[tab]; $('choices').innerHTML = '';
+  if (o.swatch) Object.entries(o.swatch).forEach(([k, c]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'sw'; b.style.background = c; b.setAttribute('aria-label', k); b.title = k; b.setAttribute('aria-pressed', String(av[tab] === k)); b.addEventListener('click', () => { av[tab] = k; renderMaker(); }); $('choices').appendChild(b); });
+  else Object.entries(o.items).forEach(([k, l]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = l; b.setAttribute('aria-pressed', String(av[tab] === k)); b.addEventListener('click', () => { av[tab] = k; if (tab === 'head' && k !== 'geen' && av.headColor === av.shirt) av.headColor = 'donker'; renderMaker(); }); $('choices').appendChild(b); });
+}
+const meld = (t, soort = '') => { $('melding').textContent = t; $('melding').className = 'melding ' + soort; };
+// Bestaat er al een poppetje bij deze naam, dan laden we dat, zodat je verder kunt waar je was.
+async function laad() {
+  const naam = $('naam').value.trim(); if (!naam || naam.toLowerCase() === geladenVoor) return;
+  try { const r = await fetch('/api/profiel?naam=' + encodeURIComponent(naam), { cache: 'no-store' }); geladenVoor = naam.toLowerCase(); if (!r.ok) return; const p = await r.json(); av = { ...DEFAULT_AV, ...p.av }; renderMaker(); meld('Er was al een poppetje voor ' + p.naam + '. Je kunt het hier aanpassen.', 'ok'); } catch {}
+}
+let t = null;
+$('naam').addEventListener('input', () => { clearTimeout(t); t = setTimeout(laad, 600); meld(''); });
+$('naam').addEventListener('change', laad);
+$('bewaar').addEventListener('click', async () => {
+  const naam = $('naam').value.trim();
+  if (!naam) { meld('Vul eerst je naam in.', 'mis'); $('naam').focus(); return; }
+  $('bewaar').disabled = true;
+  try {
+    const r = await fetch('/api/profiel', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ naam, av }) });
+    if (!r.ok) throw new Error();
+    try { localStorage.setItem('knalfeest-naam', naam); localStorage.setItem('knalfeest-poppetje', JSON.stringify(av)); } catch {}
+    geladenVoor = naam.toLowerCase();
+    meld('Bewaard. Vul op je telefoon de naam "' + naam + '" in en je poppetje staat klaar.', 'ok');
+  } catch { meld('Bewaren lukt nu niet. Probeer het zo nog eens.', 'mis'); }
+  $('bewaar').disabled = false;
+});
+try { const n = localStorage.getItem('knalfeest-naam'); if (n) { $('naam').value = n; laad(); } } catch {}
+$('link').textContent = location.origin + '/';
+renderMaker();
+</script>
+</body>
+</html>

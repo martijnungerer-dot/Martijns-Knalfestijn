@@ -24,8 +24,11 @@ Getest op 8 december:
 
 Bijgewerkt op 8 december (avond): 20 seconden "Pak je spullen" na elke stemming, wisselklok op het oefenscherm, muziekronde over alle nummers van het blok, een telefoon die weg is houdt de ronde niet meer op, de proefronde staat alleen op `/?proef`, het scherm blijft aan tijdens de training en de boomboxtelefoon krijgt een startknop als de telefoon het geluid tegenhoudt. `npm test`: 31 tests. Drie telefoons speelden opnieuw een hele proefronde zonder fouten.
 
+**Gepubliceerd op 8 december** op `https://martijns-knalfestijn.martijnungerer.workers.dev` (Cloudflare bouwt vanaf `main`). Op de echte app gecontroleerd: meedoen, starten, fases lopen vanzelf door, muziek komt uit de bucket (alleen voor deelnemers), alle 40 nummers hebben een bestand.
+
+**Thuispagina (8 december):** `/thuis` op de computer geeft uitleg in acht stappen en een poppetjesmaker. Het poppetje wordt bij de naam bewaard en staat op de telefoon klaar zodra dezelfde naam wordt ingevuld. Getest met Playwright (computer en telefoon) en in de lokale Cloudflare-runtime.
+
 Nog niet gedaan of getest:
-- **Niet op Cloudflare gepubliceerd.** Martijn koppelt de repository in Cloudflare (zie README).
 - **Geluid op een echte telefoon en boombox is niet getest.** Vooral iPhone kan het automatisch starten van een volgend nummer tegenhouden.
 - De echte bucket is niet ingelezen: alleen de bestandsnamen uit Martijns schermafdrukken zijn tegen de koppeling gehouden.
 - Uitgebreider winkelaanbod, vergelijking met andere groepen op hetzelfde spelmoment.

@@ -4,6 +4,7 @@ import { DurableObject } from 'cloudflare:workers';
 import bank from '../../content/muziekvragen.json';
 import { Kamer, KEY_RE } from '../server/kamer.mjs';
 import { gebruikBank, nextDeadline } from '../../packages/game/spel.mjs';
+import { profiel } from '../server/profiel.mjs';
 import { koppel, overzicht } from '../server/muziek.mjs';
 
 gebruikBank(bank);
@@ -54,6 +55,10 @@ export class GroepObject extends DurableObject {
     await this.wekker();
   }
 
+  // Het object met de naam 'profielen' bewaart per naam het poppetje dat iemand thuis maakte.
+  async profielHaal(k) { return (await this.ctx.storage.get('p:' + k)) ?? null; }
+  async profielZet(k, v) { await this.ctx.storage.put('p:' + k, v); }
+
   // Het object met de naam 'klassement' bewaart de uitslagen van alle groepen (hooguit de laatste 200).
   async klassementLijst() { return (await this.ctx.storage.get('uitslagen')) ?? []; }
   async klassementMeld(r) {
@@ -97,6 +102,10 @@ export default {
       if (env.BEHEER_SLEUTEL && url.searchParams.get('sleutel') !== env.BEHEER_SLEUTEL) return json(403, { code: 'forbidden', message: 'Beheersleutel vereist.' });
       lijstCache = null;
       return json(200, { bucket: !!env.MUZIEK, ...overzicht(await bestanden(env), bank.songs) });
+    }
+    if (parts[1] === 'profiel') {
+      const p = env.GROEPEN.get(env.GROEPEN.idFromName('profielen'));
+      return profiel(request, url, { haal: k => p.profielHaal(k), zet: (k, v) => p.profielZet(k, v) });
     }
     if (parts[1] !== 'groep' || !KEY_RE.test(parts[2] ?? '')) return json(404, { code: 'not_found' });
     const stub = env.GROEPEN.get(env.GROEPEN.idFromName('groep:' + parts[2]));

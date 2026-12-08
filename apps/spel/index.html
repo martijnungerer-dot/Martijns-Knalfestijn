@@ -74,6 +74,7 @@
     <section class="full start" id="start" aria-labelledby="st-title">
       <h1 id="st-title">Maak je poppetje</h1>
       <label for="st-name">Schermnaam<input type="text" id="st-name" maxlength="16" value="" placeholder="Je naam" autocomplete="nickname"></label>
+      <p class="small" id="st-profiel" role="status" hidden></p>
       <div class="group-row">
         <div><b id="st-time-label">Groepstijd</b> <span class="small" id="st-auto"></span><button type="button" class="time-btn" id="st-time" aria-expanded="false" aria-controls="st-cloud" aria-describedby="st-time-label">Kies je moment <span>▾</span></button></div>
         <div class="cloud" id="st-cloud" hidden role="dialog" aria-label="Kies een groepstijd">
@@ -109,6 +110,7 @@
 
 </div>
 
+<script src="/poppetje.js"></script>
 <script src="/basis.js"></script>
 <script src="/spel.js"></script>
 </body>
