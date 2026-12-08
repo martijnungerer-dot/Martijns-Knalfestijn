@@ -17,6 +17,15 @@ const fout = (status, code, message) => ({ ok: false, status, code, message });
 const HOORBAAR = ['pak', 'warmup', 'set', 'finale'];
 const AV_KEYS = ['body', 'skin', 'hair', 'shirt', 'head', 'headColor', 'held'];
 
+// Alleen bekende eigenschappen van een poppetje, als korte tekst.
+export function schoonAv(av) {
+  const schoon = {};
+  for (const k of AV_KEYS) if (typeof av?.[k] === 'string' && av[k].length <= 20) schoon[k] = av[k];
+  return schoon;
+}
+// Sleutel waaronder een poppetje bij een naam wordt bewaard (hoofdletters en spaties maken niet uit).
+export const naamSleutel = naam => String(naam ?? '').trim().replace(/\s+/g, ' ').slice(0, 16).toLowerCase();
+
 export function nieuw(key, datum) {
   return {
     key, naam: I.groepsnaam(key), rev: 0, tempo: 'echt', fase: 'lobby',
@@ -185,8 +194,7 @@ export function join(s, { id, naam, av }) {
   if (s.fase === 'klaar' || s.fase === 'dank') return fout(409, 'voorbij', 'Deze training is afgelopen.');
   if (s.spelers.length >= 16) return fout(409, 'vol', 'Deze groep is vol.');
   if (s.spelers.some(p => p.naam.toLowerCase() === naam.toLowerCase())) return fout(409, 'naam_bezet', 'Die naam is al gekozen in deze groep.');
-  const schoon = {};
-  for (const k of AV_KEYS) if (typeof av?.[k] === 'string' && av[k].length <= 20) schoon[k] = av[k];
+  const schoon = schoonAv(av);
   s.spelers.push({ id, naam, av: schoon, punten: 0, winst: 0, munten: 0, items: { veto: 0, skip: 0, streep: 0 } });
   if (s.ronde) s.ronde.per[id] = nieuwPer();
   s.rev++;

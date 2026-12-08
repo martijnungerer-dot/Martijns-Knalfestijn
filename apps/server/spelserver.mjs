@@ -6,6 +6,7 @@ import { Readable } from 'node:stream';
 import { join } from 'node:path';
 import { Kamer, KEY_RE } from './kamer.mjs';
 import { gebruikBank } from '../../packages/game/spel.mjs';
+import { profiel } from './profiel.mjs';
 import { koppel, overzicht } from './muziek.mjs';
 
 const WEB = new URL('../spel/', import.meta.url);
@@ -14,7 +15,7 @@ const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=
 export async function createSpel({ now = Date.now, tickMs = 250, store = new Map(), muziekDir = process.env.MUZIEK_DIR, bank } = {}) {
   bank ??= JSON.parse(await readFile(new URL('../../content/muziekvragen.json', import.meta.url), 'utf8'));
   gebruikBank(bank);
-  const kamers = new Map(), uitslagen = [];
+  const kamers = new Map(), uitslagen = [], profielen = new Map();
   const klassement = { lijst: async () => uitslagen, meld: async r => { uitslagen.push(r); } };
 
   function kamer(key) {
@@ -44,12 +45,14 @@ export async function createSpel({ now = Date.now, tickMs = 250, store = new Map
     const url = new URL(request.url), parts = url.pathname.split('/').filter(Boolean);
     if (parts[0] !== 'api') {
       if (request.method !== 'GET') return new Response(null, { status: 405 });
-      const file = url.pathname === '/' ? 'index.html' : parts.join('/');
+      let file = url.pathname === '/' ? 'index.html' : parts.join('/');
+      if (/^[a-z]+$/.test(file)) file += '.html';
       if (!/^[a-z0-9.-]+$/i.test(file) || file.includes('..')) return new Response(null, { status: 404 });
       try { return new Response(await readFile(new URL(file, WEB)), { headers: { 'Content-Type': TYPES[file.split('.').pop()] ?? 'application/octet-stream', 'Cache-Control': 'no-store' } }); }
       catch { return new Response(await readFile(new URL('index.html', WEB)), { headers: { 'Content-Type': TYPES.html, 'Cache-Control': 'no-store' } }); }
     }
     if (parts[1] === 'beheer' && parts[2] === 'muziek') return Response.json(overzicht(await bestanden(), bank.songs));
+    if (parts[1] === 'profiel') return profiel(request, url, { haal: async k => profielen.get(k) ?? null, zet: async (k, v) => { profielen.set(k, v); } });
     if (parts[1] !== 'groep' || !KEY_RE.test(parts[2] ?? '')) return Response.json({ code: 'not_found' }, { status: 404 });
     const k = kamer(parts[2]);
     if (parts[3] === 'audio') return k.lid(request) ? audio(request, +parts[4]) : Response.json({ code: 'forbidden' }, { status: 403 });
