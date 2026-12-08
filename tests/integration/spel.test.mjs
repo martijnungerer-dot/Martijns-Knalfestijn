@@ -17,9 +17,9 @@ function groep(namen = ['Nina', 'Samir', 'Eva']) {
 }
 // Het juiste antwoord op de vraag die deze speler nu ziet.
 function juist(s, pid, now) {
-  const q = spel.view(s, now, pid).ronde.vraag, song = bank.songs.find(x => x.playlist_position === s.ronde.lied);
+  const q = spel.view(s, now, pid).ronde.vraag, song = bank.songs.find(x => x.playlist_position === s.ronde.liedjes[q.li]);
   const bq = song.questions.find(x => x.question === q.tekst);
-  return { qi: q.qi, keuze: q.opties.indexOf(bq.options.find(o => o.id === bq.correct_option_id).text) };
+  return { nr: q.nr, qi: q.qi, keuze: q.opties.indexOf(bq.options.find(o => o.id === bq.correct_option_id).text) };
 }
 
 test('een hele training: fases, punten, slotronde en klok', () => {
@@ -34,7 +34,7 @@ test('een hele training: fases, punten, slotronde en klok', () => {
         for (const pid of ['p0', 'p1']) {
           if (!spel.view(s, now, pid).ronde?.vraag) continue;
           const a = juist(s, pid, now), mis = pid === 'p1' && a.qi === 2;
-          const r = spel.act(s, pid, { soort: 'antwoord', qi: a.qi, keuze: mis ? (a.keuze + 1) % 3 : a.keuze }, now);
+          const r = spel.act(s, pid, { soort: 'antwoord', nr: a.nr, keuze: mis ? (a.keuze + 1) % 3 : a.keuze }, now);
           assert.equal(r.goed, !mis);
           if (s.fase === 'klaar') break;
         }
@@ -42,14 +42,14 @@ test('een hele training: fases, punten, slotronde en klok', () => {
       } else now += 1000;
       spel.advance(s, now);
     }
-    assert.equal([...fases, s.fase].join('>'), 'wstem>warmup>muziek>stem>set>winkel>muziek>stem>set>muziek>stem>set>winkel>muziek>stem>finale>slot>dank>klaar');
+    assert.equal([...fases, s.fase].join('>'), 'wstem>pak>warmup>muziek>stem>pak>set>winkel>muziek>stem>pak>set>muziek>stem>pak>set>winkel>muziek>stem>pak>finale>slot>dank>klaar');
     const [a, b, c] = s.spelers;
     assert.equal(c.punten, 0);
     assert.equal(a.winst, 4, 'de langste reeks wint elke muziekronde');
     assert.ok(a.punten > b.punten && b.punten > 0, 'doorspelen na een fout levert nog punten op');
     const slot = spel.view(s, now, 'p0').slot;
     assert.ok(slot >= 120 && slot <= 120 + 240 + 60, 'slotronde tussen 2 en 7 minuten');
-    assert.ok(Math.abs(s.klok - (47 * 60 + slot)) < 2, `klok ${s.klok} klopt met 47 minuten plus de slotronde`);
+    assert.ok(Math.abs(s.klok - (47 * 60 + 4 * 20 + slot)) < 2, `klok ${s.klok} klopt met 48:20 plus de slotronde`);
     assert.equal(s.keuzes.length, 5);
   }
 });
@@ -60,18 +60,44 @@ test('muziekronde: reeks stopt bij de eerste fout, daarna 1 punt per goed antwoo
   while (s.fase !== 'muziek') { now += 1000; spel.advance(s, now); }
   for (let q = 0; q < 8; q++) {
     const a = juist(s, 'p0', now), mis = q === 4;
-    const r = spel.act(s, 'p0', { soort: 'antwoord', qi: a.qi, keuze: mis ? (a.keuze + 1) % 3 : a.keuze }, now);
+    const r = spel.act(s, 'p0', { soort: 'antwoord', nr: a.nr, keuze: mis ? (a.keuze + 1) % 3 : a.keuze }, now);
     assert.equal(r.pt, mis ? 0 : q < 4 ? I.STAP_PUNTEN[q] : 1);
-    assert.deepEqual(spel.act(s, 'p0', { soort: 'antwoord', qi: a.qi, keuze: a.keuze }, now).pt, r.pt, 'herhaald verzoek geeft dezelfde uitkomst');
+    assert.deepEqual(spel.act(s, 'p0', { soort: 'antwoord', nr: a.nr, keuze: a.keuze }, now).pt, r.pt, 'herhaald verzoek geeft dezelfde uitkomst');
   }
   const mijn = spel.view(s, now, 'p0').ronde.mijn;
-  assert.deepEqual([mijn.reeks, mijn.extra, mijn.klaar, mijn.punten], [4, 3, true, 1 + 1 + 1 + 2 + 3]);
+  assert.deepEqual([mijn.reeks, mijn.klaar, mijn.punten], [4, true, 1 + 1 + 1 + 2 + 3]);
   assert.equal(s.fase, 'muziek', 'de ronde wacht op de andere speler');
   for (let q = 0; q < 8; q++) spel.act(s, 'p1', { soort: 'antwoord', ...juist(s, 'p1', now) }, now);
   assert.equal(s.fase, 'stem', 'iedereen klaar: de ronde stopt eerder');
   assert.equal(s.dubbel, 'p1');
   assert.equal(s.spelers[1].punten, 15);
   assert.equal(s.spelers[1].munten, 16 + I.MUNTEN_WINST);
+});
+
+test('twee nummers in een blok geven twee reeksen vragen; een veto haalt een nummer eruit', () => {
+  let now = 7_000_000; const s = groep(['Nina', 'Samir']);
+  spel.act(s, 'p0', { soort: 'boombox', aan: true }, now);
+  spel.act(s, 'p0', { soort: 'start', tempo: 'echt' }, now);
+  while (s.fase !== 'warmup') { now += 1000; spel.advance(s, now); }
+  const eerste = s.muziek.huidig;
+  assert.ok(spel.act(s, 'p0', { soort: 'liedklaar', n: eerste }, now).ok); // het eerste nummer is afgelopen
+  assert.notEqual(s.muziek.huidig, eerste);
+  assert.equal(spel.view(s, now, 'p0').muziek.n, s.muziek.huidig, 'alleen de boomboxtelefoon krijgt het nummer');
+  assert.equal(spel.view(s, now, 'p1').muziek.n, undefined);
+  while (s.fase !== 'muziek') { now += 1000; spel.advance(s, now); }
+  assert.deepEqual(s.ronde.liedjes, [s.muziek.huidig, eerste], 'het laatste nummer eerst');
+  for (let q = 0; q < 16; q++) assert.ok(spel.act(s, 'p0', { soort: 'antwoord', ...juist(s, 'p0', now) }, now).goed);
+  const mijn = spel.view(s, now, 'p0').ronde.mijn;
+  assert.deepEqual([mijn.reeks, mijn.klaar, mijn.punten], [8, true, 30]);
+  // Samir is niet verbonden: als Nina de enige verbonden speler is, stopt de ronde zodra zij klaar is.
+  assert.equal(s.fase, 'muziek');
+  assert.ok(spel.rondeCheck(s, now, new Set(['p0'])));
+  assert.equal(s.fase, 'stem');
+  // Veto tijdens het volgende blok: dat nummer komt niet in de vragen.
+  while (s.fase !== 'set') { if (s.stem) spel.act(s, 'p0', { soort: 'stem', keuze: s.stem.opties[0] }, now); now += 1000; spel.advance(s, now); }
+  s.spelers[0].items.veto = 1; const weg = s.muziek.huidig;
+  assert.ok(spel.act(s, 'p0', { soort: 'veto' }, now).ok);
+  assert.ok(!s.muziek.blok.includes(weg)); assert.equal(s.muziek.blok.length, 1);
 });
 
 test('stemmen: de dubbele stem beslist bij gelijke stand; onbekende keuze wordt geweigerd', () => {
@@ -103,7 +129,7 @@ test('winkel: één aankoop per bezoek, munten gaan eraf, wegstrepen werkt', () 
   while (s.fase !== 'muziek') { now += 1000; spel.advance(s, now); }
   const weg = spel.act(s, 'p0', { soort: 'streep' }, now).weg, a = juist(s, 'p0', now);
   assert.notEqual(weg, a.keuze, 'er wordt een fout antwoord weggestreept');
-  assert.equal(spel.act(s, 'p0', { soort: 'antwoord', qi: a.qi, keuze: weg }, now).ok, false);
+  assert.equal(spel.act(s, 'p0', { soort: 'antwoord', nr: a.nr, keuze: weg }, now).ok, false);
   assert.equal(p.items.streep, 0);
 });
 

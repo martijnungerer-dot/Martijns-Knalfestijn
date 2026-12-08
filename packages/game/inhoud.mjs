@@ -1,8 +1,8 @@
 // Vaste inhoud van het Knalfeest: tijden, sets, finales, warming-ups, winkel en de kaart.
 // Gebruikt door de server (spelregels) en, via de toestand die de server stuurt, door de telefoons.
 
-export const PLAN = { wstem: 30, warmup: 240, muziek: 90, stem: 15, winkel: 30, set: 300, finale: 1200, dank: 6 };
-export const DEMO = { wstem: 12, warmup: 15, muziek: 40, stem: 12, winkel: 10, set: 20, finale: 25, dank: 4 };
+export const PLAN = { wstem: 30, pak: 20, warmup: 240, muziek: 90, stem: 15, winkel: 30, set: 300, finale: 1200, dank: 6 };
+export const DEMO = { wstem: 12, pak: 6, warmup: 15, muziek: 40, stem: 12, winkel: 10, set: 20, finale: 25, dank: 4 };
 export const SLOT_BASIS = 120;          // slotronde: 2 minuten …
 export const SLOT_PER_STAP = 20;        // … plus 20 s per stap zwaarder
 export const SLOT_MUNTEN_PP = 5;        // groepspot: per 5 munten per speler 20 s
@@ -16,7 +16,7 @@ export const MAX_ZWAARTE = 1 + 2 + 4 + 4 + 4; // warming-up + zwaarste set per r
 export const ZWAARTE = ['Licht', 'Middelzwaar', 'Zwaar', 'Heel zwaar'];
 
 export const WARMUPS = [
-  { id: 'kb', label: 'Kettlebell-warming-up', int: 1, work: "Swings, halo's en goblet squats om op te bouwen" },
+  { id: 'kb', label: 'Kettlebell-warming-up', mat: 'Kettlebell', int: 1, work: "Swings, halo's en goblet squats om op te bouwen" },
   { id: 'wac', label: 'WAC', int: 1, work: 'De WAC, zoals je hem kent' },
   { id: 'mix', label: 'Joggen · huppelen · de beer', int: 1, work: 'Inlopen, huppelen en bear crawls' },
 ];
@@ -25,29 +25,29 @@ const OMENOM = 'om en om · 55 s werk, 5 s wissel';
 // Twaalf sets van 5 minuten: per ronde vier. t = soort, voor de indeling van de kaart.
 export const SETS = {
   1: [
-    { k: 's1', t: 'stang', mat: 'Stang', label: 'Squat · Bent-over row', work: 'EMOM · ' + OMENOM, int: 1 },
-    { k: 's2', t: 'kb', mat: 'Kettlebell', label: 'Swing · Push press', work: 'EMOM · om en om · elk 1 minuut', int: 1 },
+    { k: 's1', r: 'om55', t: 'stang', mat: 'Stang', label: 'Squat · Bent-over row', work: 'EMOM · ' + OMENOM, int: 1 },
+    { k: 's2', r: 'om60', t: 'kb', mat: 'Kettlebell', label: 'Swing · Push press', work: 'EMOM · om en om · elk 1 minuut', int: 1 },
     { k: 's3', t: 'vloer', mat: 'Lichaamsgewicht', label: 'Reverse lunge · Push-up', work: 'AMRAP · 20 – 10', int: 1 },
-    { k: 's10', t: 'stang', mat: 'Stang', label: 'Romanian deadlift · Push press', work: 'EMOM · elke minuut 8 + 6', int: 2 },
+    { k: 's10', r: 'emom', t: 'stang', mat: 'Stang', label: 'Romanian deadlift · Push press', work: 'EMOM · elke minuut 8 + 6', int: 2 },
   ],
   2: [
     { k: 's4', t: 'stang', mat: 'Stang', label: 'Lunge · Overhead press', work: 'AMRAP · 20 – 10', int: 2 },
-    { k: 's5', t: 'kb', mat: 'Kettlebell', label: 'Goblet squat · Push press', work: 'EMOM · ' + OMENOM, int: 1 },
-    { k: 's6', t: 'vloer', mat: 'Bankje', label: 'Step-up · Mountain climber', work: 'Tabata · 10 × 20 s werk, 10 s rust', int: 4 },
+    { k: 's5', r: 'om55', t: 'kb', mat: 'Kettlebell', label: 'Goblet squat · Push press', work: 'EMOM · ' + OMENOM, int: 1 },
+    { k: 's6', r: 'tabata', t: 'vloer', mat: 'Bankje', label: 'Step-up · Mountain climber', work: 'Tabata · 10 × 20 s werk, 10 s rust', int: 4 },
     { k: 's12', t: 'spring', mat: 'Lichaamsgewicht', label: 'Schaatssprongen · Plank shoulder taps', work: 'Ladder · 20 – 16 – 12 – 8 – 4', int: 3 },
   ],
   3: [
-    { k: 's7', t: 'spring', mat: 'Lichaamsgewicht', label: 'Wisselsprongen · De beer', work: 'Tabata · 10 × 20 s werk, 10 s rust', int: 4 },
-    { k: 's8', t: 'kb', mat: 'Kettlebell', label: 'Kettlebell lopen · Kettlebell lopen op de borst', work: 'Continu · ' + OMENOM, int: 3 },
+    { k: 's7', r: 'tabata', t: 'spring', mat: 'Lichaamsgewicht', label: 'Wisselsprongen · De beer', work: 'Tabata · 10 × 20 s werk, 10 s rust', int: 4 },
+    { k: 's8', r: 'om55', t: 'kb', mat: 'Kettlebell', label: 'Kettlebell lopen · Kettlebell lopen op de borst', work: 'Continu · ' + OMENOM, int: 3 },
     { k: 's9', t: 'spring', mat: 'Lichaamsgewicht', label: 'Squat jump · Burpee', work: 'AMRAP · 8 – 8', int: 4 },
     { k: 's11', t: 'kb', mat: 'Kettlebell', label: 'Kettlebell-deadlift · Clean + row', work: 'AMRAP · 10 deadlifts · 5 cleans en 5 rows per arm', int: 3 },
   ],
 };
 
 export const FINALES = {
-  F1: { int: 4, name: 'Onder spanning', icon: 'O', color: '#c46a5a', mat: 'Stang', work: '3 rondes van 4 × 100 s · 10 × squat, press, curl, Romanian deadlift · 5 s omlaag, 5 s omhoog' },
+  F1: { r: 'f1', int: 4, name: 'Onder spanning', icon: 'O', color: '#c46a5a', mat: 'Stang', work: '3 rondes van 4 × 100 s · 10 × squat, press, curl, Romanian deadlift · 5 s omlaag, 5 s omhoog' },
   F2: { int: 3, name: 'Kettlebellknaller', icon: 'K', color: '#f3c649', mat: 'Kettlebell', work: 'AMRAP · 5 swings · 5 cleans · 5 racked reverse lunges · 5 push press · alles links en rechts' },
-  F3: { int: 3, name: 'De springfabriek', icon: 'S', color: '#7fb5d8', mat: 'Lichaamsgewicht', work: '4 rondes · 40 s werk, 20 s rust · 1 min rust na elke ronde · wisselsprongen, plank shoulder taps, schaatssprongen, mountain climbers' },
+  F3: { r: 'f3', int: 3, name: 'De springfabriek', icon: 'S', color: '#7fb5d8', mat: 'Lichaamsgewicht', work: '4 rondes · 40 s werk, 20 s rust · 1 min rust na elke ronde · wisselsprongen, plank shoulder taps, schaatssprongen, mountain climbers' },
   F4: { int: 2, name: 'De vloer is van jou', icon: 'V', color: '#a6cf45', mat: 'Lichaamsgewicht', work: 'AMRAP · ladder · squat, push-up, reverse lunge, sit-up · 2 – 4 – 6 – 8 – 10 en terug' },
 };
 
@@ -91,4 +91,20 @@ export function indeling(seed) {
   sh([by('stang'), by('kb')]).forEach((d, i) => { sets['B' + [2, 3][i]] = d; });
   sh(SETS[1]).forEach((d, i) => { sets['A' + (i + 1)] = d; });
   return { sets, exits };
+}
+
+// Wisselklok: de stukjes van een set of finale, als [tekst, seconden, rust?]. Leeg = geen vaste wissels (AMRAP, ladder).
+export function segmenten(r, label) {
+  const [A, B] = String(label).split(/ · | \+ /), uit = [];
+  const om = i => (i % 2 ? B : A);
+  if (r === 'om55') for (let i = 0; i < 5; i++) uit.push([om(i), 55], ['Wissel', 5, 1]);
+  if (r === 'om60') for (let i = 0; i < 5; i++) uit.push([om(i), 60]);
+  if (r === 'emom') for (let i = 1; i <= 5; i++) uit.push([`Minuut ${i} van 5`, 60]);
+  if (r === 'tabata') for (let i = 0; i < 10; i++) uit.push([om(i), 20], ['Rust', 10, 1]);
+  if (r === 'f1') for (let ronde = 1; ronde <= 3; ronde++) for (const x of ['Squat', 'Press', 'Curl', 'Romanian deadlift']) uit.push([`Ronde ${ronde} van 3 · ${x}`, 100]);
+  if (r === 'f3') for (let ronde = 1; ronde <= 4; ronde++) {
+    for (const x of ['Wisselsprongen', 'Plank shoulder taps', 'Schaatssprongen', 'Mountain climbers']) uit.push([`Ronde ${ronde} van 4 · ${x}`, 40], ['Rust', 20, 1]);
+    uit.push(['Rust tussen de rondes', 60, 1]);
+  }
+  return uit;
 }

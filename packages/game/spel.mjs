@@ -14,7 +14,7 @@ export function gebruikBank(data) {
 const rnd = n => Math.floor(Math.random() * n);
 const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const fout = (status, code, message) => ({ ok: false, status, code, message });
-const HOORBAAR = ['warmup', 'set', 'finale'];
+const HOORBAAR = ['pak', 'warmup', 'set', 'finale'];
 const AV_KEYS = ['body', 'skin', 'hair', 'shirt', 'head', 'headColor', 'held'];
 
 export function nieuw(key, datum) {
@@ -23,14 +23,13 @@ export function nieuw(key, datum) {
     eindigt: null, faseStart: null, faseDuur: null, fasePlan: 0, klok: 0, gestart: null,
     spelers: [], kaart: I.indeling(datum), cur: 'S', gelopen: ['S'], keuzes: [],
     slotBonus: 0, pot: 0, leider: null, dubbel: null, laatste: null,
-    muziek: { volgorde: [], gespeeld: [], wachtrij: [], huidig: null, start: null, quiz: null, speler: null, fragment: false },
+    muziek: { volgorde: [], gespeeld: [], wachtrij: [], blok: [], huidig: null, start: null, speler: null, fragment: false },
     ronde: null, stem: null, winkel: null, blok: null, anderen: [],
   };
 }
 
 const duur = (s, k) => (s.tempo === 'demo' ? I.DEMO : I.PLAN)[k];
 const speler = (s, id) => s.spelers.find(p => p.id === id);
-const punten = r => I.STAP_PUNTEN.slice(0, r.reeks).reduce((a, b) => a + b, 0) + r.extra;
 
 // Sluit de lopende fase af op tijdstip t en start de volgende. plan = seconden op de trainingsklok.
 function zetFase(s, fase, t, sec, plan = sec) {
@@ -47,24 +46,38 @@ function volgendLied(s, t) {
     n = m.volgorde.find(x => !m.gespeeld.includes(x));
   }
   m.huidig = n ?? null; m.start = t; m.fragment = false;
-  if (n != null) m.gespeeld.push(n);
+  if (n != null) { m.gespeeld.push(n); m.blok.push(n); }
 }
 
-function nieuweRonde(s, soort, lied) {
+const nieuwPer = () => ({ li: 0, qi: 0, reeks: 0, fout: false, beste: 0, at: null, pt: 0, mu: 0, klaar: false, volg: shuffle([0, 1, 2]), weg: null, vorig: null });
+// Een vragenronde over één of meer nummers. Per nummer: reeks tot de eerste fout, daarna 1 punt per goed antwoord.
+function nieuweRonde(s, soort, liedjes) {
   const per = {};
-  for (const p of s.spelers) per[p.id] = { reeks: 0, extra: 0, fout: false, qi: 0, klaar: false, at: null, volg: shuffle([0, 1, 2]), weg: null, vorig: null };
-  s.ronde = { soort, lied, per };
+  for (const p of s.spelers) per[p.id] = nieuwPer();
+  s.ronde = { soort, liedjes, per };
 }
 
 function scoreRonde(s, metWinnaar) {
   const per = s.ronde.per;
-  for (const p of s.spelers) { const r = per[p.id]; if (!r) continue; p.punten += punten(r); p.munten += I.MUNTEN_GOED * r.reeks + r.extra; }
+  for (const p of s.spelers) { const r = per[p.id]; if (!r) continue; p.punten += r.pt; p.munten += r.mu; }
   s.dubbel = null; s.laatste = null;
   if (metWinnaar) {
-    const beste = s.spelers.filter(p => per[p.id]?.reeks > 0).sort((a, b) => per[b.id].reeks - per[a.id].reeks || (per[a.id].at ?? Infinity) - (per[b.id].at ?? Infinity))[0];
-    if (beste) { beste.winst++; beste.munten += I.MUNTEN_WINST; s.leider = s.dubbel = beste.id; s.laatste = { winnaar: beste.id, reeks: per[beste.id].reeks }; }
+    // Langste reeks wint; bij gelijke reeks wie die het eerst haalde.
+    const beste = s.spelers.filter(p => per[p.id]?.beste > 0).sort((a, b) => per[b.id].beste - per[a.id].beste || per[a.id].at - per[b.id].at)[0];
+    if (beste) { beste.winst++; beste.munten += I.MUNTEN_WINST; s.leider = s.dubbel = beste.id; s.laatste = { winnaar: beste.id, reeks: per[beste.id].beste }; }
   }
   s.ronde = null;
+}
+
+// Iedereen die verbonden is, is klaar: de ronde stopt eerder; in de slotronde volgt meteen het volgende nummer.
+export function rondeCheck(s, now, online) {
+  if (!s.ronde || !['muziek', 'slot'].includes(s.fase)) return false;
+  let wie = s.spelers.filter(p => s.ronde.per[p.id]);
+  if (online) { const aan = wie.filter(p => online.has(p.id)); if (aan.length) wie = aan; }
+  if (!wie.length || !wie.every(p => s.ronde.per[p.id].klaar)) return false;
+  if (s.fase === 'slot' && (s.eindigt - now) / 1000 >= 5) { scoreRonde(s, false); startSlotLied(s, now); s.rev++; }
+  else einde(s, now);
+  return true;
 }
 
 // Telt de stemmen. De rondewinnaar telt dubbel; staat het dan nog gelijk, dan wint zijn keuze, anders het lot.
@@ -77,17 +90,19 @@ function tel(s) {
   return top.length > 1 && top.includes(dv) ? dv : top[rnd(top.length)];
 }
 
+// Na een stemming: 20 seconden om spullen te pakken, met het blok al in beeld. De muziek start meteen.
 function startBlok(s, t, soort, blok) {
-  s.blok = { soort, ...blok };
+  s.blok = { soort, ...blok, seg: I.segmenten(blok.r, blok.titel) };
   s.keuzes.push({ label: blok.keuze, w: blok.int });
   if (soort !== 'warmup') s.slotBonus += I.SLOT_PER_STAP * (blok.int - 1);
+  s.muziek.blok = [];
   volgendLied(s, t);
-  zetFase(s, soort, t, duur(s, soort), I.PLAN[soort]);
+  zetFase(s, 'pak', t, duur(s, 'pak'), soort === 'warmup' ? 0 : I.PLAN.pak);
 }
 
 function startSlotLied(s, t) {
   volgendLied(s, t); s.muziek.fragment = true;
-  nieuweRonde(s, 'slot', s.muziek.huidig);
+  nieuweRonde(s, 'slot', [s.muziek.huidig]);
 }
 
 // Loopt over de kaart tot de volgende stop: een winkel of een keuzepunt (muziekronde, daarna stemmen).
@@ -99,8 +114,9 @@ function stap(s, t) {
       if (I.soort(s.cur) === 'winkel') { s.winkel = { gekocht: {}, aanbod: {} }; zetFase(s, 'winkel', t, duur(s, 'winkel'), I.PLAN.winkel); return; }
       continue;
     }
-    const lied = s.muziek.quiz ?? s.muziek.huidig; s.muziek.quiz = null;
-    nieuweRonde(s, 'muziek', lied);
+    // De vragen gaan over alle nummers die in dit blok klonken, het laatste eerst.
+    const liedjes = [...new Set(s.muziek.blok)].reverse();
+    nieuweRonde(s, 'muziek', liedjes.length ? liedjes : [s.muziek.huidig ?? s.muziek.volgorde[0]]);
     zetFase(s, 'muziek', t, duur(s, 'muziek'), I.PLAN.muziek);
     return;
   }
@@ -111,12 +127,13 @@ function einde(s, t) {
   switch (s.fase) {
     case 'wstem': {
       const keuze = tel(s), w = I.WARMUPS.find(x => x.id === keuze); s.stem = null; s.gestart = t;
-      startBlok(s, t, 'warmup', { titel: w.label, werk: w.work, int: w.int, keuze: w.label });
+      startBlok(s, t, 'warmup', { titel: w.label, werk: w.work, int: w.int, keuze: w.label, mat: w.mat ?? '' });
       break;
     }
     case 'winkel':
       for (const [pid, lijst] of Object.entries(s.winkel.aanbod)) if (lijst?.length) s.muziek.wachtrij.push(lijst[0]);
       s.winkel = null; stap(s, t); break;
+    case 'pak': { const k = s.blok.soort; zetFase(s, k, t, duur(s, k), I.PLAN[k]); break; }
     case 'warmup': case 'set': stap(s, t); break;
     case 'muziek': {
       scoreRonde(s, true);
@@ -129,10 +146,10 @@ function einde(s, t) {
       const pick = tel(s); s.stem = null; s.cur = pick; s.gelopen.push(pick);
       if (I.soort(pick) === 'uitgang') {
         const f = s.kaart.exits[pick], F = I.FINALES[f];
-        startBlok(s, t, 'finale', { titel: F.name, werk: F.work, int: F.int, keuze: 'Finale ' + F.name, finale: f });
+        startBlok(s, t, 'finale', { titel: F.name, werk: F.work, int: F.int, keuze: 'Finale ' + F.name, finale: f, mat: F.mat, r: F.r });
       } else {
         const d = s.kaart.sets[pick];
-        startBlok(s, t, 'set', { titel: d.label.replace(' · ', ' + '), werk: d.work, int: d.int, keuze: d.label, k: d.k });
+        startBlok(s, t, 'set', { titel: d.label.replace(' · ', ' + '), werk: d.work, int: d.int, keuze: d.label, k: d.k, mat: d.mat, r: d.r });
       }
       break;
     }
@@ -171,13 +188,13 @@ export function join(s, { id, naam, av }) {
   const schoon = {};
   for (const k of AV_KEYS) if (typeof av?.[k] === 'string' && av[k].length <= 20) schoon[k] = av[k];
   s.spelers.push({ id, naam, av: schoon, punten: 0, winst: 0, munten: 0, items: { veto: 0, skip: 0, streep: 0 } });
-  if (s.ronde) s.ronde.per[id] = { reeks: 0, extra: 0, fout: false, qi: 0, klaar: false, at: null, volg: shuffle([0, 1, 2]), weg: null, vorig: null };
+  if (s.ronde) s.ronde.per[id] = nieuwPer();
   s.rev++;
   return { ok: true };
 }
 
 // Alle handelingen van een speler. a = { soort, ... }.
-export function act(s, pid, a, now) {
+export function act(s, pid, a, now, online) {
   const p = speler(s, pid);
   if (!p) return fout(403, 'geen_speler', 'Doe eerst mee.');
   const klaar = extra => { s.rev++; return { ok: true, ...extra }; };
@@ -202,31 +219,27 @@ export function act(s, pid, a, now) {
     case 'antwoord': {
       const r = s.ronde?.per[pid];
       if (!r) return fout(409, 'geen_ronde', 'Er loopt geen vragenronde.');
-      if (r.vorig && a.qi === r.vorig.qi) return { ok: true, ...r.vorig }; // herhaald verzoek: zelfde uitkomst
-      if (r.klaar || a.qi !== r.qi) return fout(409, 'vraag', 'Deze vraag is al voorbij.');
+      if (r.vorig && a.nr === r.vorig.nr) return { ok: true, ...r.vorig }; // herhaald verzoek: zelfde uitkomst
+      if (r.klaar || a.nr !== r.li * 8 + r.qi) return fout(409, 'vraag', 'Deze vraag is al voorbij.');
       if (![0, 1, 2].includes(a.keuze) || a.keuze === r.weg) return fout(400, 'keuze', 'Onbekende keuze.');
-      const goedOrig = BANK.get(s.ronde.lied).q[r.qi][2], goed = r.volg[a.keuze] === goedOrig, juist = r.volg.indexOf(goedOrig);
-      let pt = 0, mu = 0;
-      if (goed) { if (r.fout) { r.extra++; pt = mu = 1; } else { pt = I.STAP_PUNTEN[r.qi]; mu = I.MUNTEN_GOED; r.reeks++; if (r.reeks === 8) r.at = now; } }
-      else if (!r.fout) { r.fout = true; r.at = now; }
-      r.vorig = { qi: r.qi, goed, juist, pt, mu, eerste: !goed && r.extra === 0 && r.reeks === r.qi };
+      const goedOrig = BANK.get(s.ronde.liedjes[r.li]).q[r.qi][2], goed = r.volg[a.keuze] === goedOrig, juist = r.volg.indexOf(goedOrig);
+      let pt = 0, mu = 0; const eerste = !goed && !r.fout;
+      if (goed) { if (r.fout) pt = mu = 1; else { pt = I.STAP_PUNTEN[r.qi]; mu = I.MUNTEN_GOED; r.reeks++; if (r.reeks > r.beste) { r.beste = r.reeks; r.at = now; } } }
+      else r.fout = true;
+      r.pt += pt; r.mu += mu;
+      r.vorig = { nr: a.nr, goed, juist, pt, mu, eerste };
       r.qi++; r.weg = null; r.volg = shuffle([0, 1, 2]);
-      if (r.qi === 8) { r.klaar = true; r.at ??= now; }
+      if (r.qi === 8) { r.li++; r.qi = 0; r.reeks = 0; r.fout = false; if (r.li >= s.ronde.liedjes.length) r.klaar = true; }
       const uit = { ok: true, ...r.vorig };
       s.rev++;
-      // Iedereen klaar: de ronde stopt eerder; in de slotronde volgt meteen het volgende nummer.
-      if (s.spelers.every(x => s.ronde.per[x.id]?.klaar)) {
-        const rest = (s.eindigt - now) / 1000;
-        if (s.fase === 'slot' && rest >= 5) { scoreRonde(s, false); startSlotLied(s, now); }
-        else einde(s, now);
-      }
+      rondeCheck(s, now, online);
       return uit;
     }
     case 'streep': {
       const r = s.ronde?.per[pid];
       if (!r || r.klaar) return fout(409, 'geen_ronde', 'Er loopt geen vraag.');
       if (p.items.streep < 1 || r.weg != null) return fout(409, 'geen_streep', 'Je kunt nu niets wegstrepen.');
-      const goedOrig = BANK.get(s.ronde.lied).q[r.qi][2], fouten = [0, 1, 2].filter(i => r.volg[i] !== goedOrig);
+      const goedOrig = BANK.get(s.ronde.liedjes[r.li]).q[r.qi][2], fouten = [0, 1, 2].filter(i => r.volg[i] !== goedOrig);
       r.weg = fouten[rnd(fouten.length)]; p.items.streep--;
       return klaar({ weg: r.weg });
     }
@@ -252,8 +265,8 @@ export function act(s, pid, a, now) {
       if (!HOORBAAR.includes(s.fase)) return fout(409, 'geen_muziek', 'Dat kan alleen tijdens het oefenen.');
       if (p.items[a.soort] < 1) return fout(409, 'geen_item', 'Dat heb je niet.');
       p.items[a.soort]--;
-      // Overslaan: de vragen gaan toch over het overgeslagen nummer. Veto: het nummer is helemaal weg.
-      if (a.soort === 'skip') s.muziek.quiz = s.muziek.huidig; else if (s.muziek.quiz === s.muziek.huidig) s.muziek.quiz = null;
+      // Overslaan: het nummer telt nog mee in de vragen (dus een extra nummer met vragen). Veto: het nummer is helemaal weg.
+      if (a.soort === 'veto') s.muziek.blok = s.muziek.blok.filter(n => n !== s.muziek.huidig);
       volgendLied(s, now);
       return klaar();
     }
@@ -292,10 +305,10 @@ export function view(s, now, pid) {
     v.stem = { soort: s.stem.soort, opties: s.stem.opties.map(info), gestemd: Object.keys(s.stem.stemmen), mijn: ik ? s.stem.stemmen[ik] ?? null : null };
   }
   if (r) {
-    v.ronde = { soort: r.soort, wie: Object.fromEntries(s.spelers.filter(p => r.per[p.id]).map(p => { const x = r.per[p.id]; return [p.id, x.klaar ? { klaar: true, reeks: x.reeks, punten: punten(x) } : { klaar: false }]; })) };
+    v.ronde = { soort: r.soort, wie: Object.fromEntries(s.spelers.filter(p => r.per[p.id]).map(p => { const x = r.per[p.id]; return [p.id, x.klaar ? { klaar: true, reeks: x.beste, punten: x.pt } : { klaar: false }]; })), nummers: r.liedjes.length };
     if (mr) {
-      v.ronde.mijn = { reeks: mr.reeks, extra: mr.extra, fout: mr.fout, klaar: mr.klaar, punten: punten(mr), qi: mr.qi };
-      if (!mr.klaar) { const q = BANK.get(r.lied).q[mr.qi]; v.ronde.vraag = { qi: mr.qi, tekst: q[0], opties: mr.volg.map(i => q[1][i]), weg: mr.weg }; }
+      v.ronde.mijn = { reeks: mr.beste, fout: mr.fout, klaar: mr.klaar, punten: mr.pt };
+      if (!mr.klaar) { const q = BANK.get(r.liedjes[mr.li]).q[mr.qi]; v.ronde.vraag = { nr: mr.li * 8 + mr.qi, qi: mr.qi, li: mr.li, tekst: q[0], opties: mr.volg.map(i => q[1][i]), weg: mr.weg }; }
     }
   }
   if (s.winkel) {

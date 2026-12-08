@@ -485,3 +485,11 @@ body{margin:0}
 .liedjes button b{display:block;font-size:.9rem}.liedjes button span{font-size:.75rem;color:var(--tekst2)}
 .verbinding{position:absolute;left:50%;top:44px;transform:translateX(-50%);z-index:90;background:var(--st-rood);color:#fff;font-weight:700;font-size:.85rem;padding:4px 14px;border-radius:999px}
 .answers button.juist{outline:3px solid var(--succes);outline-offset:-3px}
+.nu{justify-self:stretch!important;display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:10px;background:#ffffff26;border-radius:16px;padding:8px 14px;text-align:left}
+.nu b{font-size:1.25rem;line-height:1.15}.nu i{font-style:normal;font-weight:700;font-size:2.2rem;line-height:1;color:var(--geel);font-variant-numeric:tabular-nums}
+.nu small{grid-column:1 / -1;font-size:.85rem;opacity:.9}
+.nu.rust{background:#ffffff0f;outline:2px dashed #ffffff66}.nu.rust i{color:#fff}
+.nu.pak{background:var(--geel);color:var(--nacht)}.nu.pak i{color:var(--nacht)}
+.workout:has(.nu:not([hidden])) .big{font-size:1.5rem;color:#fff;opacity:.85}
+.workout.pakken .bar,.workout.pakken #w-clock{display:none}
+.geluidknop{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:95;border:0;border-radius:999px;padding:16px 26px;font:inherit;font-weight:700;font-size:1.15rem;background:var(--st-oranje);color:var(--nacht);box-shadow:0 8px 30px #0006;cursor:pointer}

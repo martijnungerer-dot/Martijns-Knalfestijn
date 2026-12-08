@@ -73,6 +73,9 @@ export class Kamer {
     }
   }
 
+  // Spelers met een open verbinding. Een telefoon die weg is, houdt een vragenronde niet op.
+  online() { return new Set([...this.streams].map(st => st.viewerId).filter(Boolean)); }
+
   async tick() {
     if (spel.advance(this.state, this.now())) await this.commit();
   }
@@ -88,7 +91,7 @@ export class Kamer {
       let stream;
       const body = new ReadableStream({
         start: controller => { stream = { controller, viewerId }; this.streams.add(stream); this.push(stream); },
-        cancel: () => this.streams.delete(stream),
+        cancel: () => { this.streams.delete(stream); if (spel.rondeCheck(this.state, this.now(), this.online())) this.commit().catch(() => {}); },
       });
       return new Response(body, { headers: { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store' } });
     }
@@ -121,7 +124,7 @@ export class Kamer {
       return json(200, { ok: true, rev: s.rev }, setCookie(t));
     }
     if (action === 'act') {
-      const result = spel.act(this.state, viewerId, body, now);
+      const result = spel.act(this.state, viewerId, body, now, this.online());
       if (!result.ok) return json(result.status, result);
       this.record.actief = now;
       await this.commit();

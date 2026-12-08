@@ -22,12 +22,14 @@ Getest op 8 december:
 - Playwright, lokale Node-server: drie liggende iPhones spelen samen een hele proefronde; alle drie zien dezelfde uitslag, zonder scriptfouten.
 - Playwright, lokale Cloudflare-runtime (`wrangler dev`) met een nagemaakte R2-bucket: dezelfde ronde, met een boomboxtelefoon die muziekbestanden ophaalt.
 
+Bijgewerkt op 8 december (avond): 20 seconden "Pak je spullen" na elke stemming, wisselklok op het oefenscherm, muziekronde over alle nummers van het blok, een telefoon die weg is houdt de ronde niet meer op, de proefronde staat alleen op `/?proef`, het scherm blijft aan tijdens de training en de boomboxtelefoon krijgt een startknop als de telefoon het geluid tegenhoudt. `npm test`: 31 tests. Drie telefoons speelden opnieuw een hele proefronde zonder fouten.
+
 Nog niet gedaan of getest:
 - **Niet op Cloudflare gepubliceerd.** Martijn koppelt de repository in Cloudflare (zie README).
 - **Geluid op een echte telefoon en boombox is niet getest.** Vooral iPhone kan het automatisch starten van een volgend nummer tegenhouden.
 - De echte bucket is niet ingelezen: alleen de bestandsnamen uit Martijns schermafdrukken zijn tegen de koppeling gehouden.
-- Wisselklok en tijd om materiaal te pakken op het oefenscherm (wacht op Martijn), uitgebreider winkelaanbod, vergelijking met andere groepen op hetzelfde spelmoment.
-- Een telefoon die wegvalt, houdt een muziekronde op tot de tijd om is.
+- Uitgebreider winkelaanbod, vergelijking met andere groepen op hetzelfde spelmoment.
+- De speelversie in `ontwerp/` loopt nu achter op de echte app (geen pakfase, wisselklok of muziekronde over meerdere nummers).
 
 ### Speelversie (30 november, ontwerp op één telefoon)
 
