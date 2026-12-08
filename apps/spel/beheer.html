@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Knalfeest · muziek</title>
+<style>
+body{font:16px/1.45 Carlito,Calibri,Arial,sans-serif;margin:0;padding:20px;background:#FBF8F2;color:#0D3C48}
+main{max-width:760px;margin:0 auto}
+h1{margin:0 0 4px}p{margin:0 0 14px}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid #E9DED0;vertical-align:top}
+th{font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;color:#5c6b70}
+.ok{color:#2E7D4F;font-weight:700}.mis{color:#B3261E;font-weight:700}
+.kaart{background:#fff;border-radius:12px;padding:12px 16px;margin-bottom:14px}
+small{color:#5c6b70}
+</style>
+</head>
+<body>
+<main>
+  <h1>Muziek voor het Knalfeest</h1>
+  <p>Deze pagina laat zien welke nummers uit de vragenbank een muziekbestand hebben. Bestanden zet je in de bucket <b>martijns-knalfeest</b> in Cloudflare R2. De app koppelt ze aan de hand van de titel in de bestandsnaam.</p>
+  <div class="kaart" id="samenvatting" aria-live="polite">Laden…</div>
+  <table><thead><tr><th>Nummer</th><th>Artiest</th><th>Bestand</th></tr></thead><tbody id="rijen"></tbody></table>
+  <div class="kaart" id="overig" hidden style="margin-top:14px"></div>
+</main>
+<script>
+(async () => {
+  const sleutel = new URLSearchParams(location.search).get('sleutel');
+  const cel = (tr, tekst, cls) => { const td = document.createElement('td'); td.textContent = tekst; if (cls) td.className = cls; tr.appendChild(td); };
+  try {
+    const r = await fetch('/api/beheer/muziek' + (sleutel ? '?sleutel=' + encodeURIComponent(sleutel) : ''), { cache: 'no-store' });
+    if (r.status === 403) { document.getElementById('samenvatting').textContent = 'Deze pagina is afgeschermd. Open hem met de beheersleutel in het adres: /beheer.html?sleutel=…'; return; }
+    const d = await r.json(), mis = d.nummers.filter(n => !n.bestand);
+    document.getElementById('samenvatting').textContent = d.bucket === false ? 'Er is geen muziekbucket gekoppeld aan de app.' : mis.length ? `${d.nummers.length - mis.length} van ${d.nummers.length} nummers hebben een bestand. Er ontbreken er ${mis.length}.` : `Alle ${d.nummers.length} nummers hebben een bestand.`;
+    for (const n of d.nummers) { const tr = document.createElement('tr'); cel(tr, n.titel); cel(tr, n.artiest); cel(tr, n.bestand || 'ontbreekt', n.bestand ? 'ok' : 'mis'); document.getElementById('rijen').appendChild(tr); }
+    if (d.overig.length) { const o = document.getElementById('overig'); o.hidden = false; o.innerHTML = '<b>Bestanden zonder nummer</b><br><small></small>'; o.querySelector('small').textContent = d.overig.join(' · '); }
+  } catch { document.getElementById('samenvatting').textContent = 'De lijst kan nu niet worden opgehaald.'; }
+})();
+</script>
+</body>
+</html>

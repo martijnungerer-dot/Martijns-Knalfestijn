@@ -4,13 +4,15 @@
   "main": "apps/worker/worker.mjs",
   "compatibility_date": "2025-09-01",
   "assets": {
-    "directory": "apps/web",
+    "directory": "apps/spel",
     "binding": "ASSETS",
     "not_found_handling": "single-page-application",
     "run_worker_first": ["/api/*"]
   },
   "durable_objects": {
-    "bindings": [{ "name": "SESSIONS", "class_name": "SessionObject" }]
+    "bindings": [{ "name": "GROEPEN", "class_name": "GroepObject" }]
   },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["SessionObject"] }]
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["GroepObject"] }],
+  // Afgesloten bucket met de mp3's; de bestandsnamen worden op titel aan de vragenbank gekoppeld.
+  "r2_buckets": [{ "binding": "MUZIEK", "bucket_name": "martijns-knalfeest" }]
 }

@@ -13,9 +13,10 @@ Dit project is een mobiele spelhost voor een zelfstandig begeleide training van 
 - `scripts/offline-runtime.js` zorgt voor lokale demo-opslag en pictogrammen.
 - De demo simuleert medespelers en gebruikt timers van 10, 5 en 8 seconden. Dit is geen server of echte groepssessie.
 - `tests/flow.test.cjs` controleert prototypegedrag met een gesimuleerde klok. Het zijn geen browser-, audio- of samenspeltests.
-- Gedeelde ronde: `packages/game/engine.mjs` (spelregels, krijgt tijd als invoer), `apps/server/room.mjs` (één sessie: Fetch-verzoeken, SSE, opslaan na elke wijziging), `apps/server/app.mjs` (lokale Node-server rond de kamers), `apps/worker/worker.mjs` (Cloudflare Worker; elke sessie een Durable Object met opslag en wekker), `apps/web/` (telefoonpagina zonder bouwstap) en `content/examples/ronde.json` (fictieve voorbeeldinhoud).
-- Hosting is Cloudflare Workers + Durable Objects (`wrangler.jsonc`), gekozen door Martijn. Dit vervangt Fastify/SQLite-op-schijf uit `ARCHITECTUUR.md`. React is nog niet ingevoerd. Spelregels en kamer blijven platformonafhankelijk; zet Cloudflare-specifieke code alleen in `apps/worker/`.
-- `tests/integration/` start de echte Node-server met een nagemaakte klok en speelt met meerdere deelnemers via HTTP, inclusief herstart met dezelfde opslag.
+- **De echte app (meerdere telefoons):** `packages/game/inhoud.mjs` (tijden, sets, finales, winkel, kaartindeling) en `packages/game/spel.mjs` (spelregels, krijgen de tijd als invoer), `apps/server/kamer.mjs` (één groep: Fetch-verzoeken, SSE, opslaan na elke wijziging), `apps/server/spelserver.mjs` (lokale Node-server), `apps/server/muziek.mjs` (koppelt mp3's aan de vragenbank op titel), `apps/worker/worker.mjs` (Cloudflare Worker; elke groep een Durable Object, muziek uit R2) en `apps/spel/` (telefoonpagina zonder bouwstap: `basis.js` is het tekenwerk uit de speelversie, `spel.js` volgt de server; `beheer.html` toont welke nummers een bestand hebben).
+- Verouderd, alleen nog voor de oude tests: `packages/game/engine.mjs`, `apps/server/room.mjs`, `apps/server/app.mjs`, `apps/web/` en `content/examples/ronde.json` (mijlpaal 1, één puzzelronde). Niet op voortbouwen.
+- Hosting is Cloudflare Workers + Durable Objects + R2 (`wrangler.jsonc`), gekozen door Martijn. Dit vervangt Fastify/SQLite-op-schijf uit `ARCHITECTUUR.md`. React is niet ingevoerd. Spelregels en kamer blijven platformonafhankelijk; zet Cloudflare-specifieke code alleen in `apps/worker/`. De muziek staat in de R2-bucket `martijns-knalfeest`, nooit in deze repository.
+- `tests/integration/spel.test.mjs` speelt de nieuwe spelregels door met een nagemaakte klok en test de server via HTTP. De overige bestanden in `tests/integration/` horen bij de verouderde mijlpaal 1.
 - `ontwerp/speelversie.html` is het actuele, met Martijn uitgewerkte spelontwerp op één telefoon (nagespeelde medespelers, geen server). Het is de referentie voor spelverloop, schermindeling en teksten bij de volgende bouwstap. `ontwerp/uitleg.html` is de doorklikuitleg voor deelnemers op de laptop.
 - `content/muziekvragen.json`: vragenbank voor de muziekronde, 40 nummers met elk 8 vragen (concept, nog te beoordelen door Martijn). Geen audiobestanden in deze repository.
 - De huisstijl staat in de skill `.claude/skills/schouten-techniek-huisstijl`.
@@ -48,7 +49,7 @@ De scripts hebben Node.js 22 of nieuwer nodig. Alleen `npm run worker` en `npm r
 npm run build
 npm test
 npm run dev     # prototype op poort 4173
-npm start       # gedeelde-rondeserver op poort 3000 (PORT, HOST, ADMIN_KEY optioneel)
+npm start       # Knalfeest-server op poort 3000 (PORT, HOST, MUZIEK_DIR optioneel)
 npm run worker  # dezelfde app in de lokale Cloudflare-runtime op poort 8787
 npm run deploy  # publiceren naar Cloudflare (vereist inloggen bij Cloudflare)
 ```

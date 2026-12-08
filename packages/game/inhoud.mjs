@@ -1,0 +1,94 @@
+// Vaste inhoud van het Knalfeest: tijden, sets, finales, warming-ups, winkel en de kaart.
+// Gebruikt door de server (spelregels) en, via de toestand die de server stuurt, door de telefoons.
+
+export const PLAN = { wstem: 30, warmup: 240, muziek: 90, stem: 15, winkel: 30, set: 300, finale: 1200, dank: 6 };
+export const DEMO = { wstem: 12, warmup: 15, muziek: 40, stem: 12, winkel: 10, set: 20, finale: 25, dank: 4 };
+export const SLOT_BASIS = 120;          // slotronde: 2 minuten …
+export const SLOT_PER_STAP = 20;        // … plus 20 s per stap zwaarder
+export const SLOT_MUNTEN_PP = 5;        // groepspot: per 5 munten per speler 20 s
+export const SLOT_KOOP_MAX = 3;         // hooguit 1 minuut gekocht
+export const STAP_PUNTEN = [1, 1, 1, 2, 2, 2, 3, 3];
+export const MUNTEN_GOED = 2;
+export const MUNTEN_WINST = 5;
+export const DUBBEL = 2;
+export const MAX_ZWAARTE = 1 + 2 + 4 + 4 + 4; // warming-up + zwaarste set per ronde + zwaarste finale
+
+export const ZWAARTE = ['Licht', 'Middelzwaar', 'Zwaar', 'Heel zwaar'];
+
+export const WARMUPS = [
+  { id: 'kb', label: 'Kettlebell-warming-up', int: 1, work: "Swings, halo's en goblet squats om op te bouwen" },
+  { id: 'wac', label: 'WAC', int: 1, work: 'De WAC, zoals je hem kent' },
+  { id: 'mix', label: 'Joggen · huppelen · de beer', int: 1, work: 'Inlopen, huppelen en bear crawls' },
+];
+
+const OMENOM = 'om en om · 55 s werk, 5 s wissel';
+// Twaalf sets van 5 minuten: per ronde vier. t = soort, voor de indeling van de kaart.
+export const SETS = {
+  1: [
+    { k: 's1', t: 'stang', mat: 'Stang', label: 'Squat · Bent-over row', work: 'EMOM · ' + OMENOM, int: 1 },
+    { k: 's2', t: 'kb', mat: 'Kettlebell', label: 'Swing · Push press', work: 'EMOM · om en om · elk 1 minuut', int: 1 },
+    { k: 's3', t: 'vloer', mat: 'Lichaamsgewicht', label: 'Reverse lunge · Push-up', work: 'AMRAP · 20 – 10', int: 1 },
+    { k: 's10', t: 'stang', mat: 'Stang', label: 'Romanian deadlift · Push press', work: 'EMOM · elke minuut 8 + 6', int: 2 },
+  ],
+  2: [
+    { k: 's4', t: 'stang', mat: 'Stang', label: 'Lunge · Overhead press', work: 'AMRAP · 20 – 10', int: 2 },
+    { k: 's5', t: 'kb', mat: 'Kettlebell', label: 'Goblet squat · Push press', work: 'EMOM · ' + OMENOM, int: 1 },
+    { k: 's6', t: 'vloer', mat: 'Bankje', label: 'Step-up · Mountain climber', work: 'Tabata · 10 × 20 s werk, 10 s rust', int: 4 },
+    { k: 's12', t: 'spring', mat: 'Lichaamsgewicht', label: 'Schaatssprongen · Plank shoulder taps', work: 'Ladder · 20 – 16 – 12 – 8 – 4', int: 3 },
+  ],
+  3: [
+    { k: 's7', t: 'spring', mat: 'Lichaamsgewicht', label: 'Wisselsprongen · De beer', work: 'Tabata · 10 × 20 s werk, 10 s rust', int: 4 },
+    { k: 's8', t: 'kb', mat: 'Kettlebell', label: 'Kettlebell lopen · Kettlebell lopen op de borst', work: 'Continu · ' + OMENOM, int: 3 },
+    { k: 's9', t: 'spring', mat: 'Lichaamsgewicht', label: 'Squat jump · Burpee', work: 'AMRAP · 8 – 8', int: 4 },
+    { k: 's11', t: 'kb', mat: 'Kettlebell', label: 'Kettlebell-deadlift · Clean + row', work: 'AMRAP · 10 deadlifts · 5 cleans en 5 rows per arm', int: 3 },
+  ],
+};
+
+export const FINALES = {
+  F1: { int: 4, name: 'Onder spanning', icon: 'O', color: '#c46a5a', mat: 'Stang', work: '3 rondes van 4 × 100 s · 10 × squat, press, curl, Romanian deadlift · 5 s omlaag, 5 s omhoog' },
+  F2: { int: 3, name: 'Kettlebellknaller', icon: 'K', color: '#f3c649', mat: 'Kettlebell', work: 'AMRAP · 5 swings · 5 cleans · 5 racked reverse lunges · 5 push press · alles links en rechts' },
+  F3: { int: 3, name: 'De springfabriek', icon: 'S', color: '#7fb5d8', mat: 'Lichaamsgewicht', work: '4 rondes · 40 s werk, 20 s rust · 1 min rust na elke ronde · wisselsprongen, plank shoulder taps, schaatssprongen, mountain climbers' },
+  F4: { int: 2, name: 'De vloer is van jou', icon: 'V', color: '#a6cf45', mat: 'Lichaamsgewicht', work: 'AMRAP · ladder · squat, push-up, reverse lunge, sit-up · 2 – 4 – 6 – 8 – 10 en terug' },
+};
+
+export const WINKEL = [
+  { id: 'song', naam: 'Nummer kiezen', prijs: 10 },
+  { id: 'hat', naam: 'Oranje pet', prijs: 5 },
+  { id: 'veto', naam: 'Veto op een nummer', prijs: 15 },
+  { id: 'streep', naam: 'Fout antwoord wegstrepen', prijs: 5 },
+  { id: 'skip', naam: 'Overslaan', prijs: 10 },
+];
+
+export const GROEPEN = ['De Vrolijke Vogels', 'De Brullende Beren', 'De Kettlekoningen', 'De Squatsquad', 'De Burpeebazen', 'De Moersleutelmeppers', 'De Roeiende Reigers', 'De Zweetdruppels', 'De Plankenkoorts', 'De Knalpotten', 'De Dansende Dumbbells', 'De Sjouwende Schildpadden'];
+
+const hash = t => { let h = 0; for (const c of t) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
+export const groepsnaam = key => GROEPEN[hash(key) % GROEPEN.length];
+
+// Ladder: ronde 1 vier keuzes; daarna rechtdoor of schuin naar de rij ernaast; finale: eigen rij of de rij ernaast.
+const NB2 = { 1: 2, 2: 1, 3: 4, 4: 3 }, NB3 = { 1: 2, 2: 3, 3: 2, 4: 3 }, NBF = { 1: 2, 2: 1, 3: 4, 4: 3 };
+export const NEXT = { S: ['G1'], G1: ['A1', 'A2', 'A3', 'A4'] };
+for (let r = 1; r <= 4; r++) {
+  NEXT['A' + r] = ['W1' + r]; NEXT['W1' + r] = ['Q2' + r]; NEXT['Q2' + r] = ['B' + r, 'B' + NB2[r]].sort();
+  NEXT['B' + r] = ['Q3' + r]; NEXT['Q3' + r] = ['C' + r, 'C' + NB3[r]].sort();
+  NEXT['C' + r] = ['W2' + r]; NEXT['W2' + r] = ['L' + r]; NEXT['L' + r] = ['E' + r, 'E' + NBF[r]].sort();
+}
+export const soort = id => id[0] === 'W' ? 'winkel' : id[0] === 'E' ? 'uitgang' : 'ABC'.includes(id[0]) ? 'set' : 'punt';
+
+// Elke dag een andere indeling. Springsets in ronde 3 komen nooit uit bij De springfabriek,
+// kettlebellsets in ronde 3 nooit bij de Kettlebellknaller; de springset van ronde 2 kan alleen door naar kettlebell.
+export function indeling(seed) {
+  let h = hash(seed);
+  const r = () => (h = (h * 1664525 + 1013904223) >>> 0) / 4294967296;
+  const sh = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const sets = {}, exits = {};
+  const top = r() < .5, A = top ? [1, 2] : [3, 4], B = top ? [3, 4] : [1, 2], buitenA = top ? 1 : 4, buitenB = top ? 4 : 1;
+  sh(['F1', 'F2']).forEach((f, i) => { exits['E' + A[i]] = f; });
+  sh(['F3', 'F4']).forEach((f, i) => { exits['E' + B[i]] = f; });
+  sh(SETS[3].filter(d => d.t === 'spring')).forEach((d, i) => { sets['C' + A[i]] = d; });
+  sh(SETS[3].filter(d => d.t === 'kb')).forEach((d, i) => { sets['C' + B[i]] = d; });
+  const by = t => SETS[2].find(d => d.t === t);
+  sets['B' + buitenB] = by('spring'); sets['B' + buitenA] = by('vloer');
+  sh([by('stang'), by('kb')]).forEach((d, i) => { sets['B' + [2, 3][i]] = d; });
+  sh(SETS[1]).forEach((d, i) => { sets['A' + (i + 1)] = d; });
+  return { sets, exits };
+}

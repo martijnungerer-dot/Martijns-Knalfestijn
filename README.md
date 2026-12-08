@@ -63,13 +63,15 @@ De gedeelde ronde draait lokaal met `npm start` (Node, poort 3000) of `npm run w
 
 ## Publiceren op Cloudflare
 
-De gedeelde app draait als Cloudflare Worker: de pagina's als statische bestanden, elke sessie in een eigen Durable Object met opslag en een wekker voor de deadlines. Instellingen staan in `wrangler.jsonc`.
+De app draait als Cloudflare Worker: de telefoonpagina (`apps/spel/`) als statische bestanden, elke groep in een eigen Durable Object met opslag en een wekker, en de muziek uit de afgesloten R2-bucket `martijns-knalfeest`. Instellingen staan in `wrangler.jsonc`.
 
-1. Cloudflare-dashboard → **Workers & Pages** → **Create** → **Import a repository** → kies `Martijns-Knalfestijn`.
-2. Build command leeg laten; deploy command: `npx wrangler deploy`.
-3. Na de deploy staat de app op `https://martijns-knalfestijn.<jouw-subdomein>.workers.dev`. Elke push naar `main` publiceert opnieuw.
+1. Zet de mp3's in de R2-bucket `martijns-knalfeest` (zelfde Cloudflare-account). Bestandsnamen mogen blijven zoals ze zijn, zolang de titel erin staat.
+2. Cloudflare-dashboard → **Workers & Pages** → **Create** → **Import a repository** → kies `Martijns-Knalfestijn` en de branch die je wilt publiceren.
+3. Build command leeg laten; deploy command: `npx wrangler deploy`.
+4. Na de deploy staat de app op `https://martijns-knalfestijn.<jouw-subdomein>.workers.dev`. Elke push naar die branch publiceert opnieuw.
+5. Open `/beheer.html` om te zien of alle nummers een bestand hebben. Wil je die pagina afschermen, zet dan in de Worker-instellingen een geheim `BEHEER_SLEUTEL` en open `/beheer.html?sleutel=…`.
 
-Zet daarna in de Worker-instellingen een geheim `ADMIN_KEY` (Settings → Variables and Secrets, type Secret). Dan vraagt de beginpagina die sleutel bij "Nieuwe sessie" en kan niet iedereen met de link sessies aanmaken. Starten kan altijd alleen de maker van de sessie.
+Lokaal proberen: `npm start` (Node, poort 3000; `MUZIEK_DIR=/pad/naar/mp3s` voor geluid) of `npm run worker` (Cloudflare-runtime, poort 8787).
 
 Bewerk eerst `src/prototype.html` en maak daarna de export opnieuw. `index.html` wordt bij het bouwen overschreven. De lokale server toont alleen de export op `http://127.0.0.1:4173`.
 
