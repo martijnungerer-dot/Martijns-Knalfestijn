@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0D3C48">
+<title>Martijns Knalfeest</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Carlito:wght@400;700&display=swap">
+<link rel="stylesheet" href="/style.css">
+<style>[hidden]{display:none!important}</style>
+</head>
+<body>
+
+<div class="wrap">
+  <div class="phone" id="phone">
+    <div class="hud">
+    <div class="hdr">
+      <div class="brand"><b id="grp"></b></div>
+      <div class="rank" id="rank" aria-label="Ranglijst op totaalpunten"></div>
+      <span class="status sr" id="status" aria-live="polite"></span>
+      <div class="gscore" id="gscore" aria-label="Groepspunten"><span class="ons" title="Gemiddeld per speler, jullie groep"></span><span class="best" title="Gemiddeld per speler, beste andere groep"></span></div><span class="zone" id="zone" hidden></span><span class="coins" id="coins">● 0</span>
+      <div class="hour"><b id="hour">00:00</b></div>
+      <button type="button" class="icon" id="pause" aria-label="Pauze" aria-pressed="false">⏸</button>
+      <button type="button" class="icon" id="info" aria-label="Spelregels">ⓘ</button>
+    </div>
+    <div class="hourbar"><i id="hourbar"></i></div>
+    </div>
+    <div class="mapbox">
+      <div class="viewport" id="vp" aria-label="Spelkaart, veeg naar rechts"><div class="scaler" id="scaler"><div class="world" id="world"></div></div></div>
+      <div class="badges" id="badges" aria-label="Finales"></div>
+    </div>
+    <div class="panel" id="panel" hidden>
+      <div class="ctx" id="p-ctx"></div>
+      <div class="ptop"><span id="p-over"></span><b id="p-clock"></b><div class="voted" id="p-voted"></div><div class="picks" aria-label="Gekozen intensiteit"></div></div>
+      <h2 id="p-title"></h2><p id="p-text"></p>
+      <div class="opts" id="p-opts"></div>
+      <div class="tiers" id="p-tiers"></div>
+      <button type="button" class="pbtn" id="p-close">Terug naar de kaart</button>
+    </div>
+    <div class="trail">
+      <div class="trail-head" hidden><span id="total"></span></div>
+      <div class="chips" id="chips"></div>
+    </div>
+    <div class="toast" id="toast" hidden></div>
+    <div class="verbinding" id="verbinding" hidden>Verbinding herstellen…</div>
+    <button type="button" class="geluidknop" id="geluidknop" hidden>🔊 Tik om de muziek te starten</button>
+    <div class="pauzelabel" id="pauzelabel" hidden>Gepauzeerd</div>
+    <div class="rotate" id="rotate"><div><b>Draai je telefoon</b><button type="button" class="pbtn" id="rotate-ok">Toch zo verder</button></div></div>
+
+    <section class="full puzzle" id="puzzle" hidden aria-labelledby="pz-q">
+      <div class="ctx" id="pz-ctx"><b>♫</b><span>Muziekronde</span></div>
+      <div class="ftop"><span id="pz-kind">MINUUTPUZZEL</span><b id="pz-clock"></b><div class="who" id="pz-who"></div><div class="picks" aria-label="Gekozen intensiteit"></div></div>
+      <h2 id="pz-q"></h2>
+      <div class="answers" id="pz-ans"></div>
+      <button type="button" class="go" id="pz-submit" hidden>Controleer</button>
+      <p class="pnote" id="pz-note" aria-live="polite"></p>
+      <span class="fbmark" id="pz-mark" hidden></span>
+      <p class="small" id="pz-foot" hidden></p>
+    </section>
+
+    <section class="full workout" id="workout" hidden aria-labelledby="w-title">
+      <span id="w-kind" hidden></span><span id="w-mode" hidden></span>
+      <h2 id="w-title"></h2>
+      <div class="work" id="w-work"></div>
+      <div class="nu" id="w-nu" hidden></div>
+      <div class="big" id="w-clock"></div>
+      <div class="bar"><i id="w-bar"></i></div>
+      <div class="extra" id="w-extra"></div>
+      <div class="crew" id="w-crew" aria-hidden="true"></div>
+      <div class="uitleg" id="w-uitleg" hidden><div class="fig" id="u-fig"></div><div><h3 id="u-naam"></h3><p id="u-tekst"></p><button type="button" class="wbtn" id="u-dicht">Sluiten</button></div></div>
+      <div class="wbtns" id="w-btns"></div>
+    </section>
+
+    <section class="full start" id="start" aria-labelledby="st-title">
+      <h1 id="st-title">Maak je poppetje</h1>
+      <label for="st-name">Schermnaam<input type="text" id="st-name" maxlength="16" value="" placeholder="Je naam" autocomplete="nickname"></label>
+      <div class="group-row">
+        <div><b id="st-time-label">Groepstijd</b> <span class="small" id="st-auto"></span><button type="button" class="time-btn" id="st-time" aria-expanded="false" aria-controls="st-cloud" aria-describedby="st-time-label">Kies je moment <span>▾</span></button></div>
+        <div class="cloud" id="st-cloud" hidden role="dialog" aria-label="Kies een groepstijd">
+          <h3>Wanneer train je?</h3>
+          <div id="st-days"></div>
+          <button type="button" class="pbtn" id="st-cloud-close">Klaar</button>
+        </div>
+        <div class="groepkaart" id="st-groep" hidden><span class="small">Jullie groep</span><b id="st-groepnaam"></b></div>
+      </div>
+      <div class="maker">
+        <div class="preview" id="st-preview" aria-label="Voorbeeld van je poppetje"></div>
+        <div style="display:grid;gap:8px;min-width:0">
+          <div class="tabs" id="st-tabs" role="group" aria-label="Wat wil je aanpassen?"></div>
+          <div class="choices" id="st-choices"></div>
+        </div>
+      </div>
+      <p class="st-fout" id="st-fout" role="alert" hidden></p>
+      <button type="button" class="go" id="st-go">Doe mee</button>
+      
+    </section>
+
+    <section class="full dank" id="dank" hidden><h2>Bedankt dat je meedeed aan dit Knalfestijn van Martijn!</h2></section>
+    <section class="full finish" id="finish" hidden aria-labelledby="fi-title">
+      <div class="feest" id="fi-feest" aria-hidden="true"></div>
+      <div class="ftop"><span id="fi-group"></span><b id="fi-clock">50:00</b></div>
+      <div class="fi-links"><h2 id="fi-title"></h2><div class="podium" id="fi-podium"></div><ol id="fi-rank" start="4"></ol></div>
+      <div class="klassement"><b id="fi-kl-title">Groepen</b><div class="kl-kop"><span></span><span>punten p.p.</span><span>zwaarte</span></div><div id="fi-kl"></div>
+        <button type="button" class="go" id="fi-again">Nog een keer</button></div>
+      <ol id="fi-trail" hidden></ol>
+    </section>
+  </div>
+
+
+</div>
+
+<script src="/basis.js"></script>
+<script src="/spel.js"></script>
+</body>
+</html>

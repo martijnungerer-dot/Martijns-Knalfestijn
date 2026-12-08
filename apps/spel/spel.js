@@ -1,0 +1,357 @@
+// Het spelverloop op de telefoon: meedoen, de toestand van de server volgen en die tonen.
+// De server (packages/game/spel.mjs) bepaalt fase, klok, vragen en uitslag; dit bestand tekent en stuurt handelingen in.
+'use strict';
+
+let S = null;            // laatste toestand van de server
+let KEY = null;          // sleutel van de groep (datum + tijdslot)
+let offset = 0;          // servertijd − telefoontijd
+let bron = null;         // EventSource
+let getekend = '';       // welke fase/inhoud nu op het scherm staat
+let wachtTot = 0;        // na een antwoord: even de uitslag laten staan
+let klaarGetoond = false;
+const PROEF = new URLSearchParams(location.search).has('proef'); // de snelle proefronde is alleen zichtbaar via …/?proef
+let tapVote = null;      // tikken op de kaart telt als stem zolang er gestemd wordt
+const nu = () => Date.now() + offset;
+const api = (pad, body) => fetch(`/api/groep/${KEY}/${pad}`, body === undefined ? { cache: 'no-store' } : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(async r => ({ status: r.status, ...(await r.json().catch(() => ({}))) }));
+const doe = (soort, extra = {}) => api('act', { soort, ...extra }).then(r => { if (!r.ok && r.message) toast(r.message); return r; }).catch(() => ({ ok: false }));
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const naamVan = id => { const p = S.spelers.find(x => x.id === id); return !p ? '' : p.id === S.ik ? 'Jij' : p.naam; };
+
+// ---------- Bovenbalk ----------
+function renderPeople() {
+  $('rank').innerHTML = '';
+  ranked().forEach(p => { const d = el('div', p.id === 'me' ? 'me' : ''); d.innerHTML = avatarSVG(p.av, 18) + `<span></span><b>${p.points}</b>`; d.querySelector('span').textContent = p.name; $('rank').appendChild(d); });
+  const order = leader ? [players.find(p => p.sid === leader), ...ranked().filter(p => p.sid !== leader)].filter(Boolean) : ranked();
+  party.innerHTML = ''; order.forEach((p, i) => { const w = el('div', 'walker'); w.innerHTML = avatarSVG(p.av, 44) + (i === 0 && leader ? '<b>★</b>' : ''); party.appendChild(w); });
+  const ik = players.find(p => p.id === 'me');
+  $('coins').textContent = '● ' + (ik ? ik.coins : 0);
+  const nl = x => x.toFixed(1).replace('.', ',');
+  const gem = players.length ? players.reduce((a, p) => a + p.points, 0) / players.length : 0;
+  $('gscore').querySelector('.ons').textContent = 'Wij ' + nl(gem);
+  // Beste andere groep: alleen groepen van minstens drie spelers tellen mee
+  const beste = (S?.anderen || []).filter(g => g.n >= 3).sort((a, b) => b.pts - a.pts)[0], b = $('gscore').querySelector('.best');
+  b.hidden = !beste;
+  if (beste) { b.textContent = '🏆 ' + beste.naam; b.appendChild(el('b', '', nl(beste.pts))); }
+}
+
+// ---------- Kaart van vandaag ----------
+let kaartVan = '';
+function zetKaart(v) {
+  const sig = JSON.stringify([v.kaart.sets, v.kaart.exits]);
+  if (sig === kaartVan) return; kaartVan = sig;
+  for (const [id, d] of Object.entries(v.kaart.sets)) { Object.assign(N[id], d); btn[id].querySelector('span').textContent = d.label; }
+  for (const [e, f] of Object.entries(v.kaart.exits)) { EXIT[e] = f; Object.assign(F[f], v.kaart.finales[f]); F[f].y = [70, 190, 310, 430][+e[1] - 1]; }
+  fit();
+}
+
+// ---------- Klok ----------
+const fractie = () => S && S.faseDuur ? Math.min(1, Math.max(0, (nu() - S.faseStart) / (S.faseDuur * 1000))) : 0;
+// Resterende tijd van de fase, in de seconden van de echte training (in demotempo loopt die sneller).
+const rest = () => !S || !S.eindigt ? 0 : Math.max(0, (S.eindigt - nu()) / 1000) * (S.fasePlan ? S.fasePlan / S.faseDuur : 1);
+const totaal = () => S && S.faseDuur ? (S.fasePlan || S.faseDuur) : 1;
+function tik() {
+  if (!S) return;
+  const s = Math.round(S.klok + fractie() * S.fasePlan);
+  $('hour').textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+  $('hourbar').style.width = Math.min(100, s / 3000 * 100) + '%';
+  const r = rest(), t = totaal();
+  if (['wstem', 'stem', 'winkel'].includes(S.fase)) { $('p-clock').textContent = fmt(r); countdown($('panel'), r, t); }
+  if (['muziek', 'slot'].includes(S.fase)) { $('pz-clock').textContent = fmt(r); countdown($('puzzle'), r, t); if (!$('panel').hidden) { $('p-clock').textContent = fmt(r); countdown($('panel'), r, t); } }
+  if (['pak', 'warmup', 'set', 'finale'].includes(S.fase)) { $('w-clock').textContent = fmt(r); $('w-bar').style.width = Math.max(0, 100 - fractie() * 100) + '%'; wissel(); }
+}
+setInterval(tik, 200);
+
+// Wisselklok: wat de groep nu doet, hoe lang nog, en wat er daarna komt.
+let segNu = -1;
+function wissel() {
+  const nuEl = $('w-nu'), seg = S.blok?.seg || [];
+  if (S.fase === 'pak') { nuEl.hidden = false; nuEl.className = 'nu pak'; nuEl.innerHTML = '<b></b><i></i><small></small>'; nuEl.querySelector('b').textContent = 'Pak je spullen'; nuEl.querySelector('i').textContent = fmt(rest()); nuEl.querySelector('small').textContent = S.blok.mat ? 'Nodig: ' + S.blok.mat.toLowerCase() : 'Zoek een plek'; segNu = -1; return; }
+  if (!seg.length) { nuEl.hidden = true; return; }
+  let t = fractie() * S.fasePlan, i = 0;
+  while (i < seg.length - 1 && t >= seg[i][1]) { t -= seg[i][1]; i++; }
+  const [tekst, sec, rust] = seg[i], hierna = seg.slice(i + 1).find(x => x[0] !== tekst && !(rust && x[2]));
+  nuEl.hidden = false; nuEl.className = 'nu' + (rust ? ' rust' : '');
+  nuEl.innerHTML = '<b></b><i></i><small></small>'; nuEl.querySelector('b').textContent = tekst; nuEl.querySelector('i').textContent = fmt(sec - t);
+  nuEl.querySelector('small').textContent = hierna ? 'hierna: ' + hierna[0] : '';
+  if (i !== segNu) { if (segNu !== -1) piep(rust ? 440 : 880); segNu = i; }
+}
+// Een korte toon bij elke wissel, alleen op de telefoon die de muziek speelt; de andere telefoons trillen.
+function piep(freq) {
+  try { if (navigator.vibrate) navigator.vibrate(120); } catch {}
+  if (!S?.muziek.ikSpeel) return;
+  try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime; o.frequency.value = freq; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.5, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + .45); o.connect(g).connect(actx.destination); o.start(t); o.stop(t + .5); } catch {}
+}
+
+// ---------- Fases ----------
+function verberg(...ids) { ids.forEach(id => { $(id).hidden = true; }); }
+
+function toonLobby(v) {
+  verberg('puzzle', 'workout', 'dank', 'finish');
+  panel('', '', '', { close: false, kind: 'training' });
+  $('p-ctx').firstChild.textContent = '▶'; $('p-ctx').lastChild.textContent = 'Klaar voor de start';
+  const box = el('div', 'lobby'), wie = el('div', 'wie');
+  v.spelers.forEach(p => { const s = el('span'); s.innerHTML = avatarSVG(p.av, 26); s.appendChild(document.createTextNode(p.id === v.ik ? p.naam + ' (jij)' : p.naam)); wie.appendChild(s); });
+  box.appendChild(wie);
+  const rij1 = el('div', 'rij');
+  const bb = el('button', '', v.muziek.ikSpeel ? '🔊 Deze telefoon speelt de muziek' : '🔈 Deze telefoon op de boombox'); bb.type = 'button'; bb.setAttribute('aria-pressed', String(v.muziek.ikSpeel));
+  bb.addEventListener('click', () => { if (!v.muziek.ikSpeel) ontgrendelGeluid(); blijfWakker(); doe('boombox', { aan: !v.muziek.ikSpeel }); });
+  rij1.appendChild(bb);
+  rij1.appendChild(el('small', '', v.muziek.speler ? (v.muziek.ikSpeel ? 'Koppel deze telefoon aan de boombox.' : 'Muziek via de telefoon van ' + naamVan(v.muziek.speler) + '.') : 'Nog geen telefoon speelt de muziek.'));
+  box.appendChild(rij1);
+  const rij2 = el('div', 'rij');
+  if (PROEF) [['echt', 'Echte tijden'], ['demo', 'Snelle proefronde']].forEach(([m, l]) => { const b = el('button', '', l); b.type = 'button'; b.setAttribute('aria-pressed', String(mode === m)); b.addEventListener('click', () => { mode = m; getekend = ''; teken(); }); rij2.appendChild(b); });
+  const st = el('button', 'start', 'Start'); st.type = 'button'; st.addEventListener('click', () => { st.disabled = true; doe('start', { tempo: mode }); });
+  rij2.appendChild(st);
+  box.appendChild(rij2);
+  $('p-opts').appendChild(box);
+}
+
+function toonStem(v) {
+  verberg('puzzle', 'workout', 'dank', 'finish');
+  const st = v.stem, dubbel = v.dubbel, ikDubbel = dubbel && dubbel === v.ik;
+  panel(ikDubbel ? '★ dubbele stem' : dubbel ? '★ ' + naamVan(dubbel) : '', '', '', { close: false, kind: 'training' });
+  const box = $('p-opts');
+  st.opties.forEach(o => {
+    const b = el('button', 'opt'); b.type = 'button'; b.setAttribute('aria-pressed', String(st.mijn === o.id));
+    const sleutel = st.soort === 'finale' ? o.f : o.k, al = sleutel && gedaan.has(sleutel) ? ' · ✓ AL GEDAAN' : '';
+    const dots = st.soort === 'set' ? `<span class="dots">${[...reach(o.id)].sort().map(k => `<i style="background:${F[k].color}" title="${F[k].name}">${F[k].icon}</i>`).join('')}</span>` : '';
+    b.innerHTML = `<b></b><strong></strong>${o.work && st.soort !== 'warm' ? '<small></small>' : ''}${dots}<span class="intlabel">${TIERS[o.int - 1].name}${o.int > 1 && st.soort !== 'warm' ? '<em>slotronde +' + fmt(20 * (o.int - 1)) + '</em>' : ''}</span><span class="intbar" style="--int:var(--int${o.int})"></span>`;
+    b.querySelector('b').textContent = st.soort === 'warm' ? ' ' : (o.mat || '').toUpperCase() + al;
+    b.querySelector('strong').textContent = o.label;
+    if (b.querySelector('small')) b.querySelector('small').textContent = o.work;
+    b.addEventListener('click', () => { st.mijn = o.id; [...box.children].forEach(x => x.setAttribute('aria-pressed', String(x === b))); doe('stem', { keuze: o.id }); });
+    box.appendChild(b);
+  });
+  const wie = $('p-voted'); wie.innerHTML = '';
+  v.spelers.forEach(p => { const klaar = st.gestemd.includes(p.id), s = el('span', klaar ? '' : 'nog'); s.innerHTML = avatarSVG(p.av, 22) + '<em style="font-style:normal"></em><i>' + (klaar ? '✓' : '…') + '</i>'; s.querySelector('em').textContent = p.id === v.ik ? 'Jij' : p.naam; wie.appendChild(s); });
+  choosing = st.soort === 'warm' ? [] : st.opties.map(o => o.id).filter(id => N[id]); renderMap();
+  tapVote = id => { if (st.opties.some(o => o.id === id)) doe('stem', { keuze: id }); };
+  tik();
+}
+
+let blokGetekend = '';
+function toonBlok(v) {
+  verberg('puzzle', 'dank', 'finish'); hidePanel();
+  const b = v.blok, sig = b.titel + '|' + v.spelers.length;
+  if (sig !== blokGetekend) {
+    blokGetekend = sig;
+    termen($('w-title'), b.titel); termen($('w-work'), b.werk); $('w-uitleg').hidden = true;
+    $('w-extra').textContent = TIERS[b.int - 1].name;
+    const moves = movesFor(b.titel + ' ' + b.werk + ' ' + v.fase), crew = $('w-crew'); crew.innerHTML = '';
+    v.spelers.forEach((p, i) => { const m = moves[i % moves.length], f = el('div', 'fig a-' + m); f.innerHTML = '<div class="body">' + avatarSVG(p.av, 80) + '</div>' + (m === 'swing' ? '<i class="kb"></i>' : '') + '<small></small>'; f.querySelector('small').textContent = p.id === v.ik ? 'Jij' : p.naam; f.querySelector('.body').style.animationDelay = (-i * .17) + 's'; crew.appendChild(f); });
+    if (b.k) markDone(b.k); if (b.finale) markDone(b.finale);
+  }
+  const items = v.spelers.find(p => p.id === v.ik)?.items || {}, box = $('w-btns'); box.innerHTML = '';
+  if (items.skip > 0) { const k = el('button', 'wbtn', '⏭ Overslaan (' + items.skip + ')'); k.type = 'button'; k.onclick = () => doe('skip'); box.appendChild(k); }
+  if (items.veto > 0) { const k = el('button', 'wbtn', '✋ Veto op dit nummer (' + items.veto + ')'); k.type = 'button'; k.onclick = () => doe('veto'); box.appendChild(k); }
+  $('workout').classList.toggle('pakken', v.fase === 'pak');
+  $('workout').hidden = false; tik();
+}
+
+function toonWie(v) {
+  const box = $('pz-who'); box.innerHTML = '';
+  v.spelers.forEach(p => {
+    const w = v.ronde.wie[p.id]; if (!w) return;
+    const zelf = p.id === v.ik, mijn = v.ronde.mijn, d = el('div', w.klaar ? 'klaar' : '');
+    const it = zelf && p.items ? '✋'.repeat(p.items.veto) + '⏭'.repeat(p.items.skip) + '✂'.repeat(p.items.streep) : '';
+    d.innerHTML = avatarSVG(p.av, 20) + '<em></em><b></b><small></small>';
+    d.querySelector('em').textContent = zelf ? 'Jij' : p.naam;
+    d.querySelector('b').textContent = p.punten + (w.klaar ? w.punten : zelf && mijn ? mijn.punten : 0);
+    d.querySelector('small').textContent = (w.klaar ? (w.reeks === 8 ? '★ 8/8' : '✗ ' + w.reeks + ' op rij') : 'bezig…') + (it ? ' · ' + it : '');
+    box.appendChild(d);
+  });
+}
+
+function toonVraag(v) {
+  verberg('workout', 'dank', 'finish');
+  const r = v.ronde, slot = r.soort === 'slot';
+  $('pz-ctx').lastChild.textContent = slot ? 'Slotronde' : 'Muziekronde';
+  toonWie(v);
+  if (!r.mijn) { $('puzzle').hidden = true; panel('♫ ' + (slot ? 'SLOTRONDE' : 'MUZIEKRONDE'), 'De ronde loopt', 'Je doet mee vanaf de volgende ronde.', { close: false, kind: 'muziek' }); return; }
+  if (r.mijn.klaar) {
+    $('puzzle').hidden = true;
+    panel('♫ ' + (slot ? 'SLOTRONDE' : 'MUZIEKRONDE'), r.mijn.reeks === 8 ? '8 van 8!' : r.mijn.reeks + ' op rij', r.mijn.punten + (r.mijn.punten === 1 ? ' punt' : ' punten'), { close: false, kind: 'muziek' });
+    $('panel').dataset.uitslag = r.mijn.reeks === 8 ? 'goed' : 'fout'; tik(); return;
+  }
+  hidePanel();
+  const q = r.vraag; $('puzzle').classList.remove('fb-goed', 'fb-fout'); $('pz-mark').hidden = true;
+  $('puzzle').dataset.kind = 'muziek'; $('pz-kind').textContent = `♫ ${q.qi + 1}/8` + (r.nummers > 1 ? ` · nr ${q.li + 1}/${r.nummers}` : '') + (r.mijn.fout ? ' · 1 pt' : '');
+  $('pz-q').textContent = q.tekst; $('pz-note').textContent = '';
+  const ans = $('pz-ans'); ans.className = 'answers stack'; ans.innerHTML = '';
+  let bezig = false;
+  q.opties.forEach((tekst, i) => {
+    const b = el('button', i === q.weg ? 'weg' : '', tekst); b.type = 'button'; b.disabled = i === q.weg;
+    b.addEventListener('click', async () => {
+      if (bezig) return; bezig = true;
+      [...ans.children].forEach(x => { x.disabled = x !== b; }); const sb = $('pz-q').querySelector('.streep'); if (sb) sb.remove();
+      wachtTot = Date.now() + 3000; // geen nieuwe vraag tekenen tot de uitslag getoond is
+      const u = await doe('antwoord', { nr: q.nr, keuze: i });
+      if (!u.ok) { wachtTot = 0; getekend = ''; teken(); return; }
+      b.classList.add(u.goed ? 'goed' : 'fout'); $('puzzle').classList.add(u.goed ? 'fb-goed' : 'fb-fout');
+      $('pz-mark').textContent = u.goed ? '✓' : '✗'; $('pz-mark').hidden = false;
+      if (u.goed) { $('pz-note').textContent = 'Goed! +' + u.pt + ' · +' + u.mu + ' ●'; muntenFeest(u.mu); }
+      else { $('pz-note').textContent = u.eerste && q.qi < 7 ? 'Fout · speel door voor 1 punt per goed antwoord' : 'Fout'; if (ans.children[u.juist]) ans.children[u.juist].classList.add('juist'); }
+      wachtTot = Date.now() + (u.goed ? 900 : 1300);
+      setTimeout(() => { getekend = ''; teken(); }, u.goed ? 920 : 1320);
+    });
+    ans.appendChild(b);
+  });
+  const items = v.spelers.find(p => p.id === v.ik)?.items || {};
+  if (items.streep > 0 && q.weg == null) { const sb = el('button', 'streep', '✂ Streep weg'); sb.type = 'button'; sb.addEventListener('click', () => { if (!bezig) doe('streep'); }); $('pz-q').appendChild(sb); }
+  $('pz-submit').hidden = true; $('puzzle').hidden = false; tik();
+}
+
+function toonWinkel(v) {
+  verberg('puzzle', 'workout', 'dank', 'finish');
+  const w = v.winkel, ik = v.spelers.find(p => p.id === v.ik);
+  panel('WINKEL', '', '', { close: false, kind: 'winkel' });
+  const box = $('p-opts');
+  if (w.aanbod) {
+    const lijst = el('div', 'liedjes');
+    w.aanbod.forEach(l => { const b = el('button'); b.type = 'button'; b.appendChild(el('b', '', l.titel)); b.appendChild(el('span', '', l.artiest)); b.addEventListener('click', () => doe('kies', { n: l.n }).then(r => { if (r.ok) toast('♫ ' + l.titel + ' komt eraan'); })); lijst.appendChild(b); });
+    box.appendChild(lijst);
+  } else w.items.forEach(it => {
+    const b = el('button', 'opt'); b.type = 'button'; b.innerHTML = `<b>${it.prijs} ●</b><strong></strong>`; b.querySelector('strong').textContent = it.naam;
+    b.disabled = !ik || !!w.gekocht || ik.munten < it.prijs; if (w.gekocht === it.id) b.setAttribute('aria-pressed', 'true');
+    b.addEventListener('click', () => doe('koop', { item: it.id }).then(r => { if (r.ok) toast(it.naam + ' gekocht'); }));
+    box.appendChild(b);
+  });
+  tik();
+}
+
+function toonUitslag(v) {
+  verberg('puzzle', 'workout', 'dank'); hidePanel();
+  const r = ranked(), top = r.filter(p => p.points === r[0].points && p.wins === r[0].wins);
+  tik(); $('fi-clock').textContent = $('hour').textContent;
+  $('fi-group').textContent = v.naam;
+  $('fi-title').textContent = top.length > 1 ? 'Gedeelde winst: ' + top.map(p => p.name).join(' en ') : r[0].id === 'me' ? 'Jij wint!' : r[0].name + ' wint!';
+  const pod = $('fi-podium'); pod.innerHTML = '';
+  [1, 0, 2].forEach(k => { const p = r[k]; if (!p) return; const d = el('div', 'trede t' + (k + 1)); d.innerHTML = avatarSVG(p.av, k === 0 ? 58 : 46) + '<em></em><div><b>' + (k + 1) + '</b><span></span></div>'; d.querySelector('em').textContent = p.name + (p.id === 'me' ? ' (jij)' : ''); d.querySelector('span').textContent = p.points + ' pt'; pod.appendChild(d); });
+  $('fi-rank').innerHTML = ''; r.slice(3).forEach(p => $('fi-rank').appendChild(el('li', '', p.name + (p.id === 'me' ? ' (jij)' : '') + ' · ' + p.points + ' pt')));
+  // Vergelijking met andere groepen (vanaf drie spelers): punten per speler en zwaarte als balk zonder cijfers
+  const nl = x => x.toFixed(1).replace('.', ','), u = v.uitslag;
+  const rows = [...(v.anderen || []).filter(g => g.n >= 3).sort((a, b) => b.pts - a.pts).slice(0, 4), { ...u, ons: true }].sort((a, b) => b.pts - a.pts);
+  $('fi-kl-title').textContent = 'Groepen';
+  $('fi-kl').innerHTML = ''; rows.forEach(g => { const d = el('div', 'kl-row' + (g.ons ? ' ons' : '')); d.innerHTML = '<span></span><b></b><div class="kl-bar"><i></i></div>'; d.querySelector('span').textContent = g.naam + (g.ons ? ' (jullie)' : ''); d.querySelector('b').textContent = nl(g.pts); d.querySelector('i').style.width = Math.round(Math.min(1, g.zwaarte) * 100) + '%'; $('fi-kl').appendChild(d); });
+  const fe = $('fi-feest'); fe.innerHTML = ''; const kl = ['#F6A923', '#f3c649', '#d9533c', '#0E6F86', '#5dbb4f', '#7fb5d8'];
+  for (let i = 0; i < 34; i++) { const e = el('i', ['ballon', 'bubbel', 'confetti'][i % 3]); e.style.left = (Math.random() * 100) + '%'; e.style.setProperty('--k', kl[i % kl.length]); e.style.animationDelay = (-Math.random() * 6) + 's'; e.style.animationDuration = (4 + Math.random() * 4) + 's'; fe.appendChild(e); }
+  $('finish').hidden = false;
+}
+
+// Tekent de huidige fase opnieuw als er iets zichtbaars veranderd is.
+function teken() {
+  const v = S; if (!v || !v.ik) return;
+  if (Date.now() < wachtTot && ['muziek', 'slot'].includes(v.fase) && v.ronde?.mijn) { toonWie(v); return; }
+  const r = v.ronde;
+  if (r) toonWie(v);
+  const sig = JSON.stringify([v.fase, v.stem, r ? [r.soort, r.vraag?.nr, r.mijn?.klaar, r.vraag?.tekst, r.vraag?.weg] : 0, v.winkel, v.blok?.titel, v.fase === 'lobby' ? [v.spelers.map(p => p.naam), v.muziek.speler, mode] : 0, v.spelers.find(p => p.id === v.ik)?.items, v.dubbel, v.spelers.length]);
+  if (sig === getekend) return; getekend = sig;
+  if (!v.stem) { choosing = []; tapVote = null; }
+  switch (v.fase) {
+    case 'lobby': toonLobby(v); break;
+    case 'wstem': case 'stem': toonStem(v); break;
+    case 'pak': case 'warmup': case 'set': case 'finale': toonBlok(v); break;
+    case 'muziek': case 'slot': toonVraag(v); break;
+    case 'winkel': toonWinkel(v); break;
+    case 'dank': verberg('puzzle', 'workout', 'finish'); hidePanel(); $('dank').hidden = false; break;
+    case 'klaar': if (!klaarGetoond) { klaarGetoond = true; saveDone(); toonUitslag(v); if (bron) { bron.close(); bron = null; } } break;
+  }
+}
+
+let vorigeFase = '';
+function ontvang(v) {
+  S = v; offset = v.now - Date.now();
+  if (!v.ik) { verlaat(); return; }
+  $('grp').textContent = v.naam;
+  players = v.spelers.map(p => ({ id: p.id === v.ik ? 'me' : p.id, sid: p.id, name: p.naam, av: p.av, points: p.punten, wins: p.winst, coins: p.munten }));
+  leader = v.leider; slotTijd = v.slot; picks = v.keuzes;
+  zetKaart(v);
+  const verplaatst = cur !== v.cur; cur = v.cur; walked = v.gelopen;
+  renderPeople(); renderPicks(); if (verplaatst) place(cur); renderMap();
+  if (v.fase !== vorigeFase) {
+    if (v.laatste && vorigeFase === 'muziek') toast('★ ' + naamVan(v.laatste.winnaar) + ' · ' + v.laatste.reeks + ' op rij');
+    if (v.fase === 'slot' && v.pot) toast('● Munten ingezet: slotronde +' + fmt(v.pot));
+    if (v.fase === 'pak' && v.blok) toast('→ ' + v.blok.titel + ' · ' + TIERS[v.blok.int - 1].name);
+    vorigeFase = v.fase;
+  }
+  geluid(v);
+  teken(); tik();
+}
+
+// ---------- Geluid: één telefoon speelt de muziek voor de groep ----------
+const speler = new Audio(); speler.preload = 'auto';
+let geluidVan = '', fragmentStop = null;
+function ontgrendelGeluid() {
+  // Een tik is nodig voordat een telefoon geluid mag afspelen; daarna kan de app zelf nummers starten.
+  speler.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA='; speler.play().catch(() => {});
+  try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch {}
+}
+function geluid(v) {
+  const m = v.muziek;
+  if (!m.ikSpeel || m.n == null) { if (geluidVan) { speler.pause(); geluidVan = ''; } return; }
+  const sig = m.n + '|' + (m.fragment ? 'f' : 'v');
+  if (sig === geluidVan) return; geluidVan = sig; clearTimeout(fragmentStop);
+  speler.src = `/api/groep/${KEY}/audio/${m.n}`;
+  speler.onloadedmetadata = () => {
+    try { speler.currentTime = m.fragment ? speler.duration * .4 : Math.min(Math.max(0, (nu() - m.start) / 1000), Math.max(0, speler.duration - 5)); } catch {}
+    speler.play().then(() => { $('geluidknop').hidden = true; }).catch(() => { $('geluidknop').hidden = false; });
+    if (m.fragment) fragmentStop = setTimeout(() => speler.pause(), 30000);
+  };
+  speler.onended = () => { if (!m.fragment) doe('liedklaar', { n: m.n }); };
+  speler.onerror = () => { if (geluidVan !== sig) return; toast('Geen geluid voor dit nummer'); if (!m.fragment) setTimeout(() => doe('liedklaar', { n: m.n }), 4000); };
+}
+
+$('geluidknop').addEventListener('click', () => { speler.play().then(() => { $('geluidknop').hidden = true; }).catch(() => {}); try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch {} });
+// Scherm aan houden zolang de training loopt, zodat de telefoon verbonden blijft en de muziek doorspeelt.
+let wakker = null;
+async function blijfWakker() { try { if ('wakeLock' in navigator && !wakker) { wakker = await navigator.wakeLock.request('screen'); wakker.addEventListener('release', () => { wakker = null; }); } } catch {} }
+
+// ---------- Verbinding ----------
+function verbind() {
+  if (bron) bron.close();
+  bron = new EventSource(`/api/groep/${KEY}/events`);
+  bron.addEventListener('state', e => { $('verbinding').hidden = true; ontvang(JSON.parse(e.data)); });
+  bron.onerror = () => { $('verbinding').hidden = false; };
+}
+function verlaat() {
+  if (bron) { bron.close(); bron = null; }
+  S = null; KEY = null; getekend = ''; blokGetekend = ''; vorigeFase = ''; klaarGetoond = false; kaartVan = '';
+  try { localStorage.removeItem('knalfeest-groep'); } catch {}
+  verberg('puzzle', 'workout', 'dank', 'finish'); hidePanel(); $('start').hidden = false;
+}
+
+function sleutel() {
+  if (slot) return groupKey(slot);
+  const d = new Date(); return 'vrij-' + d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+$('st-go').addEventListener('click', async () => {
+  const naam = $('st-name').value.trim().slice(0, 16), meld = t => { $('st-fout').textContent = t; $('st-fout').hidden = !t; };
+  if (!naam) { meld('Vul je naam in.'); $('st-name').focus(); return; }
+  try { localStorage.setItem('knalfeest-naam', naam); localStorage.setItem('knalfeest-poppetje', JSON.stringify(av)); localStorage.setItem('knalfeest-groepstijd', JSON.stringify(slot)); } catch {}
+  KEY = sleutel(); meld(''); $('st-go').disabled = true;
+  let actionId; try { actionId = crypto.randomUUID(); } catch { actionId = String(Math.random()).slice(2) + String(Date.now()); }
+  let r = { ok: false };
+  for (let poging = 0; poging < 3 && !r.ok; poging++) { try { r = await api('join', { naam, av, actionId }); if (!r.ok && r.status < 500) break; } catch { r = { ok: false, message: 'Geen verbinding. Probeer het opnieuw.' }; } }
+  $('st-go').disabled = false;
+  if (!r.ok) { meld(r.message || 'Meedoen lukt nu niet.'); KEY = null; return; }
+  try { localStorage.setItem('knalfeest-groep', KEY); } catch {}
+  klaarGetoond = false; $('start').hidden = true; blijfWakker(); verbind();
+});
+$('fi-again').addEventListener('click', verlaat);
+$('info').addEventListener('click', () => { if (S && (S.stem || S.winkel || S.fase === 'lobby')) return; panel('SPELREGELS', 'Zo werkt het', 'Muziekronde: tot 8 vragen over het laatste nummer, één poging per vraag. Bij een fout stopt je reeks, maar je speelt door voor 1 punt en 1 munt per goed antwoord. Vraag 1–3: 1 punt, 4–6: 2 punten, 7–8: 3 punten; 2 munten per goed antwoord. De langste reeks wint de ronde en krijgt de dubbele stem. Daarna stemt de groep over de volgende set. Elke set heeft een vaste zwaarte. Na de finale volgt de slotronde: 2 minuten, plus 20 seconden per stap zwaarder die jullie kozen. De munten die de groep over heeft, kopen daar extra tijd bij. Tik tijdens het oefenen op een woord voor uitleg.'); });
+$('p-close').addEventListener('click', () => { hidePanel(); getekend = ''; teken(); });
+$('u-dicht').addEventListener('click', () => { $('w-uitleg').hidden = true; });
+$('rotate-ok').addEventListener('click', () => $('rotate').classList.add('weg'));
+window.addEventListener('resize', fit);
+document.addEventListener('visibilitychange', () => { if (document.hidden || !KEY) return; blijfWakker(); if (!klaarGetoond && (!bron || bron.readyState === 2)) verbind(); });
+try { const n = localStorage.getItem('knalfeest-naam'); if (n) $('st-name').value = n; } catch {}
+
+// Na herladen: sluit weer aan bij de groep waarin deze telefoon meedeed.
+fit(); renderMap();
+(async () => {
+  let k = null; try { k = localStorage.getItem('knalfeest-groep'); } catch {}
+  if (!k) return;
+  KEY = k;
+  try { const v = await api('state'); if (v.ik && v.fase !== 'klaar') { $('start').hidden = true; verbind(); return; } } catch {}
+  KEY = null; try { localStorage.removeItem('knalfeest-groep'); } catch {}
+})();

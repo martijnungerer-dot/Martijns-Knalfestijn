@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>[hidden]{display:none!important}body{margin:0}</style>
+</head>
+<body>
+<title>Knalfeest uitleg</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Carlito:wght@400;700&display=swap">
+<style>
+/* Huisstijl Schouten Techniek. Layout: doorklikuitleg voor de laptop; per stap groot tekstblok links en een voorbeeldscherm rechts, honingraatvoortgang bovenaan. */
+:root{
+  --st-oranje:#F6A923; --st-donker:#1D1D1D; --st-blauw:#0098D4; --st-rood:#E32118; --st-zilver:#B1B2B4;
+  --achtergrond:#FBF8F2; --kaart:#FFFFFF; --kaart-zacht:#FFFCF7; --rand:#E9DED0; --tekst2:#667085; --succes:#2E7D4F; --hover:#FDEED3;
+  --font:Calibri,Carlito,Candara,"Segoe UI",system-ui,Arial,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{background:var(--achtergrond);color:var(--st-donker);font:19px/1.5 var(--font);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px 40px}
+*:focus-visible{outline:2px solid var(--st-oranje);outline-offset:2px}
+button{font:inherit;color:inherit}
+.shell{max-width:1080px;margin:0 auto;display:grid;gap:20px}
+header{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.brand small{display:block;font-size:.72rem;font-weight:700;letter-spacing:.18em;color:#B87B12}
+.brand b{font-size:1.5rem;letter-spacing:.04em}
+.hexes{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+.hex{width:26px;height:30px;border:0;padding:0;cursor:pointer;background:var(--rand);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);font-size:12px;font-weight:700;color:var(--tekst2)}
+.hex.done{background:#E3F1E8;color:var(--succes)}
+.hex.now{background:var(--st-oranje);color:var(--st-donker)}
+.card{background:var(--kaart);border:1px solid var(--rand);border-radius:24px;box-shadow:0 4px 14px rgba(29,29,29,.07);display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);min-height:520px;overflow:hidden}
+.text{padding:40px 44px;display:flex;flex-direction:column;gap:16px}
+.step-no{font-size:.8rem;font-weight:700;letter-spacing:.18em;color:var(--tekst2)}
+h1{margin:0;font-size:2.6rem;line-height:1.08;text-wrap:balance}
+.text p{margin:0;max-width:46ch}
+.text ul{margin:0;padding-left:1.1em;display:grid;gap:6px;max-width:46ch}
+.tip{background:var(--kaart-zacht);border:1px solid var(--rand);border-radius:18px;padding:12px 16px;font-size:.92em}
+.tip b{color:#B87B12}
+.visual{background:#EAF4F1;display:grid;place-items:center;padding:28px;position:relative}
+.phone{width:280px;max-width:100%;background:#fff;border:1px solid var(--rand);border-radius:28px;overflow:hidden;box-shadow:0 10px 30px rgba(29,29,29,.15)}
+.ph-top{background:var(--st-donker);color:#fff;padding:10px 14px;display:flex;justify-content:space-between;align-items:center}
+.ph-top small{display:block;font-size:.55rem;font-weight:700;letter-spacing:.16em;color:var(--st-oranje)}
+.ph-top b{font-size:.9rem}
+.ph-top span{font-size:.85rem;font-variant-numeric:tabular-nums}
+.ph-body{padding:14px;display:grid;gap:10px;font-size:.82rem}
+.ph-body h3{margin:0;font-size:1rem}
+.pill{display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:4px 14px;border-radius:999px;border:1px solid var(--rand);background:#fff;font-weight:700;font-size:.85rem;cursor:pointer}
+.pill.dark{background:var(--st-donker);color:#fff;border-color:var(--st-donker)}
+.pill.on{background:var(--st-oranje);border-color:var(--st-oranje)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ans{min-height:58px;border-radius:16px;border:1px solid var(--rand);background:#fff;font-size:1.3rem;font-weight:700;cursor:pointer}
+.ans[aria-pressed="true"]{background:var(--st-oranje);border-color:var(--st-oranje)}
+.ans.good{background:#E3F1E8;border-color:var(--succes)}
+.note{min-height:1.4em;font-weight:700}
+.lanes{display:grid;gap:8px}
+.lane{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;border:1px solid var(--rand);border-radius:16px;background:#fff;padding:8px 12px;cursor:pointer}
+.lane:hover{background:var(--hover)}
+.lane[aria-pressed="true"]{background:var(--st-oranje);border-color:var(--st-oranje)}
+.lane small{display:block;color:var(--tekst2);font-size:.75rem}
+.lane-tag{font-size:.7rem;font-weight:700;letter-spacing:.12em;color:var(--tekst2)}
+.badges{display:flex;gap:10px;justify-content:center}
+.badge{display:grid;justify-items:center;gap:2px;font-size:.72rem;font-weight:700;transition:opacity .3s}
+.badge.gone{opacity:.25}
+.medal{width:40px;height:46px;display:grid;place-items:center;font-weight:700;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+.workout{background:var(--st-donker);color:#fff;text-align:center;padding:26px 14px;display:grid;gap:6px}
+.workout small{color:var(--st-oranje);font-weight:700;letter-spacing:.16em;font-size:.65rem}
+.workout b{font-size:1.5rem}
+.workout .big{font-size:3.2rem;font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
+.bar{height:6px;border-radius:999px;background:#3a3735;overflow:hidden}.bar i{display:block;height:100%;width:60%;background:var(--st-oranje)}
+.rank{display:flex;gap:6px;flex-wrap:wrap}
+.rank span{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--rand);border-radius:999px;padding:2px 10px;font-weight:700;font-size:.8rem}
+.coin{background:var(--st-oranje);border-radius:999px;padding:2px 10px;font-weight:700}
+.map{border-radius:16px;background:#5dbb4f;height:120px;position:relative;overflow:hidden}
+.map svg{position:absolute;inset:0;width:100%;height:100%}
+.avatars{display:flex;gap:4px;justify-content:center;align-items:flex-end}
+nav{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.btn{height:48px;padding:0 26px;border-radius:999px;border:0;background:var(--st-donker);color:#fff;font-weight:700;font-size:1rem;cursor:pointer}
+.btn:hover{background:#333030}
+.btn2{height:48px;padding:0 22px;border-radius:999px;border:1px solid var(--rand);background:#fff;font-weight:700;font-size:1rem;cursor:pointer}
+.btn2:hover{background:var(--hover)}
+.btn2:disabled{opacity:.4;cursor:default}
+.keys{font-size:.85rem;color:var(--tekst2)}
+@media (max-width:820px){.card{grid-template-columns:1fr}.text{padding:26px 22px}h1{font-size:2rem}.keys{display:none}}
+@media (prefers-reduced-motion:reduce){.badge{transition:none}}
+</style>
+
+<div class="shell">
+  <header>
+    <div class="brand"><small>SCHOUTEN TECHNIEK</small><b>Martijns Knalfeest</b></div>
+    <div class="hexes" id="hexes" aria-label="Stappen"></div>
+  </header>
+  <main class="card" aria-live="polite">
+    <section class="text" id="text"></section>
+    <section class="visual" id="visual" aria-label="Voorbeeld"></section>
+  </main>
+  <nav>
+    <button type="button" class="btn2" id="prev">Vorige</button>
+    <span class="keys">Pijltjestoetsen werken ook</span>
+    <button type="button" class="btn" id="next">Volgende</button>
+  </nav>
+</div>
+
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+// Klein pixelpoppetje, zelfde stijl als in de app
+const SH={oranje:'#F6A923',donker:'#1D1D1D',blauw:'#0098D4',groen:'#2E7D4F',paars:'#7A5BA6',roze:'#E58BB0'};
+function av(shirt,head,skin='#F2CDB0',hair='#6B4226',h=60){const ink='#1D1D1D',c=SH[shirt];let g=`<rect x="10.5" y="35" width="5" height="11" fill="${ink}"/><rect x="16.5" y="35" width="5" height="11" fill="${ink}"/><rect x="6.5" y="21" width="3" height="10" fill="${skin}"/><rect x="22.5" y="21" width="3" height="10" fill="${skin}"/><rect x="9.5" y="19" width="13" height="17" rx="2" fill="${c}" stroke="${ink}" stroke-width=".8"/><rect x="11" y="9" width="10" height="11" rx="2" fill="${skin}"/><rect x="13" y="14" width="1.6" height="1.6" fill="${ink}"/><rect x="17.4" y="14" width="1.6" height="1.6" fill="${ink}"/>`;
+  if(head==='pet')g+=`<rect x="10.5" y="6.5" width="11" height="4.5" rx="2" fill="${ink}"/><rect x="19" y="9.5" width="6" height="1.8" rx=".9" fill="${ink}"/>`;
+  else if(head==='helm')g+=`<path d="M10 11 Q16 4 22 11Z" fill="#F6A923" stroke="${ink}" stroke-width=".8"/><rect x="9" y="10.5" width="14" height="1.6" fill="#F6A923"/>`;
+  else if(head==='muts')g+=`<rect x="10" y="6" width="12" height="6" rx="3" fill="#E32118" stroke="${ink}" stroke-width=".8"/><circle cx="16" cy="5.5" r="2" fill="#E32118"/>`;
+  else g+=`<rect x="10.5" y="7.5" width="11" height="4" rx="1.5" fill="${hair}"/>`;
+  return `<svg width="${h*32/48}" height="${h}" viewBox="0 0 32 48" aria-hidden="true">${g}</svg>`;}
+const phone=(inner,group='DE BRULLENDE BEREN · 13:05',clock='23:14')=>`<div class="phone"><div class="ph-top"><div><small>${group}</small><b>KNALFEEST</b></div><span>${clock}</span></div>${inner}</div>`;
+const F=[['L','De Ladder','#c46a5a'],['H','De Hamer','#F6A923'],['S','De Storm','#7fb5d8'],['M','De Motor','#a6cf45']];
+const badges=(left)=>`<div class="badges">${F.map(([i,n,c],k)=>`<div class="badge${left.includes(k)?'':' gone'}" data-f="${k}"><span class="medal" style="background:${c}">${i}</span>${n}</div>`).join('')}</div>`;
+
+const STEPS=[
+ {t:'Welkom bij het Knalfeest',body:`<p>Een training van precies 50 minuten, van vijf over tot vijf voor, waarin je telefoon de trainer is. Je lost puzzels op, kiest samen de route en traint als groep naar een finale.</p><p>Deze uitleg duurt een paar minuten. Klik met <b>Volgende</b> door de stappen.</p>`,tip:'Martijn is er tijdens de kerstweek niet bij. De app begeleidt alles zelf.',
+  v:()=>phone(`<div class="ph-body"><div class="avatars">${av('oranje','helm')}${av('blauw','pet')}${av('groen')}${av('paars','muts')}</div><h3 style="text-align:center">50 minuten · samen · op je telefoon</h3></div>`)},
+ {t:'Meedoen en je poppetje maken',body:`<ul><li>Scan de QR-code bij de training.</li><li>Kies een schermnaam. Geen e-mail, geen wachtwoord.</li><li>Maak je poppetje: bouw, huid, haar, shirt, iets op je hoofd en iets in je hand.</li><li>Kies je groepstijd. Iedereen die op hetzelfde moment traint, komt automatisch in dezelfde groep, met een grappige groepsnaam.</li><li>Daarna stemt de groep over de warming-up: Kettlebell, WAC of Joggen, huppelen en de beer.</li></ul>`,tip:'<b>Tip:</b> je kunt je poppetje vooraf al maken via de link die je krijgt.',
+  v:()=>phone(`<div class="ph-body"><h3>Maak je poppetje</h3><div style="display:grid;grid-template-columns:90px 1fr;gap:10px;align-items:center"><div style="background:#cfe9ee;border-radius:14px;display:grid;place-items:center;height:110px">${av('oranje','helm','#E0A882','#2A2420',96)}</div><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="pill dark">Bouwhelm</span><span class="pill">Pet</span><span class="pill">Muts</span><span class="pill">Capuchon</span></div></div><span class="pill">Jullie groep: De Brullende Beren</span></div>`)},
+ {t:'De kaart',body:`<p>Het hoofdscherm is een wereld die je van links naar rechts doorloopt. De hele groep loopt samen.</p><p>Er zijn drie banen: <b>boven</b>, <b>midden</b> en <b>onder</b>. Rechts hangen de vier finales. Veeg door de kaart om vooruit te kijken.</p>`,tip:'Wie de laatste puzzel won, loopt voorop met een ster.',
+  v:()=>phone(`<div class="ph-body"><div class="map"><svg viewBox="0 0 280 120" preserveAspectRatio="none"><path d="M0 60 C60 60,60 20,120 20 M0 60 C60 60,60 100,120 100 M120 20 C170 20,170 60,220 60 M120 100 C170 100,170 60,220 60 M120 60 H220 M220 60 C250 60,250 25,280 25 M220 60 C250 60,250 95,280 95" stroke="#F9D58A" stroke-width="12" fill="none" stroke-linecap="round"/></svg></div>${badges([0,1,2,3])}</div>`)},
+ {t:'De minuutpuzzel',body:`<p>Bij elke puzzelpoort krijgt iedereen dezelfde puzzel. Je hebt <b>één minuut</b> en <b>drie pogingen</b>.</p><p>Goed antwoord: 1 punt. Ben je de eerste? Dan win je de ronde en krijg je de badge <b>Dubbele stem</b>: bij de volgende stemming telt jouw stem twee keer.</p><p>Probeer het hiernaast.</p>`,tip:'Was iemand je voor? Maak de puzzel toch af: het punt telt nog steeds.',
+  v:()=>phone(`<div class="ph-body"><small style="font-weight:700;letter-spacing:.14em;color:#667085">REKENPUZZEL · 0:42</small><h3>Kies twee getallen. Maak samen 10.</h3><div class="grid2" id="pz">${[4,8,6,9].map(n=>`<button type="button" class="ans" aria-pressed="false">${n}</button>`).join('')}</div><button type="button" class="pill dark" id="pz-go">Controleer</button><div class="note" id="pz-note"></div></div>`),
+  on:()=>{let sel=[];const bs=[...document.querySelectorAll('#pz .ans')];bs.forEach(b=>b.onclick=()=>{const n=+b.textContent;sel=sel.includes(n)?sel.filter(x=>x!==n):[...sel,n].slice(-2);bs.forEach(x=>x.setAttribute('aria-pressed',String(sel.includes(+x.textContent))));});
+    let tries=3;$('pz-go').onclick=()=>{if(sel.length<2){$('pz-note').textContent='Kies twee getallen.';return;}if(sel[0]+sel[1]===10){bs.forEach(x=>{if(sel.includes(+x.textContent))x.classList.add('good');});$('pz-note').textContent='Goed! +1 punt en een dubbele stem.';}else{tries--;$('pz-note').textContent=tries?`Niet goed. Nog ${tries} ${tries===1?'poging':'pogingen'}.`:'Pogingen op. Het goede antwoord is 4 + 6.';sel=[];bs.forEach(x=>x.setAttribute('aria-pressed','false'));}};}},
+ {t:'Samen stemmen: route en intensiteit',body:`<p>Na de puzzel stemt de hele groep binnen <b>30 seconden</b> over twee dingen: de volgende set (boven, midden of onder) en hoe zwaar: <b>Lekker Lauw</b>, <b>Op Stoom</b>, <b>Knallen</b> of <b>Niet van Suiker</b>. De puzzelwinnaar telt dubbel.</p><p>Bij gelijke stand kiest de app. Alle sets duren even lang, dus de training duurt altijd precies 50 minuten.</p><p>Kies hiernaast een baan en kijk wat er met de finales gebeurt.</p>`,tip:'Hoe zwaarder jullie kiezen, hoe hoger jullie groep in het intensiteitsklassement. We zijn niet van suiker.',
+  v:()=>phone(`<div class="ph-body"><small style="font-weight:700;letter-spacing:.14em;color:#667085">GROEPSSTEMMING · 0:24</small>${badges([0,1,2,3])}<div class="lanes" id="lanes">${[['BOVEN','Step-up · carry',[0,1]],['MIDDEN','Wall ball · sit-up',[1,2]],['ONDER','Roeien · fietsen',[2,3]]].map(([t,n,l])=>`<button type="button" class="lane" data-left="${l.join(',')}" aria-pressed="false"><span><span class="lane-tag">${t}</span><br><b>${n}</b></span><small>${l.map(i=>F[i][1]).join(' · ')}</small></button>`).join('')}</div></div>`),
+  on:()=>{document.querySelectorAll('#lanes .lane').forEach(b=>b.onclick=()=>{document.querySelectorAll('#lanes .lane').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));const l=b.dataset.left.split(',').map(Number);document.querySelectorAll('.badge').forEach(x=>x.classList.toggle('gone',!l.includes(+x.dataset.f)));});}},
+ {t:'Samen trainen',body:`<p>Dan verschijnt het oefenscherm op alle telefoons tegelijk: de naam van de oefening, wat je doet en een grote klok.</p><ul><li>Train op je eigen niveau.</li><li>Een toegestaan alternatief mag altijd.</li><li>Het scherm sluit vanzelf en de kaart komt terug.</li></ul>`,tip:'Wat je fysiek presteert telt niet mee voor de punten. Iedereen kan winnen.',
+  v:()=>phone(`<div class="workout"><small>SAMEN TRAINEN</small><b>Roeien + fietsen</b><span style="opacity:.8">40 sec werk · 20 sec rust</span><div class="big">7:42</div><div class="bar"><i></i></div></div>`)},
+ {t:'Punten, munten en de winkel',body:`<ul><li><b>Punten</b> bepalen de ranglijst: 1 per goed antwoord.</li><li><b>Munten</b> verdien je erbij. Daarmee koop je in de winkel een nummer voor de boombox, een oefenwissel of iets voor je poppetje.</li><li>Munten uitgeven kost nooit punten.</li><li>Bij Martijn op de kaart staat een bonusvraag: één extra punt per ronde.</li></ul>`,tip:'De winkel is een stop op de route. Je kunt alleen kopen als de groep daar is.',
+  v:()=>phone(`<div class="ph-body"><div class="rank"><span>${av('oranje','helm','#F2CDB0','#6B4226',22)} Nina 3</span><span>${av('blauw','pet','#B57A52','#2A2420',22)} Samir 3</span><span>${av('groen',null,'#E0A882','#D9B45A',22)} Eva 2</span></div><h3>De Knalwinkel <span class="coin">● 25</span></h3><div class="lanes"><div class="lane"><b>Nummer kiezen</b><small>10 ●</small></div><div class="lane"><b>Oefening wisselen</b><small>15 ●</small></div><div class="lane"><b>Oranje pet</b><small>5 ●</small></div></div></div>`)},
+ {t:'De finale en de finish',body:`<p>Bij de laatste afslag kies je tussen de twee finales die nog over zijn. Daarna volgen de finale van 5 minuten en de cooling-down.</p><p>Om vijf voor het hele uur, na precies 50 minuten, zie je de eindstand en de training die jullie samen hebben opgebouwd. Wie de meeste punten heeft, wint. Bij gelijke stand telt het aantal gewonnen rondes.</p><p>Daaronder staat het <b>intensiteitsklassement</b>: hoe zwaar jullie groep trainde, vergeleken met de andere groepen van maandag en dinsdag, of van woensdag en donderdag.</p>`,tip:'Eén telefoon staat bij de boombox en speelt het geluid af voor de hele groep.',
+  v:()=>phone(`<div class="ph-body"><small style="font-weight:700;letter-spacing:.14em;color:#667085">FINISH · 13:55</small><h3>De Brullende Beren zijn klaar!</h3><ol style="margin:0;padding-left:1.2em"><li>Nina · 5 punten</li><li>Samir · 4 punten</li><li>Eva · 4 punten</li></ol>${badges([1])}</div>`)},
+ {t:'Klaar om te knallen',body:`<p>Neem mee naar de training:</p><ul><li>Je telefoon, opgeladen</li><li>Sportkleding en schoenen</li><li>Een waterfles</li></ul><p>Tot bij de training!</p>`,tip:'Vragen vooraf? Stel ze aan Martijn.',
+  v:()=>phone(`<div class="ph-body" style="text-align:center"><div class="avatars">${av('oranje','helm','#F2CDB0','#6B4226',80)}${av('roze','muts','#7A4A2E','#2A2420',80)}${av('blauw','pet','#E0A882','#B4532A',80)}</div><h3>Zie je bij het Knalfeest</h3></div>`)},
+];
+let i=0;
+function show(n){i=Math.max(0,Math.min(STEPS.length-1,n));const s=STEPS[i];
+  $('text').innerHTML=`<span class="step-no">STAP ${i+1} VAN ${STEPS.length}</span><h1></h1>${s.body}${s.tip?`<div class="tip">${s.tip}</div>`:''}`;$('text').querySelector('h1').textContent=s.t;
+  $('visual').innerHTML=s.v();s.on?.();
+  $('hexes').innerHTML='';STEPS.forEach((_,k)=>{const b=document.createElement('button');b.type='button';b.className='hex'+(k<i?' done':k===i?' now':'');b.textContent=k+1;b.setAttribute('aria-label','Stap '+(k+1));if(k===i)b.setAttribute('aria-current','step');b.onclick=()=>show(k);$('hexes').appendChild(b);});
+  $('prev').disabled=i===0;$('next').textContent=i===STEPS.length-1?'Opnieuw bekijken':'Volgende';
+  try{localStorage.setItem('knalfeest-uitleg-stap',i);}catch{}}
+$('prev').onclick=()=>show(i-1);
+$('next').onclick=()=>show(i===STEPS.length-1?0:i+1);
+document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea'))return;if(e.key==='ArrowRight')show(i+1);if(e.key==='ArrowLeft')show(i-1);});
+let start=0;try{start=+localStorage.getItem('knalfeest-uitleg-stap')||0;}catch{}
+show(start);
+})();
+</script>
+
+</body>
+</html>

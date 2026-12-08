@@ -1,8 +1,8 @@
 {
-  "name": "martijns-knalfeest-prototype",
+  "name": "martijns-knalfeest",
   "version": "0.1.0",
   "private": true,
-  "description": "Zelfstandig interactief ontwerp voor Martijns Knalfeest; nog geen gedeelde trainingsapp.",
+  "description": "Martijns Knalfeest: groepstraining als spel op meerdere telefoons.",
   "type": "module",
   "scripts": {
     "build": "node scripts/build.mjs",

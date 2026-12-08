@@ -4,7 +4,7 @@
 
 Lees `STATUS.md`, `ARCHITECTUUR.md` en het relevante deel van `BOUWPROMPT.md` vóór implementatie. `STAPPENPLAN.md` bevat de voorbereiding op de test van vrijdag 4 december 2026, Europe/Amsterdam. Een chatopdracht kan de prioriteit bijstellen.
 
-Dit project is een mobiele spelhost voor een zelfstandig begeleide training van precies één uur. Martijn is tijdens de kerstweek afwezig. De app mag niet afhankelijk zijn van live hulp van een trainer. Voor de eerste test staat samen trainen centraal; zelfstandig starten blijft onderdeel van het product.
+Dit project is een mobiele spelhost voor een zelfstandig begeleide training van precies 50 minuten (van vijf over tot vijf voor het hele uur). Martijn is tijdens de kerstweek afwezig. De app mag niet afhankelijk zijn van live hulp van een trainer. Voor de eerste test staat samen trainen centraal; zelfstandig starten blijft onderdeel van het product.
 
 ## Wat er nu staat
 
@@ -13,23 +13,32 @@ Dit project is een mobiele spelhost voor een zelfstandig begeleide training van 
 - `scripts/offline-runtime.js` zorgt voor lokale demo-opslag en pictogrammen.
 - De demo simuleert medespelers en gebruikt timers van 10, 5 en 8 seconden. Dit is geen server of echte groepssessie.
 - `tests/flow.test.cjs` controleert prototypegedrag met een gesimuleerde klok. Het zijn geen browser-, audio- of samenspeltests.
-- Gedeelde ronde: `packages/game/engine.mjs` (spelregels, krijgt tijd als invoer), `apps/server/room.mjs` (één sessie: Fetch-verzoeken, SSE, opslaan na elke wijziging), `apps/server/app.mjs` (lokale Node-server rond de kamers), `apps/worker/worker.mjs` (Cloudflare Worker; elke sessie een Durable Object met opslag en wekker), `apps/web/` (telefoonpagina zonder bouwstap) en `content/examples/ronde.json` (fictieve voorbeeldinhoud).
-- Hosting is Cloudflare Workers + Durable Objects (`wrangler.jsonc`), gekozen door Martijn. Dit vervangt Fastify/SQLite-op-schijf uit `ARCHITECTUUR.md`. React is nog niet ingevoerd. Spelregels en kamer blijven platformonafhankelijk; zet Cloudflare-specifieke code alleen in `apps/worker/`.
-- `tests/integration/` start de echte Node-server met een nagemaakte klok en speelt met meerdere deelnemers via HTTP, inclusief herstart met dezelfde opslag.
+- **De echte app (meerdere telefoons):** `packages/game/inhoud.mjs` (tijden, sets, finales, winkel, kaartindeling) en `packages/game/spel.mjs` (spelregels, krijgen de tijd als invoer), `apps/server/kamer.mjs` (één groep: Fetch-verzoeken, SSE, opslaan na elke wijziging), `apps/server/spelserver.mjs` (lokale Node-server), `apps/server/muziek.mjs` (koppelt mp3's aan de vragenbank op titel), `apps/worker/worker.mjs` (Cloudflare Worker; elke groep een Durable Object, muziek uit R2) en `apps/spel/` (telefoonpagina zonder bouwstap: `basis.js` is het tekenwerk uit de speelversie, `spel.js` volgt de server; `beheer.html` toont welke nummers een bestand hebben).
+- Verouderd, alleen nog voor de oude tests: `packages/game/engine.mjs`, `apps/server/room.mjs`, `apps/server/app.mjs`, `apps/web/` en `content/examples/ronde.json` (mijlpaal 1, één puzzelronde). Niet op voortbouwen.
+- Hosting is Cloudflare Workers + Durable Objects + R2 (`wrangler.jsonc`), gekozen door Martijn. Dit vervangt Fastify/SQLite-op-schijf uit `ARCHITECTUUR.md`. React is niet ingevoerd. Spelregels en kamer blijven platformonafhankelijk; zet Cloudflare-specifieke code alleen in `apps/worker/`. De muziek staat in de R2-bucket `martijns-knalfeest`, nooit in deze repository.
+- `tests/integration/spel.test.mjs` speelt de nieuwe spelregels door met een nagemaakte klok en test de server via HTTP. De overige bestanden in `tests/integration/` horen bij de verouderde mijlpaal 1.
+- `ontwerp/speelversie.html` is het actuele, met Martijn uitgewerkte spelontwerp op één telefoon (nagespeelde medespelers, geen server). Het is de referentie voor spelverloop, schermindeling en teksten bij de volgende bouwstap. `ontwerp/uitleg.html` is de doorklikuitleg voor deelnemers op de laptop.
+- `content/muziekvragen.json`: vragenbank voor de muziekronde, 40 nummers met elk 8 vragen (concept, nog te beoordelen door Martijn). Geen audiobestanden in deze repository.
+- De huisstijl staat in de skill `.claude/skills/schouten-techniek-huisstijl`.
 - Overige mappen uit de voorgestelde architectuur bestaan nog niet. Maak ze pas bij de bijbehorende taak.
 
 ## Productregels
 
 - Mobiel eerst. Weinig tekst op het hoofdscherm: kaart, compacte ranglijst, kleine startknop. Regels achter een informatieknop.
 - De groep blijft samen. De rondewinnaar loopt voorop; daarna de rest op totaalpunten. Geen fysieke prestatie in de score.
-- De eerste blokkeuze gebeurt door groepsstemming. Vervolgens verdient de eerste juiste puzzeloplosser maximaal 30 seconden keuzerecht. Puzzels hebben maximaal 60 seconden. Timeouts lopen zelfstandig verder.
-- De winkel is een stop op het pad. Finales zijn vooraf te bekijken, met zichtbare routes ernaartoe. Keuzes moeten werkelijk invloed hebben op de finale.
-- Korte bekende oefeningen bij naam; geen demonstratiemodule. Het oefenscherm vult het scherm en sluit vanzelf.
-- De opbouw gaat van kracht/hypertrofie naar metcon en hoge intensiteit, gevolgd door cooling-down. Alleen vooraf toegestane, tijdsgelijke keuzes aanbieden.
-- Het complete uur omvat alle spel-, winkel-, herstel- en overgangstijd. Gebruik een centrale klok en vaste tijdvakken; tel interactieve tijd niet achteraf bij.
-- Punten, rondewinsten, munten en veto's zijn verschillende gegevens. Aankopen kosten geen ranglijstpunten.
+- De groep kiest altijd samen door te stemmen: warming-up (in de lobby, vóór de klok) en daarna per ronde de volgende set. De kaart heeft vier rijen. Ronde 1: vier keuzes; ronde 2 en 3: rechtdoor of schuin naar de rij ernaast; finale: die van de eigen rij of van de rij ernaast. De rondewinnaar krijgt een dubbele stem; staat het daarna nog gelijk, dan wint de keuze van de rondewinnaar; anders kiest het systeem. Er is geen veto op oefeningen. Stemmen duurt 15 seconden; wie al gestemd heeft is zichtbaar, wát niet.
+- Na elk sportblok volgt een muziekronde over alle nummers die in dat blok klonken, het laatste eerst (een overgeslagen nummer telt mee, een nummer met veto niet): per nummer max. 8 vragen (titel, artiest, jaar, dan 5 moeilijkere), 3 opties, één poging per vraag. Bij de eerste fout stopt de reeks, maar de speler speelt door: daarna 1 punt en 1 munt per goed antwoord. Binnen de reeks: vraag 1–3 1 punt, 4–6 2, 7–8 3; 2 munten per goed antwoord (met rinkeltje en vallende munten). Langste reeks (bij gelijkspel wie het eerst klaar was) wint de ronde en de dubbele stem. De ronde duurt max. 90 seconden en eindigt eerder als iedereen die verbonden is klaar is.
+- Elke set en finale heeft een vaste zwaarte: licht, middelzwaar, zwaar of heel zwaar. Er is geen aparte stemming over intensiteit. De zwaarte van de gekozen sets telt mee in het groepsintensiteitsklassement (balk zonder cijfers, gemiddelde per persoon, ma+di en wo+do apart). Aan gewicht hangt nooit een waarde.
+- Telefoons die in hetzelfde tijdslot starten komen automatisch in dezelfde groep met dezelfde grappige groepsnaam. Groepstijden: ma en wo 11, 13, 15, 16; di en do 7, 10, 11, 13, 15, 16 uur.
+- De app is een liggende side-scroller. Keuzes en vragen verschijnen als vlakken over de kaart: contextvlak links, inhoud in het midden, aftelkaart rechts (groen, oranje, rood). Alleen functionele tekst; uitleg staat achter ⓘ of in de doorklikuitleg.
+- De winkel is een stop op het pad: twee keer 30 seconden, na ronde 1 en na ronde 3. Artikelen: nummer kiezen (10), overslaan (10), veto op een nummer (15), fout antwoord wegstrepen (5), oranje pet (5); één aankoop per bezoek. Het winkelaanbod wordt nog uitgebreid in overleg met Martijn. Finales zijn vooraf te bekijken, met zichtbare routes ernaartoe. Keuzes moeten werkelijk invloed hebben op de finale. De indeling van sets over de rijen en van de finales wisselt per dag; de telefoon onthoudt wat een speler al deed en toont "al gedaan". De indeling stuurt weg van eenzijdige routes: springsets in ronde 3 komen nooit uit bij De springfabriek, kettlebellsets in ronde 3 nooit bij de Kettlebellknaller, en de springset van ronde 2 kan alleen door naar een kettlebellset.
+- Twaalf sets van 5 minuten (vier per ronde) en vier finales van 20 minuten; elke set wisselt een beenoefening af met een arm- of rompoefening. Materiaal: kettlebells, lege stangen, bankjes, lichaamsgewicht. Oefeningen staan kaal bij naam; tikken op een term (EMOM, AMRAP, een oefening) opent Nederlandse uitleg met een bewegend poppetje. Na elke stemming krijgt de groep 20 seconden "Pak je spullen" met het materiaal in beeld. Het oefenscherm toont bij sets met vaste wissels een wisselklok (wat nu, hoe lang nog, wat hierna) en sluit vanzelf. Er is geen pauzeknop: de klok is van de hele groep.
+- De opbouw gaat van kracht/hypertrofie naar metcon en hoge intensiteit. Alleen vooraf toegestane, tijdsgelijke keuzes aanbieden.
+- Streeftijd 50 minuten, inclusief alle spel-, winkel- en overgangstijd: warming-up 4, drie keer muziekronde 1:30 + stemmen 0:15 + spullen pakken 0:20 + set 5, twee keer winkel 0:30, muziekronde + finalekeuze 1:45 + spullen pakken 0:20, finale 20, slotronde 2 tot 6 minuten. Er is geen cooling-down. Gebruik een centrale klok en vaste tijdvakken; tel interactieve tijd niet achteraf bij.
+- Slotronde na de finale: 2 minuten, plus 20 seconden per stap zwaarder die de groep koos (middelzwaar +0:20, zwaar +0:40, heel zwaar +1:00; drie sets en de finale tellen, warming-ups zijn licht). Daardoor mag de training na 50 minuten eindigen (uiterlijk rond 53 minuten). In de slotronde klinkt steeds een fragment uit het midden van een nieuw nummer, met dezelfde vragenreeks als in een muziekronde; zoveel nummers als de tijd toelaat. De muziekrondes tussen de sets zijn voor iedereen even lang. Tijd die overblijft doordat iedereen eerder klaar is, wordt geen extra vragenronde. Er is nooit een uitloop- of cooling-downblok: de training is dan eerder klaar. De munten die de groep over heeft, vormen één pot en kopen vóór de slotronde automatisch tijd: per 5 munten per speler 20 seconden, hooguit 1 minuut. Na de slotronde volgt "Bedankt dat je meedeed aan dit Knalfestijn van Martijn!" en daarna de uitslag: podium 1-2-3, feestelijke animatie en een vergelijking met andere groepen.
+- Punten, rondewinsten, munten en veto's zijn verschillende gegevens. Aankopen kosten geen ranglijstpunten. Punten komen alleen uit muziekvragen; er is geen bonuspoppetje op de kaart.
 - Sidequests mogen de hoofdklok niet ophouden; beperk bonusclaims en gebruik alleen vastgestelde inhoud.
-- Geen e-mail of wachtwoord voor deelnemers. Een schermnaam is geen authenticatie. Gebruik sessiegebonden anonieme toegang en afgeschermd beheer.
+- Geen e-mail of wachtwoord voor deelnemers. Een schermnaam is geen authenticatie. Gebruik sessiegebonden anonieme toegang en afgeschermd beheer. De snelle proefronde is alleen zichtbaar via `/?proef`; deelnemers zien alleen de echte training.
 - Eén telefoon speelt groepsgeluid af. Martijns digitale aanwezigheid staat vooraf klaar.
 
 ## Bouwen en controleren
@@ -40,14 +49,14 @@ De scripts hebben Node.js 22 of nieuwer nodig. Alleen `npm run worker` en `npm r
 npm run build
 npm test
 npm run dev     # prototype op poort 4173
-npm start       # gedeelde-rondeserver op poort 3000 (PORT, HOST, ADMIN_KEY optioneel)
+npm start       # Knalfeest-server op poort 3000 (PORT, HOST, MUZIEK_DIR optioneel)
 npm run worker  # dezelfde app in de lokale Cloudflare-runtime op poort 8787
 npm run deploy  # publiceren naar Cloudflare (vereist inloggen bij Cloudflare)
 ```
 
 Na aanpassingen aan de bron: export opnieuw bouwen en de relevante tests uitvoeren. Werk instructies, lockfile en commando's bij zodra echte dependencies of de nieuwe applicaties worden toegevoegd. Voeg geen lege productiecomponenten toe om voortgang te suggereren.
 
-Test bij de gedeelde app vooral de betekenisvolle grenzen: twee goede antwoorden tegelijk, deadline verlopen, dubbele inzending, onbevoegde keuze, muntentransactie, sidequest dubbel claimen, herladen en reconnect, audio-overdracht, tijdsgelijke routes en precies 60 minuten. Voer daarnaast een echte repetitie met telefoons en boombox uit.
+Test bij de gedeelde app vooral de betekenisvolle grenzen: twee goede antwoorden tegelijk, deadline verlopen, dubbele inzending, onbevoegde keuze, muntentransactie, sidequest dubbel claimen, herladen en reconnect, audio-overdracht, tijdsgelijke routes en precies 50 minuten. Voer daarnaast een echte repetitie met telefoons en boombox uit.
 
 ## Samenwerken met Codex en Claude
 

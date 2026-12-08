@@ -1,8 +1,50 @@
-# Projectstatus — 23 november 2026
+# Projectstatus — 8 december 2026
 
 ## Werkend
 
-### Gedeelde ronde (mijlpaal 1)
+### De echte app: samen spelen op meerdere telefoons (8 december)
+
+De spelregels uit de speelversie draaien nu op de server, voor een hele groep tegelijk.
+
+- **Meedoen:** poppetje en naam kiezen, tijdslot kiezen (of het lopende slot wordt herkend). Telefoons met hetzelfde tijdslot komen in dezelfde groep met dezelfde groepsnaam. Geen code, geen account; de server geeft een anonieme identiteit in een HttpOnly-cookie. Later aansluiten kan tot het einde; een dubbele naam wordt geweigerd.
+- **Lobby:** iedereen ziet wie er is. Eén telefoon zet zichzelf op de boombox. Iedereen kan starten, met echte tijden of als snelle proefronde.
+- **Verloop op de serverklok:** warming-upstemming, warming-up, en dan per ronde muziekronde, stemmen en set, met twee winkels, de finale, de slotronde, het bedankje en de uitslag. De server bewaakt alle tijden; niemand hoeft iets aan te tikken om door te gaan.
+- **Muziekronde en slotronde:** de server stelt de vragen en controleert de antwoorden. Reeks stopt bij de eerste fout, doorspelen voor 1 punt en 1 munt. Iedereen klaar: de ronde stopt eerder.
+- **Stemmen:** dubbele stem voor de rondewinnaar, die bij gelijke stand beslist.
+- **Winkel:** nummer kiezen (uit zes nummers), overslaan, veto op een nummer, fout antwoord wegstrepen, oranje pet. Eén aankoop per bezoek.
+- **Muziek:** de boomboxtelefoon speelt tijdens warming-up, sets en finale hele nummers uit de R2-bucket `martijns-knalfeest`, en in de slotronde een fragment vanaf 40% van het nummer. De muziekronde gaat over het nummer dat aan het eind van het blok speelde.
+- **Uitslag:** podium en vergelijking met andere groepen (vanaf drie spelers) die hun training hebben afgemaakt.
+- **Herstel:** herladen sluit weer aan bij dezelfde speler. Een afgelopen training, of een gestarte training waar 10 minuten niets gebeurde, maakt plaats voor een nieuwe groep op hetzelfde tijdslot.
+- **Beheer:** `/beheer.html` toont per nummer of er een muziekbestand is.
+
+Getest op 8 december:
+- `npm test`: 30 tests, waarvan 7 nieuwe voor deze app (hele training in echt en proeftempo, reeks en doorspelen, dubbele stem, winkel en wegstrepen, kaartindeling over 28 dagen, koppeling van bestandsnamen, server via HTTP).
+- Playwright, lokale Node-server: drie liggende iPhones spelen samen een hele proefronde; alle drie zien dezelfde uitslag, zonder scriptfouten.
+- Playwright, lokale Cloudflare-runtime (`wrangler dev`) met een nagemaakte R2-bucket: dezelfde ronde, met een boomboxtelefoon die muziekbestanden ophaalt.
+
+Bijgewerkt op 8 december (avond): 20 seconden "Pak je spullen" na elke stemming, wisselklok op het oefenscherm, muziekronde over alle nummers van het blok, een telefoon die weg is houdt de ronde niet meer op, de proefronde staat alleen op `/?proef`, het scherm blijft aan tijdens de training en de boomboxtelefoon krijgt een startknop als de telefoon het geluid tegenhoudt. `npm test`: 31 tests. Drie telefoons speelden opnieuw een hele proefronde zonder fouten.
+
+Nog niet gedaan of getest:
+- **Niet op Cloudflare gepubliceerd.** Martijn koppelt de repository in Cloudflare (zie README).
+- **Geluid op een echte telefoon en boombox is niet getest.** Vooral iPhone kan het automatisch starten van een volgend nummer tegenhouden.
+- De echte bucket is niet ingelezen: alleen de bestandsnamen uit Martijns schermafdrukken zijn tegen de koppeling gehouden.
+- Uitgebreider winkelaanbod, vergelijking met andere groepen op hetzelfde spelmoment.
+- De speelversie in `ontwerp/` loopt nu achter op de echte app (geen pakfase, wisselklok of muziekronde over meerdere nummers).
+
+### Speelversie (30 november, ontwerp op één telefoon)
+
+**Bijgewerkt 2 december:** nieuwe indeling met Martijn vastgesteld en gebouwd. Kaart met vier rijen (ronde 1 vier keuzes, daarna steeds twee), twaalf sets en vier finales uit Martijns oefeningenbestand, vaste zwaarte per set (licht tot heel zwaar, geen aparte intensiteitsstemming meer), warming-up 4 en finale 20 minuten, twee winkelmomenten van 30 seconden, dagelijks andere indeling, merkje "al gedaan" en uitleg bij aantikbare termen op het oefenscherm. "Oefening wisselen" is uit de winkel gehaald. Getest met Playwright: volledige ronde zonder fouten op 50:00, veto en pauze werken. De beschrijving hieronder is deels ouder.
+
+**Slotronde (2 december):** de cooling-down en de bonusronde zijn vervangen door een slotronde na de finale: 2 minuten plus 20 seconden per stap zwaarder. Het keuzevlak toont wat een set oplevert en de aftelkaart toont de opgebouwde slotronde. Warming-ups zijn licht. Getest: volledige rondes zonder fouten, meerdere nummers achter elkaar in de slotronde.
+
+**Einde (2 december):** geen uitlopen meer. Overgebleven munten kopen automatisch slottijd (20 munten = 20 s, samen max. 1 minuut). Na de slotronde een bedankscherm en dan de uitslag met podium, ballonnen, bubbels en confetti, en een vergelijking met andere groepen (punten per speler en zwaarte; de andere groepen zijn nagespeeld).
+
+**Na de reviews van ChatGPT en Gemini (2 december):** doorspelen na de eerste fout (1 punt en 1 munt per goed antwoord), rinkeltje en vallende munten, "fout antwoord wegstrepen" in de winkel, veto alleen nog op een nummer, dubbele stem beslist bij gelijke stand, bonuspoppetje van de kaart, munten voor slottijd als groepspot, snatch vervangen door push press, Onder spanning heel zwaar, rust na elke ronde in De springfabriek, en een kaartindeling die eenzijdige routes vermijdt. Getest: volledige rondes zonder fouten. Nog open: wisselklok en tijd om materiaal te pakken op het oefenscherm (wacht op Martijn), en een uitgebreider winkelaanbod.
+
+`ontwerp/speelversie.html` bevat het met Martijn uitgewerkte spelverloop, met nagespeelde medespelers en zonder server: poppetje maken, automatische groep per tijdslot, warming-upstemming, muziekronde met de echte vragenbank, groepsstemming met dubbele stem, intensiteitsniveaus en -klassement, winkel met veto en overslaan, pauzeknop, liggend scherm in de huisstijl en een klok die op precies 50 minuten uitkomt. Getest met Playwright op een liggende iPhone: volledige ronde zonder fouten, 8/8-reeks geeft 15 punten, veto schrapt een optie. Bonusronde: tijd die muziekrondes overhouden, wordt vóór de finale een extra muziekronde; de klok eindigt op 50:00. Bovenbalk toont het gemiddelde per speler van de groep en van de beste andere groep (nagespeeld); de onderbalk met afgelegde onderdelen is vervangen door intensiteitsmarkers onderin de aftelkaart; de aftelkaart van de muziekronde toont per speler punten, stand en items. Kleuren: palet uit de wereldkaart (petrol als tegenkleur van oranje, aarde voor de winkel, goud) in plaats van zwart, contrast WCAG AA; op het oefenscherm doen de poppetjes de oefening ongeveer voor (staan stil bij pauze). Nog niet in de speelversie: echte audio, kennisvragen (nieuw kader volgt).
+
+
+### Gedeelde ronde (mijlpaal 1, verouderd: vervangen door de echte app hierboven)
 
 - `npm start` draait een server. Op `/` maak je een sessie (eventueel met demotijden 20/10/15 s). De maker krijgt de startknop en een deellink `/s/CODE` met een onvoorspelbare code van acht tekens.
 - Meedoen met schermnaam en shirtkleur. De server geeft een anonieme identiteit in een HttpOnly-cookie. Een dubbele naam wordt geweigerd. Meedoen na de start kan niet.
