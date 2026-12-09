@@ -1,6 +1,6 @@
 // Proefbalk: doorklikken in de doorloopversie en feedback verzamelen. TIJDELIJK, voor Martijns doorloop.
-// Wordt alleen geladen via /?proef of in een doorloopversie; deelnemers zien dit niet.
-// Weghalen vóór de kerstweek: dit bestand verwijderen en `proefBalk` in spel.js leeg maken.
+// Staat nu op elke pagina (index, thuis, poster, beheer), voor iedereen zichtbaar. Terug en Verder verschijnen alleen in een doorloopversie.
+// Weghalen vóór de kerstweek: dit bestand verwijderen, de regel <script src="/proef.js"> uit de vier html-bestanden halen en `proefBalk` in spel.js weghalen.
 // Feedback blijft op dit apparaat (localStorage) tot je hem kopieert of downloadt; er gaat niets naar de server.
 'use strict';
 (() => {
@@ -13,16 +13,18 @@
   const stijl = mk('style');
   stijl.textContent = `
 body.proef{padding-bottom:${HOOGTE + 8}px}
-@media (orientation:landscape) and (max-height:520px){body.proef{padding-bottom:0}body.proef .phone{height:calc(100dvh - ${HOOGTE}px)}}
-#pb{position:fixed;left:0;right:0;bottom:0;height:${HOOGTE}px;z-index:200;display:flex;align-items:center;gap:6px;padding:0 8px;background:#1D1D1D;color:#fff;font:700 .85rem/1 var(--font)}
-#pb button{font:inherit;border:0;border-radius:999px;height:32px;padding:0 12px;background:#3a3735;color:#fff;cursor:pointer;white-space:nowrap}
-#pb button.stap{background:var(--st-oranje);color:#1D1D1D}
+@media (orientation:landscape) and (max-height:520px){body.proef:has(#phone){padding-bottom:0}body.proef .phone{height:calc(100dvh - ${HOOGTE}px - env(safe-area-inset-bottom,0px))}}
+@media (max-width:640px){#pb .waar{display:none}}
+@media print{#pb{display:none}body.proef{padding-bottom:0}}
+#pb{position:fixed;left:0;right:0;bottom:0;height:${HOOGTE}px;box-sizing:content-box;z-index:2147483000;display:flex;align-items:center;gap:6px;overflow-x:auto;padding:0 max(8px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(8px,env(safe-area-inset-left,0px));background:#1D1D1D;color:#fff;font:700 .85rem/1 var(--font,system-ui,Arial,sans-serif)}
+#pb button{flex:none;font:inherit;border:0;border-radius:999px;height:32px;padding:0 12px;background:#3a3735;color:#fff;cursor:pointer;white-space:nowrap}
+#pb button.stap{background:var(--st-oranje,#F6A923);color:#1D1D1D}
 #pb button[aria-pressed="true"]{background:#F2D541;color:#1D1D1D}
 #pb button:disabled{opacity:.4;cursor:default}
 #pb .waar{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:400;color:#d8cdbf;text-align:center}
 body.pb-markeer #phone{cursor:crosshair}
 .pb-geel{outline:3px solid #F2D541!important;outline-offset:1px;background-color:#F2D54155!important}
-dialog.pb{border:0;border-radius:16px;padding:16px;width:min(520px,92vw);max-height:90dvh;overflow:auto;font:1rem/1.4 var(--font);color:#1D1D1D;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+dialog.pb{border:0;border-radius:16px;padding:16px;width:min(520px,92vw);max-height:90dvh;overflow:auto;font:1rem/1.4 var(--font,system-ui,Arial,sans-serif);color:#1D1D1D;box-shadow:0 10px 40px rgba(0,0,0,.35)}
 dialog.pb::backdrop{background:#1D1D1D99}
 dialog.pb h2{margin:0 0 4px;font-size:1.15rem}
 dialog.pb .pb-ctx{margin:0 0 10px;color:#667085;font-size:.85rem}
@@ -30,11 +32,11 @@ dialog.pb .soort{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
 dialog.pb .soort label{border:2px solid #E9DED0;border-radius:999px;padding:4px 12px;cursor:pointer;font-weight:700}
 dialog.pb .soort input{position:absolute;opacity:0}
 dialog.pb .soort label:has(input:checked){background:#1D1D1D;color:#fff;border-color:#1D1D1D}
-dialog.pb .soort label:has(input:focus-visible){outline:2px solid var(--st-oranje);outline-offset:2px}
+dialog.pb .soort label:has(input:focus-visible){outline:2px solid var(--st-oranje,#F6A923);outline-offset:2px}
 dialog.pb textarea{width:100%;box-sizing:border-box;min-height:84px;font:inherit;padding:8px;border:2px solid #E9DED0;border-radius:10px}
 dialog.pb .rij{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-dialog.pb .rij button{font:700 .95rem var(--font);border:0;border-radius:999px;padding:9px 16px;cursor:pointer;background:#E9DED0;color:#1D1D1D}
-dialog.pb .rij button.hoofd{background:var(--st-oranje)}
+dialog.pb .rij button{font:700 .95rem var(--font,system-ui,Arial,sans-serif);border:0;border-radius:999px;padding:9px 16px;cursor:pointer;background:#E9DED0;color:#1D1D1D}
+dialog.pb .rij button.hoofd{background:var(--st-oranje,#F6A923)}
 dialog.pb ol{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:8px}
 dialog.pb li{border:1px solid #E9DED0;border-radius:10px;padding:8px 10px;display:grid;grid-template-columns:1fr auto;gap:2px 8px}
 dialog.pb li small{color:#667085}
@@ -49,6 +51,7 @@ dialog.pb .leeg,dialog.pb .meld{color:#667085;margin:8px 0 0}`;
 
   // ---------- Waar ben ik: scherm en onderdeel ----------
   function scherm() {
+    if (!document.getElementById('phone')) return 'Pagina: ' + (document.title || location.pathname);
     if (typeof S === 'undefined' || !S || !S.ik) return 'Beginscherm (naam en poppetje)';
     let t = SCHERM[S.fase] || S.fase;
     if (['pak', 'warmup', 'set', 'finale'].includes(S.fase) && S.blok) t += ' · ' + S.blok.titel;

@@ -341,15 +341,8 @@ function ontvang(v) {
   proefBalk(v);
 }
 
-// Proefbalk (doorklikken en feedback): staat in proef.js en wordt alleen geladen via /?proef of in een doorloopversie.
-// Weghalen vóór de kerstweek: proef.js verwijderen en deze functie leeg maken.
-let proefGeladen = false;
-function proefBalk(v) {
-  if (window.proefBij) { window.proefBij(v); return; }
-  if (proefGeladen || !(PROEF || v?.tempo === 'loop')) return;
-  proefGeladen = true; const sc = document.createElement('script'); sc.src = '/proef.js'; document.body.appendChild(sc);
-}
-if (PROEF) proefBalk(null);
+// Proefbalk (doorklikken en feedback): tijdelijk, staat in proef.js en hoort bij elke pagina. Hier alleen het bijwerken na nieuws van de server.
+function proefBalk(v) { if (window.proefBij) window.proefBij(v); }
 
 // ---------- Geluid: één telefoon speelt de muziek voor de groep ----------
 const speler = new Audio(); speler.preload = 'auto';
