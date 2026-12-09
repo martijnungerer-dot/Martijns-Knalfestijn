@@ -271,6 +271,13 @@ export function act(s, pid, a, now, online) {
       zetFase(s, 'wstem', now, duur(s, 'wstem'), 0);
       return klaar();
     }
+    case 'weg': {
+      // Foutje bij het aanmelden: in de lobby kan een speler terug naar het beginscherm. Daarna niet meer.
+      if (s.fase !== 'lobby') return fout(409, 'al_gestart', 'De training is al gestart.');
+      s.spelers = s.spelers.filter(x => x.id !== pid);
+      if (s.muziek.speler === pid) s.muziek.speler = null;
+      return klaar({ weg: true });
+    }
     case 'stop': {
       // Alleen een snelle proefronde kan worden afgebroken; een echte training loopt altijd door.
       if (s.tempo === 'echt' || ['lobby', 'klaar'].includes(s.fase)) return fout(409, 'stop', 'Alleen een proefronde kun je stoppen.');

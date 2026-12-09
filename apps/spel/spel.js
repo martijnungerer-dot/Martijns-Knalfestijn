@@ -9,6 +9,7 @@ let bron = null;         // EventSource
 let getekend = '';       // welke fase/inhoud nu op het scherm staat
 let wachtTot = 0;        // na een antwoord: even de uitslag laten staan
 let klaarGetoond = false;
+let startVraag = false;  // lobby: Start vraagt eerst om bevestiging
 const PROEF = new URLSearchParams(location.search).has('proef'); // de snelle proefronde is alleen zichtbaar via …/?proef
 let tapVote = null;      // tikken op de kaart telt als stem zolang er gestemd wordt
 const nu = () => Date.now() + offset;
@@ -109,9 +110,21 @@ function toonLobby(v) {
   rij1.appendChild(el('small', '', v.muziek.speler ? (v.muziek.ikSpeel ? 'AquaSound aan: draai de knop open (kastje aan het donkere kozijn, achter de zwarte matten). Koppel via bluetooth met "AquaSound". Geen geluid? Kijk of de stekker erin zit.' : 'Muziek via de telefoon van ' + naamVan(v.muziek.speler) + '.') : 'Kiest niemand, dan speelt de telefoon die op Start tikt.'));
   box.appendChild(rij1);
   const rij2 = el('div', 'rij');
-  if (PROEF) [['echt', 'Echte tijden'], ['demo', 'Snelle proefronde'], ['loop', 'Doorloopversie']].forEach(([m, l]) => { const b = el('button', '', l); b.type = 'button'; b.setAttribute('aria-pressed', String(mode === m)); b.addEventListener('click', () => { mode = m; getekend = ''; teken(); }); rij2.appendChild(b); });
-  const st = el('button', 'start', 'Start'); st.type = 'button'; st.addEventListener('click', () => { st.disabled = true; if (!v.muziek.speler) { ontgrendelGeluid(); blijfWakker(); } doe('start', { tempo: mode }); });
-  rij2.appendChild(st);
+  const opnieuw = () => { getekend = ''; teken(); };
+  if (startVraag) {
+    // Start geldt voor de hele groep: eerst even vragen, met het aantal spelers erbij.
+    const n = v.spelers.length;
+    rij2.appendChild(el('b', 'vraag', n === 1 ? 'Je bent nog alleen. Toch starten?' : `Start voor iedereen? Jullie zijn met ${n}.`));
+    const nee = el('button', '', 'Nog niet'); nee.type = 'button'; nee.addEventListener('click', () => { startVraag = false; opnieuw(); });
+    const st = el('button', 'start', 'Ja, start'); st.type = 'button'; st.addEventListener('click', () => { st.disabled = true; startVraag = false; if (!v.muziek.speler) { ontgrendelGeluid(); blijfWakker(); } doe('start', { tempo: mode }).then(r => { if (!r.ok) opnieuw(); }); });
+    rij2.append(nee, st);
+  } else {
+    if (PROEF) [['echt', 'Echte tijden'], ['demo', 'Snelle proefronde'], ['loop', 'Doorloopversie']].forEach(([m, l]) => { const b = el('button', '', l); b.type = 'button'; b.setAttribute('aria-pressed', String(mode === m)); b.addEventListener('click', () => { mode = m; opnieuw(); }); rij2.appendChild(b); });
+    const terug = el('button', '', '‹ Terug'); terug.type = 'button'; terug.title = 'Naam, poppetje of groepstijd aanpassen';
+    terug.addEventListener('click', async () => { terug.disabled = true; const r = await doe('weg'); if (r.ok) verlaat(); else terug.disabled = false; });
+    const st = el('button', 'start', 'Start'); st.type = 'button'; st.addEventListener('click', () => { startVraag = true; opnieuw(); });
+    rij2.append(terug, st);
+  }
   box.appendChild(rij2);
   $('p-opts').appendChild(box);
 }
@@ -396,7 +409,7 @@ function verbind() {
 }
 function verlaat() {
   if (bron) { bron.close(); bron = null; }
-  S = null; KEY = null; getekend = ''; blokGetekend = ''; vorigeFase = ''; klaarGetoond = false; kaartVan = ''; signaalNr = null; rondeVan = '';
+  S = null; KEY = null; startVraag = false; getekend = ''; blokGetekend = ''; vorigeFase = ''; klaarGetoond = false; kaartVan = ''; signaalNr = null; rondeVan = '';
   try { localStorage.removeItem('knalfeest-groep'); } catch {}
   verberg('puzzle', 'workout', 'dank', 'finish'); hidePanel(); $('start').hidden = false;
 }

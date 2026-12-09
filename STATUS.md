@@ -32,6 +32,8 @@ Bijgewerkt op 8 december (avond): 20 seconden "Pak je spullen" na elke stemming,
 
 **Muziek en Volgende (9 december):** in Martijns proefronde klonk geen muziek omdat geen telefoon als boombox was ingesteld en dat na de start niet meer kon. Nu speelt de telefoon die start als niemand koos, en kan elke telefoon de muziek overnemen met de luidsprekerknop. Daarnaast staat in elke fase een knop "Volgende": als iedereen die verbonden is erop tikt, gaat het spel door. Geluid op een echte telefoon is nog steeds niet door Claude getest.
 
+**Lobby: Terug en bevestiging bij Start (9 december):** in de lobby staat "‹ Terug" (handeling `weg`: de speler verdwijnt uit de groep, zijn cookie vervalt, daarna kan hij opnieuw meedoen) en Start vraagt eerst "Start voor iedereen? Jullie zijn met N." Getest met een integratietest en met twee telefoons in de browser.
+
 **Uitnodiging en AquaSound (9 december):** `/uitnodiging` toont de opgemaakte mail (concept, inhoud nog met Martijn af te stemmen; met twee foto's van de AquaSound en waar hij hangt) met een knop die hem met opmaak kopieert voor Outlook. Niet getest in Outlook zelf. De app en de uitleg noemen de AquaSound in plaats van een boombox, met de aanzet-uitleg in de lobby.
 
 **Laat aanhaken (9 december):** een training gold als verlaten na 10 minuten zonder tik, waardoor een laatkomer tijdens een set of finale de lopende training kon wissen. Nu alleen nog als ook geen telefoon meer verbonden is. Getest met een nagemaakte klok.

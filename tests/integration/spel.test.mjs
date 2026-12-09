@@ -292,6 +292,25 @@ test('laat aanhaken tijdens een lang oefenblok wist de training niet; een verlat
   assert.deepEqual(kamer.state.spelers.map(p => p.naam), ['Eva']); assert.equal(kamer.state.fase, 'lobby');
 });
 
+test('terug in de lobby: de speler is weg uit de groep en kan opnieuw meedoen; na de start kan het niet meer', async () => {
+  const now = 9_000_000, key = '2026-12-09-16';
+  const kamer = new Kamer({ key, storage: { save: async () => {} }, now: () => now });
+  const post = (pad, body, cookie) => kamer.fetch(new Request('http://x/' + pad, { method: 'POST', headers: { 'Content-Type': 'application/json', ...(cookie ? { cookie } : {}) }, body: JSON.stringify(body) }), pad);
+  const koek = async naam => (await post('join', { naam })).headers.get('set-cookie').split(';')[0];
+  const nina = await koek('Nina'), samir = await koek('Samir');
+  await post('act', { soort: 'boombox', aan: true }, samir);
+  assert.equal((await post('act', { soort: 'weg' }, samir)).status, 200);
+  assert.deepEqual(kamer.state.spelers.map(p => p.naam), ['Nina']);
+  assert.equal(kamer.state.muziek.speler, null, 'zijn telefoon speelt de muziek niet meer');
+  assert.equal((await post('act', { soort: 'stem', keuze: 'x' }, samir)).status, 403, 'het oude cookie hoort niet meer bij een speler');
+  // Dezelfde telefoon doet opnieuw mee, nu met de goede naam.
+  const sam = (await post('join', { naam: 'Sam' }, samir)).headers.get('set-cookie').split(';')[0];
+  assert.deepEqual(kamer.state.spelers.map(p => p.naam), ['Nina', 'Sam']);
+  await post('act', { soort: 'start', tempo: 'echt' }, nina);
+  assert.equal((await post('act', { soort: 'weg' }, sam)).status, 409, 'na de start blijft iedereen in de groep');
+  assert.equal(kamer.state.spelers.length, 2);
+});
+
 test('server: meedoen, dubbele naam, handelen zonder deelname, herladen en een nieuwe groep na afloop', async () => {
   let now = 20_000_000;
   const { server, tick, kamer } = await createSpel({ now: () => now, tickMs: 0 });
