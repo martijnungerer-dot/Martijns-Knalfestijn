@@ -4,6 +4,7 @@
 // Feedback blijft op dit apparaat (localStorage) tot je hem kopieert of downloadt; er gaat niets naar de server.
 'use strict';
 (() => {
+  if (document.getElementById('pb')) return; // al geladen (bijvoorbeeld door een oudere versie van spel.js in het geheugen van de telefoon)
   const OPSLAG = 'knalfeest-feedback', HOOGTE = 44;
   const SCHERM = { lobby: 'Lobby', wstem: 'Warming-up kiezen', pak: 'Pak je spullen', warmup: 'Warming-up', set: 'Set', finale: 'Finale', muziek: 'Muziekronde', stem: 'Stemmen', winkel: 'Winkel', slot: 'Slotronde', dank: 'Bedankt', klaar: 'Uitslag' };
   const SOORTEN = ['Fout', 'Onduidelijk', 'Idee', 'Goed zo'];
