@@ -143,7 +143,7 @@ function toonBlok(v) {
   }
   const items = v.spelers.find(p => p.id === v.ik)?.items || {}, box = $('w-btns'); box.innerHTML = '';
   if (items.skip > 0) { const k = el('button', 'wbtn', '⏭ Overslaan (' + items.skip + ')'); k.type = 'button'; k.onclick = () => doe('skip'); box.appendChild(k); }
-  if (items.veto > 0) { const k = el('button', 'wbtn', '✋ Veto op dit nummer (' + items.veto + ')'); k.type = 'button'; k.onclick = () => doe('veto'); box.appendChild(k); }
+  if (items.toeter > 0) { const k = el('button', 'wbtn', '📣 Toeter'); k.type = 'button'; k.onclick = () => doe('toeter'); box.appendChild(k); }
   $('workout').classList.toggle('pakken', v.fase === 'pak');
   $('workout').hidden = false; tik();
 }
@@ -152,16 +152,19 @@ function toonWie(v) {
   const box = $('pz-who'); box.innerHTML = '';
   v.spelers.forEach(p => {
     const w = v.ronde.wie[p.id]; if (!w) return;
-    const zelf = p.id === v.ik, mijn = v.ronde.mijn, d = el('div', w.klaar ? 'klaar' : '');
-    const it = zelf && p.items ? '✋'.repeat(p.items.veto) + '⏭'.repeat(p.items.skip) + '✂'.repeat(p.items.streep) : '';
+    const zelf = p.id === v.ik, d = el('div', w.klaar ? 'klaar' : '');
+    const it = zelf ? (p.items ? '⏭'.repeat(p.items.skip) + '↻'.repeat(p.items.herkans) + '★'.repeat(p.items.stem) + '📣'.repeat(p.items.toeter) : '') : '';
     d.innerHTML = avatarSVG(p.av, 20) + '<em></em><b></b><small></small>';
     d.querySelector('em').textContent = zelf ? 'Jij' : p.naam;
-    d.querySelector('b').textContent = p.punten + (w.klaar ? w.punten : zelf && mijn ? mijn.punten : 0);
-    d.querySelector('small').textContent = (w.klaar ? (w.reeks === 8 ? '★ 8/8' : '✗ ' + w.reeks + ' op rij') : 'bezig…') + (it ? ' · ' + it : '');
+    d.querySelector('b').textContent = p.punten + w.punten;
+    d.querySelector('small').textContent = (w.klaar ? '✓ klaar' : 'bezig…') + (it ? ' · ' + it : '');
     box.appendChild(d);
   });
 }
 
+// Vragenronde: je bladert vrij door de vragen. Fout = rood, en je mag één keer opnieuw kiezen (1 punt).
+let vraagNr = 0, rondeVan = '';
+const eersteOpen = (vragen, vanaf = 0) => { for (let i = 0; i < vragen.length; i++) { const k = (vanaf + i) % vragen.length; if (vragen[k].stand === 'open') return k; } return -1; };
 function toonVraag(v) {
   verberg('workout', 'dank', 'finish');
   const r = v.ronde, slot = r.soort === 'slot';
@@ -170,34 +173,52 @@ function toonVraag(v) {
   if (!r.mijn) { $('puzzle').hidden = true; panel('♫ ' + (slot ? 'SLOTRONDE' : 'MUZIEKRONDE'), 'De ronde loopt', 'Je doet mee vanaf de volgende ronde.', { close: false, kind: 'muziek' }); return; }
   if (r.mijn.klaar) {
     $('puzzle').hidden = true;
-    panel('♫ ' + (slot ? 'SLOTRONDE' : 'MUZIEKRONDE'), r.mijn.reeks === 8 ? '8 van 8!' : r.mijn.reeks + ' op rij', r.mijn.punten + (r.mijn.punten === 1 ? ' punt' : ' punten'), { close: false, kind: 'muziek' });
-    $('panel').dataset.uitslag = r.mijn.reeks === 8 ? 'goed' : 'fout'; tik(); return;
+    const goed = r.vragen.filter(q => q.stand === 'goed').length;
+    panel('♫ ' + (slot ? 'SLOTRONDE' : 'MUZIEKRONDE'), goed + ' van ' + r.vragen.length + ' in één keer goed', r.mijn.punten + (r.mijn.punten === 1 ? ' punt' : ' punten'), { close: false, kind: 'muziek' });
+    $('panel').dataset.uitslag = goed === r.vragen.length ? 'goed' : 'fout'; tik(); return;
   }
   hidePanel();
-  const q = r.vraag; $('puzzle').classList.remove('fb-goed', 'fb-fout'); $('pz-mark').hidden = true;
-  $('puzzle').dataset.kind = 'muziek'; $('pz-kind').textContent = `♫ ${q.qi + 1}/8` + (r.nummers > 1 ? ` · nr ${q.li + 1}/${r.nummers}` : '') + (r.mijn.fout ? ' · 1 pt' : '');
-  $('pz-q').textContent = q.tekst; $('pz-note').textContent = '';
+  // Nieuwe ronde of nieuw nummer in de slotronde: begin bij de eerste open vraag.
+  const sig = r.soort + '|' + r.vragen.map(q => q.tekst).join('|');
+  if (sig !== rondeVan) { rondeVan = sig; vraagNr = Math.max(0, eersteOpen(r.vragen)); }
+  if (vraagNr >= r.vragen.length) vraagNr = 0;
+  const q = r.vragen[vraagNr], items = v.spelers.find(p => p.id === v.ik)?.items || {};
+  $('puzzle').classList.remove('fb-goed', 'fb-fout'); $('pz-mark').hidden = true; $('puzzle').dataset.kind = 'muziek';
+  $('pz-kind').textContent = `♫ ${(vraagNr % 8) + 1}/8` + (r.nummers > 1 ? ` · nr ${(vraagNr >> 3) + 1}/${r.nummers}` : '');
+  // Stand per vraag: ● in één keer goed, ◐ herkanst, ✕ fout, ○ open
+  let dots = $('pz-dots'); if (!dots) { dots = el('div', 'dots8'); dots.id = 'pz-dots'; $('pz-kind').after(dots); }
+  dots.innerHTML = ''; r.vragen.forEach((x, i) => { const d = el('i', x.stand + (i === vraagNr ? ' nu' : '')); d.addEventListener('click', () => { vraagNr = i; getekend = ''; teken(); }); dots.appendChild(d); });
+  const h = $('pz-q'); h.textContent = q.tekst;
+  const nav = el('span', 'qnav');
+  const knop = (tekst, label, fn, cls = '') => { const b = el('button', cls, tekst); b.type = 'button'; b.setAttribute('aria-label', label); b.addEventListener('click', fn); nav.appendChild(b); return b; };
+  const ga = d => { vraagNr = (vraagNr + d + r.vragen.length) % r.vragen.length; getekend = ''; teken(); };
+  knop('‹', 'Vorige vraag', () => ga(-1)); knop('›', 'Volgende vraag', () => ga(1));
+  knop('Klaar', 'Ik ben klaar met deze ronde', () => doe('klaar'), 'klaar');
+  h.appendChild(nav);
   const ans = $('pz-ans'); ans.className = 'answers stack'; ans.innerHTML = '';
-  let bezig = false;
+  const open = q.stand === 'open'; let bezig = false;
   q.opties.forEach((tekst, i) => {
-    const b = el('button', i === q.weg ? 'weg' : '', tekst); b.type = 'button'; b.disabled = i === q.weg;
+    const mis = q.mis.includes(i), goedAntw = !open && q.juist === i;
+    const b = el('button', (mis ? 'fout ' : '') + (goedAntw ? (q.stand === 'fout' ? 'juist' : 'goed') : ''), tekst); b.type = 'button'; b.disabled = !open || mis;
     b.addEventListener('click', async () => {
-      if (bezig) return; bezig = true;
-      [...ans.children].forEach(x => { x.disabled = x !== b; }); const sb = $('pz-q').querySelector('.streep'); if (sb) sb.remove();
-      wachtTot = Date.now() + 3000; // geen nieuwe vraag tekenen tot de uitslag getoond is
+      if (bezig) return; bezig = true; [...ans.children].forEach(x => { x.disabled = true; });
+      wachtTot = Date.now() + 3000;
       const u = await doe('antwoord', { nr: q.nr, keuze: i });
       if (!u.ok) { wachtTot = 0; getekend = ''; teken(); return; }
       b.classList.add(u.goed ? 'goed' : 'fout'); $('puzzle').classList.add(u.goed ? 'fb-goed' : 'fb-fout');
       $('pz-mark').textContent = u.goed ? '✓' : '✗'; $('pz-mark').hidden = false;
       if (u.goed) { $('pz-note').textContent = 'Goed! +' + u.pt + ' · +' + u.mu + ' ●'; muntenFeest(u.mu); }
-      else { $('pz-note').textContent = u.eerste && q.qi < 7 ? 'Fout · speel door voor 1 punt per goed antwoord' : 'Fout'; if (ans.children[u.juist]) ans.children[u.juist].classList.add('juist'); }
-      wachtTot = Date.now() + (u.goed ? 900 : 1300);
-      setTimeout(() => { getekend = ''; teken(); }, u.goed ? 920 : 1320);
+      else if (u.stand === 'open') $('pz-note').textContent = 'Fout · kies nog één keer (1 punt)';
+      else { $('pz-note').textContent = 'Fout'; if (ans.children[u.juist]) ans.children[u.juist].classList.add('juist'); }
+      // Goed of definitief fout: door naar de volgende open vraag. Eerste fout: blijf hier voor de herkansing.
+      const blijf = !u.goed && u.stand === 'open', wacht = u.goed ? 900 : blijf ? 500 : 1300;
+      wachtTot = Date.now() + wacht;
+      setTimeout(() => { if (!blijf && S?.ronde?.vragen) { const n = eersteOpen(S.ronde.vragen, vraagNr + 1); if (n >= 0) vraagNr = n; } getekend = ''; teken(); }, wacht + 20);
     });
     ans.appendChild(b);
   });
-  const items = v.spelers.find(p => p.id === v.ik)?.items || {};
-  if (items.streep > 0 && q.weg == null) { const sb = el('button', 'streep', '✂ Streep weg'); sb.type = 'button'; sb.addEventListener('click', () => { if (!bezig) doe('streep'); }); $('pz-q').appendChild(sb); }
+  $('pz-note').textContent = open ? (q.mis.length ? 'Fout · kies nog één keer (1 punt)' : '') : { goed: 'In één keer goed', her: 'Goed bij de herkansing', item: 'Goed met een extra herkansing', fout: 'Fout' }[q.stand];
+  if (q.stand === 'fout' && items.herkans > 0) { const hb = el('button', 'streep', '↻ Extra herkansing (' + items.herkans + ')'); hb.type = 'button'; hb.addEventListener('click', () => doe('herkans', { nr: q.nr })); h.appendChild(hb); }
   $('pz-submit').hidden = true; $('puzzle').hidden = false; tik();
 }
 
@@ -212,7 +233,7 @@ function toonWinkel(v) {
     box.appendChild(lijst);
   } else w.items.forEach(it => {
     const b = el('button', 'opt'); b.type = 'button'; b.innerHTML = `<b>${it.prijs} ●</b><strong></strong>`; b.querySelector('strong').textContent = it.naam;
-    b.disabled = !ik || !!w.gekocht || ik.munten < it.prijs; if (w.gekocht === it.id) b.setAttribute('aria-pressed', 'true');
+    b.disabled = !ik || !!w.gekocht; if (w.gekocht === it.id) b.setAttribute('aria-pressed', 'true');
     b.addEventListener('click', () => doe('koop', { item: it.id }).then(r => { if (r.ok) toast(it.naam + ' gekocht'); }));
     box.appendChild(b);
   });
@@ -226,8 +247,8 @@ function toonUitslag(v) {
   $('fi-group').textContent = v.naam;
   $('fi-title').textContent = top.length > 1 ? 'Gedeelde winst: ' + top.map(p => p.name).join(' en ') : r[0].id === 'me' ? 'Jij wint!' : r[0].name + ' wint!';
   const pod = $('fi-podium'); pod.innerHTML = '';
-  [1, 0, 2].forEach(k => { const p = r[k]; if (!p) return; const d = el('div', 'trede t' + (k + 1)); d.innerHTML = avatarSVG(p.av, k === 0 ? 58 : 46) + '<em></em><div><b>' + (k + 1) + '</b><span></span></div>'; d.querySelector('em').textContent = p.name + (p.id === 'me' ? ' (jij)' : ''); d.querySelector('span').textContent = p.points + ' pt'; pod.appendChild(d); });
-  $('fi-rank').innerHTML = ''; r.slice(3).forEach(p => $('fi-rank').appendChild(el('li', '', p.name + (p.id === 'me' ? ' (jij)' : '') + ' · ' + p.points + ' pt')));
+  [1, 0, 2].forEach(k => { const p = r[k]; if (!p) return; const d = el('div', 'trede t' + (k + 1) + (p.dans ? ' dans' : '')); d.innerHTML = avatarSVG(p.av, k === 0 ? 58 : 46) + '<em></em><div><b>' + (k + 1) + '</b><span></span></div>'; d.querySelector('em').textContent = p.name + (p.id === 'me' ? ' (jij)' : ''); d.querySelector('span').textContent = p.points + ' pt'; pod.appendChild(d); });
+  $('fi-rank').innerHTML = ''; r.slice(3).forEach(p => $('fi-rank').appendChild(el('li', p.dans ? 'dans' : '', (p.dans ? '🕺 ' : '') + p.name + (p.id === 'me' ? ' (jij)' : '') + ' · ' + p.points + ' pt')));
   // Vergelijking met andere groepen (vanaf drie spelers): punten per speler en zwaarte als balk zonder cijfers
   const nl = x => x.toFixed(1).replace('.', ','), u = v.uitslag;
   const rows = [...(v.anderen || []).filter(g => g.n >= 3).sort((a, b) => b.pts - a.pts).slice(0, 4), { ...u, ons: true }].sort((a, b) => b.pts - a.pts);
@@ -244,7 +265,7 @@ function teken() {
   if (Date.now() < wachtTot && ['muziek', 'slot'].includes(v.fase) && v.ronde?.mijn) { toonWie(v); return; }
   const r = v.ronde;
   if (r) toonWie(v);
-  const sig = JSON.stringify([v.fase, v.stem, r ? [r.soort, r.vraag?.nr, r.mijn?.klaar, r.vraag?.tekst, r.vraag?.weg] : 0, v.winkel, v.blok?.titel, v.fase === 'lobby' ? [v.spelers.map(p => p.naam), v.muziek.speler, mode] : 0, v.spelers.find(p => p.id === v.ik)?.items, v.dubbel, v.spelers.length]);
+  const sig = JSON.stringify([v.fase, v.stem, r ? [r.soort, r.mijn?.klaar, r.vragen?.map(q => [q.tekst, q.stand, q.mis.length])] : 0, v.winkel, v.blok?.titel, v.fase === 'lobby' ? [v.spelers.map(p => p.naam), v.muziek.speler, mode] : 0, v.spelers.find(p => p.id === v.ik)?.items, v.dubbel, v.spelers.length]);
   if (sig === getekend) return; getekend = sig;
   if (!v.stem) { choosing = []; tapVote = null; }
   switch (v.fase) {
@@ -258,22 +279,36 @@ function teken() {
   }
 }
 
-let vorigeFase = '';
+let vorigeFase = '', signaalNr = null;
+// De toeter klinkt op de telefoon die de muziek speelt.
+function toeter() {
+  if (!S?.muziek.ikSpeel) return;
+  try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); [233, 311].forEach(f => { const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime; o.type = 'sawtooth'; o.frequency.value = f; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.35, t + .03); g.gain.setValueAtTime(.35, t + .7); g.gain.exponentialRampToValueAtTime(.0001, t + .9); o.connect(g).connect(actx.destination); o.start(t); o.stop(t + 1); }); } catch {}
+}
 function ontvang(v) {
   S = v; offset = v.now - Date.now();
   if (!v.ik) { verlaat(); return; }
   $('grp').textContent = v.naam;
-  players = v.spelers.map(p => ({ id: p.id === v.ik ? 'me' : p.id, sid: p.id, name: p.naam, av: p.av, points: p.punten, wins: p.winst, coins: p.munten }));
+  players = v.spelers.map(p => ({ id: p.id === v.ik ? 'me' : p.id, sid: p.id, name: p.naam, av: p.av, points: p.punten, wins: p.winst, coins: p.munten, dans: p.dans }));
   leader = v.leider; slotTijd = v.slot; picks = v.keuzes;
   zetKaart(v);
   const verplaatst = cur !== v.cur; cur = v.cur; walked = v.gelopen;
   renderPeople(); renderPicks(); if (verplaatst) place(cur); renderMap();
   if (v.fase !== vorigeFase) {
-    if (v.laatste && vorigeFase === 'muziek') toast('★ ' + naamVan(v.laatste.winnaar) + ' · ' + v.laatste.reeks + ' op rij');
+    if (v.laatste && vorigeFase === 'muziek') toast('★ ' + naamVan(v.laatste.winnaar) + ' wint de ronde · ' + v.laatste.punten + ' punten');
     if (v.fase === 'slot' && v.pot) toast('● Munten ingezet: slotronde +' + fmt(v.pot));
     if (v.fase === 'pak' && v.blok) toast('→ ' + v.blok.titel + ' · ' + TIERS[v.blok.int - 1].name);
     vorigeFase = v.fase;
   }
+  if (v.signaal && v.signaal.nr !== signaalNr) {
+    if (signaalNr !== null) {
+      const g = v.signaal;
+      if (g.soort === 'toeter') { toast('📣 ' + naamVan(g.door) + ' toetert'); toeter(); }
+      if (g.soort === 'trakteer') toast('🎁 ' + naamVan(g.door) + ' trakteert ' + (g.aan === v.ik ? 'jou' : naamVan(g.aan)) + ' op 5 munten');
+      if (g.soort === 'pet') { toast('🧢 Iedereen een oranje pet! Slotronde +1:00'); muntenFeest(4); }
+    }
+    signaalNr = v.signaal.nr;
+  } else if (signaalNr === null) signaalNr = v.signaal ? v.signaal.nr : 0;
   geluid(v);
   teken(); tik();
 }
@@ -315,7 +350,7 @@ function verbind() {
 }
 function verlaat() {
   if (bron) { bron.close(); bron = null; }
-  S = null; KEY = null; getekend = ''; blokGetekend = ''; vorigeFase = ''; klaarGetoond = false; kaartVan = '';
+  S = null; KEY = null; getekend = ''; blokGetekend = ''; vorigeFase = ''; klaarGetoond = false; kaartVan = ''; signaalNr = null; rondeVan = '';
   try { localStorage.removeItem('knalfeest-groep'); } catch {}
   verberg('puzzle', 'workout', 'dank', 'finish'); hidePanel(); $('start').hidden = false;
 }
@@ -351,7 +386,8 @@ async function haalProfiel() {
 $('st-name').addEventListener('input', () => { clearTimeout(profielT); profielT = setTimeout(haalProfiel, 500); });
 $('st-name').addEventListener('change', haalProfiel);
 $('fi-again').addEventListener('click', verlaat);
-$('info').addEventListener('click', () => { if (S && (S.stem || S.winkel || S.fase === 'lobby')) return; panel('SPELREGELS', 'Zo werkt het', 'Muziekronde: tot 8 vragen over het laatste nummer, één poging per vraag. Bij een fout stopt je reeks, maar je speelt door voor 1 punt en 1 munt per goed antwoord. Vraag 1–3: 1 punt, 4–6: 2 punten, 7–8: 3 punten; 2 munten per goed antwoord. De langste reeks wint de ronde en krijgt de dubbele stem. Daarna stemt de groep over de volgende set. Elke set heeft een vaste zwaarte. Na de finale volgt de slotronde: 2 minuten, plus 20 seconden per stap zwaarder die jullie kozen. De munten die de groep over heeft, kopen daar extra tijd bij. Tik tijdens het oefenen op een woord voor uitleg.'); });
+$('info').addEventListener('click', () => { if (S && (S.stem || S.winkel || S.fase === 'lobby')) return; panel('SPELREGELS', 'Zo werkt het', 'Muziekronde: vragen over de nummers die net klonken. Blader vrij door de vragen. In één keer goed: 1, 2 of 3 punten en 2 munten. Fout? Dan mag je één keer opnieuw kiezen, voor 1 punt en 1 munt. Wie de meeste punten haalt, wint de ronde en krijgt de dubbele stem. Daarna stemt de groep over de volgende set; elke set heeft een vaste zwaarte. In de winkel kies je één van drie artikelen. Na de finale volgt de slotronde: 2 minuten, plus 20 seconden per stap zwaarder die jullie kozen. Munten die de groep over heeft, kopen daar tijd bij. Tik tijdens het oefenen op een woord voor uitleg.');
+  if (S && S.tempo === 'demo' && !['lobby', 'klaar'].includes(S.fase)) { const b = el('button', 'pbtn', 'Stop deze proefronde'); b.type = 'button'; b.addEventListener('click', () => doe('stop')); $('p-opts').appendChild(b); } });
 $('p-close').addEventListener('click', () => { hidePanel(); getekend = ''; teken(); });
 $('u-dicht').addEventListener('click', () => { $('w-uitleg').hidden = true; });
 $('rotate-ok').addEventListener('click', () => $('rotate').classList.add('weg'));

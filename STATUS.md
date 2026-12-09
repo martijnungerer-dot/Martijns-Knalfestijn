@@ -28,6 +28,8 @@ Bijgewerkt op 8 december (avond): 20 seconden "Pak je spullen" na elke stemming,
 
 **Publiceren (9 december):** Cloudflare bouwde na de eerste import niet meer bij wijzigingen, omdat de Cloudflare-app in GitHub geen toegang tot deze repository had. Martijn heeft die toegang op 9 december gegeven; sindsdien hoort elke wijziging op `main` vanzelf een build te starten.
 
+**Herkansen, startgeld en nieuwe winkel (9 december):** niemand wordt meer uitgeschakeld in de muziekronde: vrij bladeren, één herkansing per vraag voor 1 punt, knop "Klaar". Iedereen start met 10 munten. De winkel toont drie betaalbare artikelen (nieuw: toeter, trakteren, dansje, extra herkansing, slottijd, extra stem; veto en wegstrepen zijn vervallen) en heeft een verrassing als de hele groep een oranje pet koopt. Getest: `npm test` 31 tests; drie telefoons tot in de slotronde en twee telefoons tot en met de uitslag, zonder scriptfouten. Aandachtspunt: spelers houden nu veel munten over (60 tot 100); prijzen en verdiensten moeten nog op elkaar worden afgestemd.
+
 **Thuispagina (8 december):** `/thuis` op de computer geeft uitleg in acht stappen en een poppetjesmaker. Het poppetje wordt bij de naam bewaard en staat op de telefoon klaar zodra dezelfde naam wordt ingevuld. Getest met Playwright (computer en telefoon) en in de lokale Cloudflare-runtime.
 
 Nog niet gedaan of getest:
