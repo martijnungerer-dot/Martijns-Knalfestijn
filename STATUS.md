@@ -34,7 +34,9 @@ Bijgewerkt op 8 december (avond): 20 seconden "Pak je spullen" na elke stemming,
 
 **Doorloopversie en feedbackbalk (9 december, tijdelijk):** via `/?proef` kan Martijn in de lobby "Doorloopversie" kiezen. De klok stuurt dan niets; met Terug en Verder onderaan stapt hij door alle schermen, ook terug vanaf de uitslag. In dezelfde balk zit de feedbackmodule: een onderdeel markeren of feedback op het hele scherm, bewaard op het apparaat, te kopiëren of te downloaden. Een doorloopversie telt niet mee in de vergelijking met andere groepen. Getest: spelregels (`npm test`, 34 tests) en één telefoon in de browser door de hele training heen en terug.
 
-**Weghalen vóór de kerstweek:** `apps/spel/proef.js` verwijderen, de functie `proefBalk` en de knop "Doorloopversie" in `apps/spel/spel.js` weghalen, en in `packages/game/spel.mjs` het tempo `loop` (zoek op `'loop'`: `bewaar`, `herstel`, de handelingen `door` en `terug`) met de bijbehorende test.
+De feedbackbalk staat sinds 9 december (middag) op elke pagina en elk scherm, ook zonder `?proef`: iedereen die de app opent ziet hem.
+
+**Weghalen vóór de kerstweek:** `apps/spel/proef.js` verwijderen, de regel `<script src="/proef.js">` uit `index.html`, `thuis.html`, `poster.html` en `beheer.html` halen, de functie `proefBalk` en de knop "Doorloopversie" in `apps/spel/spel.js` weghalen, en in `packages/game/spel.mjs` het tempo `loop` (zoek op `'loop'`: `bewaar`, `herstel`, de handelingen `door` en `terug`) met de bijbehorende test.
 
 **Oefenblokken afmaken en dame-poppetje (9 december):** in een echte training staat er geen "Volgende" meer tijdens warming-up, set en finale. De poppetjesmaker (telefoon en `/thuis`) heeft een keuze Heer of Dame.
 
