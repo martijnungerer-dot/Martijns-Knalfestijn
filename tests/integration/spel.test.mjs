@@ -168,6 +168,28 @@ test('winkel: drie betaalbare keuzes, één aankoop, trakteren, en de verrassing
   assert.deepEqual([s.spelers[0].munten, s.spelers[2].munten], [15, 6]);
 });
 
+test('volgende: tikt iedereen die verbonden is erop, dan gaat het spel meteen door; de starter speelt de muziek als niemand koos', () => {
+  let now = 4_000_000; const s = groep(['Nina', 'Samir']);
+  assert.equal(spel.act(s, 'p0', { soort: 'volgende' }, now).ok, false, 'in de lobby valt niets over te slaan');
+  spel.act(s, 'p1', { soort: 'start', tempo: 'echt' }, now);
+  assert.equal(s.muziek.speler, 'p1', 'niemand koos de boombox: de starter speelt de muziek');
+  assert.equal(s.fase, 'wstem');
+  spel.act(s, 'p0', { soort: 'stem', keuze: 'wac' }, now);
+  assert.ok(spel.act(s, 'p0', { soort: 'volgende' }, now + 1000).ok);
+  assert.equal(s.fase, 'wstem', 'één van de twee is niet genoeg');
+  assert.deepEqual(spel.view(s, now, 'p0').verder, ['p0']);
+  spel.act(s, 'p1', { soort: 'volgende' }, now + 2000);
+  assert.equal(s.fase, 'pak'); assert.equal(s.blok.titel, 'WAC'); assert.deepEqual(s.verder, []);
+  // Ook spullen pakken en het blok zelf; alleen wie verbonden is telt mee.
+  spel.act(s, 'p0', { soort: 'volgende' }, now + 3000);
+  assert.ok(spel.rondeCheck(s, now + 3000, new Set(['p0']))); assert.equal(s.fase, 'warmup');
+  spel.act(s, 'p0', { soort: 'volgende' }, now + 4000); spel.act(s, 'p1', { soort: 'volgende' }, now + 4000);
+  assert.equal(s.fase, 'muziek');
+  assert.ok(s.klok < 5, 'de klok telt alleen de tijd die echt is gebruikt');
+  spel.act(s, 'p0', { soort: 'volgende' }, now + 5000); spel.act(s, 'p1', { soort: 'klaar' }, now + 5000);
+  assert.equal(s.fase, 'stem', 'in een vragenronde werkt Volgende als Klaar');
+});
+
 test('kaart: springen leidt nooit rechtstreeks naar De springfabriek, kettlebell nooit naar de Kettlebellknaller', () => {
   for (let d = 1; d <= 28; d++) {
     const k = I.indeling('2026-12-' + String(d).padStart(2, '0'));

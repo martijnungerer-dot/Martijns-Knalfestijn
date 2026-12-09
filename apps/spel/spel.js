@@ -96,6 +96,7 @@ function verberg(...ids) { ids.forEach(id => { $(id).hidden = true; }); }
 
 function toonLobby(v) {
   verberg('puzzle', 'workout', 'dank', 'finish');
+  $('p-verder')?.remove();
   panel('', '', '', { close: false, kind: 'training' });
   $('p-ctx').firstChild.textContent = '▶'; $('p-ctx').lastChild.textContent = 'Klaar voor de start';
   const box = el('div', 'lobby'), wie = el('div', 'wie');
@@ -103,13 +104,13 @@ function toonLobby(v) {
   box.appendChild(wie);
   const rij1 = el('div', 'rij');
   const bb = el('button', '', v.muziek.ikSpeel ? '🔊 Deze telefoon speelt de muziek' : '🔈 Deze telefoon op de boombox'); bb.type = 'button'; bb.setAttribute('aria-pressed', String(v.muziek.ikSpeel));
-  bb.addEventListener('click', () => { if (!v.muziek.ikSpeel) ontgrendelGeluid(); blijfWakker(); doe('boombox', { aan: !v.muziek.ikSpeel }); });
+  bb.addEventListener('click', wisselBoombox);
   rij1.appendChild(bb);
-  rij1.appendChild(el('small', '', v.muziek.speler ? (v.muziek.ikSpeel ? 'Koppel deze telefoon aan de boombox.' : 'Muziek via de telefoon van ' + naamVan(v.muziek.speler) + '.') : 'Nog geen telefoon speelt de muziek.'));
+  rij1.appendChild(el('small', '', v.muziek.speler ? (v.muziek.ikSpeel ? 'Koppel deze telefoon aan de boombox.' : 'Muziek via de telefoon van ' + naamVan(v.muziek.speler) + '.') : 'Kiest niemand, dan speelt de telefoon die op Start tikt.'));
   box.appendChild(rij1);
   const rij2 = el('div', 'rij');
   if (PROEF) [['echt', 'Echte tijden'], ['demo', 'Snelle proefronde']].forEach(([m, l]) => { const b = el('button', '', l); b.type = 'button'; b.setAttribute('aria-pressed', String(mode === m)); b.addEventListener('click', () => { mode = m; getekend = ''; teken(); }); rij2.appendChild(b); });
-  const st = el('button', 'start', 'Start'); st.type = 'button'; st.addEventListener('click', () => { st.disabled = true; doe('start', { tempo: mode }); });
+  const st = el('button', 'start', 'Start'); st.type = 'button'; st.addEventListener('click', () => { st.disabled = true; if (!v.muziek.speler) { ontgrendelGeluid(); blijfWakker(); } doe('start', { tempo: mode }); });
   rij2.appendChild(st);
   box.appendChild(rij2);
   $('p-opts').appendChild(box);
@@ -135,8 +136,17 @@ function toonStem(v) {
   v.spelers.forEach(p => { const klaar = st.gestemd.includes(p.id), s = el('span', klaar ? '' : 'nog'); s.innerHTML = avatarSVG(p.av, 22) + '<em style="font-style:normal"></em><i>' + (klaar ? '✓' : '…') + '</i>'; s.querySelector('em').textContent = p.id === v.ik ? 'Jij' : p.naam; wie.appendChild(s); });
   choosing = st.soort === 'warm' ? [] : st.opties.map(o => o.id).filter(id => N[id]); renderMap();
   tapVote = id => { if (st.opties.some(o => o.id === id)) doe('stem', { keuze: id }); };
+  verderInVlak(v);
   tik();
 }
+
+// "Volgende": tikt iedereen die verbonden is erop, dan gaat het spel meteen door naar de volgende stap.
+function verderKnop(v, cls) {
+  const ik = v.verder.includes(v.ik), b = el('button', cls + ' verder' + (ik ? ' aan' : ''), (ik ? '✓ Wacht op de rest · ' : 'Volgende › ') + v.verder.length + '/' + v.spelers.length);
+  b.type = 'button'; b.disabled = ik; b.addEventListener('click', () => { b.disabled = true; doe('volgende'); });
+  return b;
+}
+function verderInVlak(v) { const oud = $('p-verder'); if (oud) oud.remove(); const b = verderKnop(v, 'pbtn'); b.id = 'p-verder'; $('p-voted').after(b); }
 
 let blokGetekend = '';
 function toonBlok(v) {
@@ -152,6 +162,8 @@ function toonBlok(v) {
   }
   const items = v.spelers.find(p => p.id === v.ik)?.items || {}, box = $('w-btns'); box.innerHTML = '';
   if (items.skip > 0) { const k = el('button', 'wbtn', '⏭ Overslaan (' + items.skip + ')'); k.type = 'button'; k.onclick = () => doe('skip'); box.appendChild(k); }
+  if (!v.muziek.speler) { const k = el('button', 'wbtn', '🔈 Speel de muziek op deze telefoon'); k.type = 'button'; k.onclick = wisselBoombox; box.appendChild(k); }
+  box.appendChild(verderKnop(v, 'wbtn'));
   if (items.toeter > 0) { const k = el('button', 'wbtn', '📣 Toeter'); k.type = 'button'; k.onclick = () => doe('toeter'); box.appendChild(k); }
   $('workout').classList.toggle('pakken', v.fase === 'pak');
   $('workout').hidden = false; tik();
@@ -235,6 +247,7 @@ function toonWinkel(v) {
   verberg('puzzle', 'workout', 'dank', 'finish');
   const w = v.winkel, ik = v.spelers.find(p => p.id === v.ik);
   panel('WINKEL', '', '', { close: false, kind: 'winkel' });
+  verderInVlak(v);
   const box = $('p-opts');
   if (w.aanbod) {
     const lijst = el('div', 'liedjes');
@@ -274,8 +287,9 @@ function teken() {
   if (Date.now() < wachtTot && ['muziek', 'slot'].includes(v.fase) && v.ronde?.mijn) { toonWie(v); return; }
   const r = v.ronde;
   if (r) toonWie(v);
-  const sig = JSON.stringify([v.fase, v.stem, r ? [r.soort, r.mijn?.klaar, r.vragen?.map(q => [q.tekst, q.stand, q.mis.length])] : 0, v.winkel, v.blok?.titel, v.fase === 'lobby' ? [v.spelers.map(p => p.naam), v.muziek.speler, mode] : 0, v.spelers.find(p => p.id === v.ik)?.items, v.dubbel, v.spelers.length]);
+  const sig = JSON.stringify([v.fase, v.stem, r ? [r.soort, r.mijn?.klaar, r.vragen?.map(q => [q.tekst, q.stand, q.mis.length])] : 0, v.winkel, v.blok?.titel, v.fase === 'lobby' ? [v.spelers.map(p => p.naam), v.muziek.speler, mode] : 0, v.spelers.find(p => p.id === v.ik)?.items, v.dubbel, v.spelers.length, v.verder, v.muziek.speler]);
   if (sig === getekend) return; getekend = sig;
+  $('p-verder')?.remove();
   if (!v.stem) { choosing = []; tapVote = null; }
   switch (v.fase) {
     case 'lobby': toonLobby(v); break;
@@ -318,6 +332,7 @@ function ontvang(v) {
     }
     signaalNr = v.signaal.nr;
   } else if (signaalNr === null) signaalNr = v.signaal ? v.signaal.nr : 0;
+  $('geluid').textContent = v.muziek.ikSpeel ? '🔊' : v.muziek.speler ? '🔈' : '🔇'; $('geluid').setAttribute('aria-pressed', String(v.muziek.ikSpeel)); $('geluid').classList.toggle('uit', !v.muziek.speler);
   geluid(v);
   teken(); tik();
 }
@@ -325,9 +340,24 @@ function ontvang(v) {
 // ---------- Geluid: één telefoon speelt de muziek voor de groep ----------
 const speler = new Audio(); speler.preload = 'auto';
 let geluidVan = '', fragmentStop = null;
+// Een kwart seconde stilte als geluidsbestand, om het afspelen op de telefoon vrij te geven.
+let stilteUrl = null;
+function stilte() {
+  if (stilteUrl) return stilteUrl;
+  const n = 2000, b = new Uint8Array(44 + n), d = new DataView(b.buffer), tekst = (o, t) => [...t].forEach((c, i) => { b[o + i] = c.charCodeAt(0); });
+  tekst(0, 'RIFF'); d.setUint32(4, 36 + n, true); tekst(8, 'WAVEfmt '); d.setUint32(16, 16, true); d.setUint16(20, 1, true); d.setUint16(22, 1, true);
+  d.setUint32(24, 8000, true); d.setUint32(28, 8000, true); d.setUint16(32, 1, true); d.setUint16(34, 8, true); tekst(36, 'data'); d.setUint32(40, n, true); b.fill(128, 44);
+  return (stilteUrl = URL.createObjectURL(new Blob([b], { type: 'audio/wav' })));
+}
+// Deze telefoon gaat de muziek spelen (of stopt ermee). Moet direct op een tik volgen, anders mag een telefoon geen geluid starten.
+function wisselBoombox() {
+  const aan = !(S && S.muziek.ikSpeel);
+  if (aan) { ontgrendelGeluid(); blijfWakker(); }
+  doe('boombox', { aan }).then(r => { if (r.ok && aan) toast('🔊 Deze telefoon speelt de muziek'); });
+}
 function ontgrendelGeluid() {
   // Een tik is nodig voordat een telefoon geluid mag afspelen; daarna kan de app zelf nummers starten.
-  speler.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA='; speler.play().catch(() => {});
+  geluidVan = ''; speler.src = stilte(); speler.play().catch(() => {});
   try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch {}
 }
 function geluid(v) {
@@ -394,6 +424,7 @@ async function haalProfiel() {
 }
 $('st-name').addEventListener('input', () => { clearTimeout(profielT); profielT = setTimeout(haalProfiel, 500); });
 $('st-name').addEventListener('change', haalProfiel);
+$('geluid').addEventListener('click', () => { if (S) wisselBoombox(); });
 $('fi-again').addEventListener('click', verlaat);
 $('info').addEventListener('click', () => { if (S && (S.stem || S.winkel || S.fase === 'lobby')) return; panel('SPELREGELS', 'Zo werkt het', 'Muziekronde: vragen over de nummers die net klonken. Blader vrij door de vragen. In één keer goed: 1, 2 of 3 punten en een munt. Fout? Dan mag je één keer opnieuw kiezen, voor 1 punt. Wie de meeste punten haalt, wint de ronde en krijgt de dubbele stem. Daarna stemt de groep over de volgende set; elke set heeft een vaste zwaarte. In de winkel kies je één van drie artikelen. Na de finale volgt de slotronde: 2 minuten, plus 20 seconden per stap zwaarder die jullie kozen. Munten die de groep over heeft, kopen daar tijd bij. Tik tijdens het oefenen op een woord voor uitleg.');
   if (S && S.tempo === 'demo' && !['lobby', 'klaar'].includes(S.fase)) { const b = el('button', 'pbtn', 'Stop deze proefronde'); b.type = 'button'; b.addEventListener('click', () => doe('stop')); $('p-opts').appendChild(b); } });
