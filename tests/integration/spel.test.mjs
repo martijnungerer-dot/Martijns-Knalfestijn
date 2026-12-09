@@ -15,12 +15,14 @@ function groep(namen = ['Nina', 'Samir', 'Eva']) {
   namen.forEach((naam, i) => assert.ok(spel.join(s, { id: 'p' + i, naam, av: {} }).ok));
   return s;
 }
-// Het juiste antwoord op de vraag die deze speler nu ziet.
-function juist(s, pid, now) {
-  const q = spel.view(s, now, pid).ronde.vraag, song = bank.songs.find(x => x.playlist_position === s.ronde.liedjes[q.li]);
+// Het juiste antwoord (plek op het scherm) op vraag nr voor deze speler.
+function juist(s, pid, now, nr) {
+  const q = spel.view(s, now, pid).ronde.vragen[nr], song = bank.songs.find(x => x.playlist_position === s.ronde.liedjes[nr >> 3]);
   const bq = song.questions.find(x => x.question === q.tekst);
-  return { nr: q.nr, qi: q.qi, keuze: q.opties.indexOf(bq.options.find(o => o.id === bq.correct_option_id).text) };
+  return { nr, keuze: q.opties.indexOf(bq.options.find(o => o.id === bq.correct_option_id).text) };
 }
+const antwoord = (s, pid, now, nr, goed = true) => { const a = juist(s, pid, now, nr); return spel.act(s, pid, { soort: 'antwoord', nr, keuze: goed ? a.keuze : (a.keuze + 1) % 3 }, now); };
+const totFase = (s, fase, now) => { while (s.fase !== fase) { if (s.stem) for (const p of s.spelers) spel.act(s, p.id, { soort: 'stem', keuze: s.stem.opties[0] }, now); now += 1000; spel.advance(s, now); } return now; };
 
 test('een hele training: fases, punten, slotronde en klok', () => {
   for (const tempo of ['echt', 'demo']) {
@@ -30,13 +32,12 @@ test('een hele training: fases, punten, slotronde en klok', () => {
       if (fases.at(-1) !== s.fase) fases.push(s.fase);
       if (s.stem) for (const p of s.spelers) spel.act(s, p.id, { soort: 'stem', keuze: s.stem.opties.at(-1) }, now);
       if (s.ronde) {
-        // p0 alles goed; p1 fout op de derde vraag en speelt door; p2 antwoordt niet
+        // p0 alles in één keer goed; p1 mist elke zesde vraag eerst en herkanst (1 punt in plaats van 2); p2 antwoordt niet
         for (const pid of ['p0', 'p1']) {
-          if (!spel.view(s, now, pid).ronde?.vraag) continue;
-          const a = juist(s, pid, now), mis = pid === 'p1' && a.qi === 2;
-          const r = spel.act(s, pid, { soort: 'antwoord', nr: a.nr, keuze: mis ? (a.keuze + 1) % 3 : a.keuze }, now);
-          assert.equal(r.goed, !mis);
-          if (s.fase === 'klaar') break;
+          const open = spel.view(s, now, pid).ronde?.vragen?.find(q => q.stand === 'open'); if (!open) continue;
+          if (pid === 'p1' && open.nr % 8 === 5 && !open.mis.length) assert.equal(antwoord(s, pid, now, open.nr, false).goed, false);
+          else assert.equal(antwoord(s, pid, now, open.nr).goed, true);
+          if (!s.ronde) break;
         }
         now += 2000;
       } else now += 1000;
@@ -45,66 +46,81 @@ test('een hele training: fases, punten, slotronde en klok', () => {
     assert.equal([...fases, s.fase].join('>'), 'wstem>pak>warmup>muziek>stem>pak>set>winkel>muziek>stem>pak>set>muziek>stem>pak>set>winkel>muziek>stem>pak>finale>slot>dank>klaar');
     const [a, b, c] = s.spelers;
     assert.equal(c.punten, 0);
-    assert.equal(a.winst, 4, 'de langste reeks wint elke muziekronde');
-    assert.ok(a.punten > b.punten && b.punten > 0, 'doorspelen na een fout levert nog punten op');
+    assert.equal(a.winst, 4, 'de meeste punten winnen elke muziekronde');
+    assert.ok(a.punten > b.punten && b.punten > 0);
     const slot = spel.view(s, now, 'p0').slot;
-    assert.ok(slot >= 120 && slot <= 120 + 240 + 60, 'slotronde tussen 2 en 7 minuten');
+    assert.ok(slot >= 120 && slot <= 120 + 240 + 60 + 60, 'slotronde tussen 2 en 8 minuten');
     assert.ok(Math.abs(s.klok - (47 * 60 + 4 * 20 + slot)) < 2, `klok ${s.klok} klopt met 48:20 plus de slotronde`);
     assert.equal(s.keuzes.length, 5);
   }
 });
 
-test('muziekronde: reeks stopt bij de eerste fout, daarna 1 punt per goed antwoord', () => {
+test('muziekronde: vrij bladeren, één herkansing voor 1 punt, extra herkansing uit de winkel', () => {
   let now = 5_000_000; const s = groep(['Nina', 'Samir']);
+  assert.equal(s.spelers[0].munten, I.STARTGELD, 'iedereen begint met startgeld');
   spel.act(s, 'p0', { soort: 'start', tempo: 'echt' }, now);
-  while (s.fase !== 'muziek') { now += 1000; spel.advance(s, now); }
-  for (let q = 0; q < 8; q++) {
-    const a = juist(s, 'p0', now), mis = q === 4;
-    const r = spel.act(s, 'p0', { soort: 'antwoord', nr: a.nr, keuze: mis ? (a.keuze + 1) % 3 : a.keuze }, now);
-    assert.equal(r.pt, mis ? 0 : q < 4 ? I.STAP_PUNTEN[q] : 1);
-    assert.deepEqual(spel.act(s, 'p0', { soort: 'antwoord', nr: a.nr, keuze: a.keuze }, now).pt, r.pt, 'herhaald verzoek geeft dezelfde uitkomst');
-  }
-  const mijn = spel.view(s, now, 'p0').ronde.mijn;
-  assert.deepEqual([mijn.reeks, mijn.klaar, mijn.punten], [4, true, 1 + 1 + 1 + 2 + 3]);
-  assert.equal(s.fase, 'muziek', 'de ronde wacht op de andere speler');
-  for (let q = 0; q < 8; q++) spel.act(s, 'p1', { soort: 'antwoord', ...juist(s, 'p1', now) }, now);
+  now = totFase(s, 'muziek', now);
+  assert.equal(spel.view(s, now, 'p0').ronde.vragen.length, 8);
+  // Vraag 6 eerst (bladeren mag): in één keer goed = 2 punten en 2 munten.
+  let r = antwoord(s, 'p0', now, 5); assert.deepEqual([r.goed, r.pt, r.mu, r.stand], [true, 2, 2, 'goed']);
+  // Vraag 1: eerst fout, dan goed bij de herkansing = 1 punt en 1 munt.
+  r = antwoord(s, 'p0', now, 0, false); assert.deepEqual([r.goed, r.pt, r.stand, r.juist], [false, 0, 'open', undefined]);
+  const mis = spel.view(s, now, 'p0').ronde.vragen[0].mis; assert.equal(mis.length, 1);
+  assert.equal(spel.act(s, 'p0', { soort: 'antwoord', nr: 0, keuze: mis[0] }, now).pt, 0, 'hetzelfde foute antwoord nog eens telt niet als poging');
+  assert.equal(spel.view(s, now, 'p0').ronde.vragen[0].stand, 'open');
+  r = antwoord(s, 'p0', now, 0); assert.deepEqual([r.goed, r.pt, r.mu, r.stand], [true, 1, 1, 'her']);
+  // Vraag 2: twee keer fout = geen punten, het goede antwoord wordt getoond.
+  const a2 = juist(s, 'p0', now, 1), fouten = [0, 1, 2].filter(k => k !== a2.keuze);
+  spel.act(s, 'p0', { soort: 'antwoord', nr: 1, keuze: fouten[0] }, now);
+  r = spel.act(s, 'p0', { soort: 'antwoord', nr: 1, keuze: fouten[1] }, now); assert.deepEqual([r.goed, r.pt, r.stand, r.juist], [false, 0, 'fout', a2.keuze]);
+  assert.equal(spel.act(s, 'p0', { soort: 'antwoord', nr: 1, keuze: a2.keuze }, now).ok, false, 'geen derde poging');
+  // Zonder gekochte herkansing kan het niet; met wel: 1 punt.
+  assert.equal(spel.act(s, 'p0', { soort: 'herkans', nr: 1 }, now).ok, false);
+  s.spelers[0].items.herkans = 1;
+  assert.ok(spel.act(s, 'p0', { soort: 'herkans', nr: 1 }, now).ok);
+  assert.equal(spel.view(s, now, 'p0').ronde.vragen[1].stand, 'item');
+  assert.equal(spel.view(s, now, 'p0').ronde.mijn.punten, 2 + 1 + 1);
+  // "Klaar" zonder alles te beantwoorden; de ronde wacht op de ander.
+  assert.ok(spel.act(s, 'p0', { soort: 'klaar' }, now).ok); assert.equal(s.fase, 'muziek');
+  for (let nr = 0; nr < 8; nr++) antwoord(s, 'p1', now, nr);
   assert.equal(s.fase, 'stem', 'iedereen klaar: de ronde stopt eerder');
   assert.equal(s.dubbel, 'p1');
   assert.equal(s.spelers[1].punten, 15);
-  assert.equal(s.spelers[1].munten, 16 + I.MUNTEN_WINST);
+  assert.equal(s.spelers[1].munten, I.STARTGELD + 16 + I.MUNTEN_WINST);
+  assert.equal(s.spelers[0].punten, 4);
 });
 
-test('twee nummers in een blok geven twee reeksen vragen; een veto haalt een nummer eruit', () => {
+test('twee nummers in een blok geven twee reeksen vragen; een telefoon die weg is houdt de ronde niet op', () => {
   let now = 7_000_000; const s = groep(['Nina', 'Samir']);
   spel.act(s, 'p0', { soort: 'boombox', aan: true }, now);
   spel.act(s, 'p0', { soort: 'start', tempo: 'echt' }, now);
-  while (s.fase !== 'warmup') { now += 1000; spel.advance(s, now); }
+  now = totFase(s, 'warmup', now);
   const eerste = s.muziek.huidig;
   assert.ok(spel.act(s, 'p0', { soort: 'liedklaar', n: eerste }, now).ok); // het eerste nummer is afgelopen
   assert.notEqual(s.muziek.huidig, eerste);
   assert.equal(spel.view(s, now, 'p0').muziek.n, s.muziek.huidig, 'alleen de boomboxtelefoon krijgt het nummer');
   assert.equal(spel.view(s, now, 'p1').muziek.n, undefined);
-  while (s.fase !== 'muziek') { now += 1000; spel.advance(s, now); }
+  now = totFase(s, 'muziek', now);
   assert.deepEqual(s.ronde.liedjes, [s.muziek.huidig, eerste], 'het laatste nummer eerst');
-  for (let q = 0; q < 16; q++) assert.ok(spel.act(s, 'p0', { soort: 'antwoord', ...juist(s, 'p0', now) }, now).goed);
-  const mijn = spel.view(s, now, 'p0').ronde.mijn;
-  assert.deepEqual([mijn.reeks, mijn.klaar, mijn.punten], [8, true, 30]);
-  // Samir is niet verbonden: als Nina de enige verbonden speler is, stopt de ronde zodra zij klaar is.
+  for (let nr = 0; nr < 16; nr++) assert.ok(antwoord(s, 'p0', now, nr).goed);
+  assert.deepEqual(spel.view(s, now, 'p0').ronde.mijn, { klaar: true, punten: 30 });
   assert.equal(s.fase, 'muziek');
-  assert.ok(spel.rondeCheck(s, now, new Set(['p0'])));
+  assert.ok(spel.rondeCheck(s, now, new Set(['p0'])), 'Samir is niet verbonden: Nina klaar is genoeg');
   assert.equal(s.fase, 'stem');
-  // Veto tijdens het volgende blok: dat nummer komt niet in de vragen.
-  while (s.fase !== 'set') { if (s.stem) spel.act(s, 'p0', { soort: 'stem', keuze: s.stem.opties[0] }, now); now += 1000; spel.advance(s, now); }
-  s.spelers[0].items.veto = 1; const weg = s.muziek.huidig;
-  assert.ok(spel.act(s, 'p0', { soort: 'veto' }, now).ok);
-  assert.ok(!s.muziek.blok.includes(weg)); assert.equal(s.muziek.blok.length, 1);
+  // Overslaan tijdens het volgende blok: een extra nummer, dat meetelt in de vragen.
+  now = totFase(s, 'set', now);
+  s.spelers[0].items.skip = 1; const was = s.muziek.huidig;
+  assert.ok(spel.act(s, 'p0', { soort: 'skip' }, now).ok);
+  assert.deepEqual(s.muziek.blok, [was, s.muziek.huidig]);
+  assert.equal(spel.act(s, 'p0', { soort: 'skip' }, now).ok, false);
 });
 
-test('stemmen: de dubbele stem beslist bij gelijke stand; onbekende keuze wordt geweigerd', () => {
+test('stemmen: de dubbele stem beslist bij gelijke stand; een gekochte extra stem telt mee', () => {
   let now = 9_000_000; const s = groep(['Nina', 'Samir', 'Eva']);
   spel.act(s, 'p0', { soort: 'start', tempo: 'echt' }, now);
-  while (s.fase !== 'muziek') { now += 1000; spel.advance(s, now); }
-  spel.act(s, 'p2', { soort: 'antwoord', ...juist(s, 'p2', now) }, now); // Eva wint de ronde
+  now = totFase(s, 'muziek', now);
+  antwoord(s, 'p2', now, 0); // Eva wint de ronde
+  now = totFase(s, 'stem', now + 0);
   while (s.fase !== 'stem') { now += 1000; spel.advance(s, now); }
   assert.equal(s.dubbel, 'p2');
   const [x, y] = s.stem.opties;
@@ -112,25 +128,43 @@ test('stemmen: de dubbele stem beslist bij gelijke stand; onbekende keuze wordt 
   spel.act(s, 'p0', { soort: 'stem', keuze: x }, now); spel.act(s, 'p1', { soort: 'stem', keuze: x }, now); spel.act(s, 'p2', { soort: 'stem', keuze: y }, now);
   now = s.eindigt; spel.advance(s, now);
   assert.equal(s.cur, y, '2 tegen 2 na de dubbele stem: de keuze van de rondewinnaar wint');
+  // Volgende stemming: niemand wint de ronde; Nina heeft een extra stem gekocht en staat alleen tegenover twee anderen… 2 tegen 2, het lot beslist niet tegen de regels in.
+  now = totFase(s, 'muziek', now);
+  while (s.fase !== 'stem') { now += 1000; spel.advance(s, now); }
+  assert.equal(s.dubbel, null);
+  s.spelers[0].items.stem = 1; s.spelers.push({ id: 'p3', naam: 'Joost', av: {}, punten: 0, winst: 0, munten: 0, items: { skip: 0, herkans: 0, stem: 0, toeter: 0 } });
+  const [k1, k2] = s.stem.opties;
+  spel.act(s, 'p0', { soort: 'stem', keuze: k1 }, now); spel.act(s, 'p1', { soort: 'stem', keuze: k1 }, now); spel.act(s, 'p2', { soort: 'stem', keuze: k2 }, now); spel.act(s, 'p3', { soort: 'stem', keuze: k2 }, now);
+  now = s.eindigt; spel.advance(s, now);
+  assert.equal(s.cur, k1, '3 tegen 2 dankzij de extra stem');
+  assert.equal(s.spelers[0].items.stem, 0);
 });
 
-test('winkel: één aankoop per bezoek, munten gaan eraf, wegstrepen werkt', () => {
-  let now = 3_000_000; const s = groep(['Nina', 'Samir']);
+test('winkel: drie betaalbare keuzes, één aankoop, trakteren, en de verrassing als iedereen een oranje pet koopt', () => {
+  let now = 3_000_000; const s = groep(['Nina', 'Samir', 'Eva']);
   spel.act(s, 'p0', { soort: 'start', tempo: 'echt' }, now);
-  while (s.fase !== 'winkel') {
-    if (s.ronde) for (const pid of ['p0']) while (spel.view(s, now, pid).ronde?.vraag && s.fase === 'muziek') spel.act(s, pid, { soort: 'antwoord', ...juist(s, pid, now) }, now);
-    now += 1000; spel.advance(s, now);
+  now = totFase(s, 'winkel', now);
+  for (const p of s.spelers) {
+    const keuzes = spel.view(s, now, p.id).winkel.items;
+    assert.equal(keuzes.length, 3);
+    assert.ok(keuzes.every(k => k.prijs <= p.munten), 'alleen wat je kunt betalen');
+    assert.ok(keuzes.some(k => k.id === 'hat'), 'de oranje pet ligt er altijd');
+    assert.equal(new Set(keuzes.map(k => k.id)).size, 3);
   }
-  const p = s.spelers[0], voor = p.munten;
-  assert.equal(spel.act(s, 'p1', { soort: 'koop', item: 'streep' }, now).code, 'munten');
-  assert.ok(spel.act(s, 'p0', { soort: 'koop', item: 'streep' }, now).ok);
-  assert.equal(p.munten, voor - 5);
+  assert.equal(spel.act(s, 'p0', { soort: 'koop', item: 'stem' }, now).ok, false, 'niet in jouw drie keuzes of te duur');
+  const slotVoor = spel.view(s, now, 'p0').slot;
+  assert.ok(spel.act(s, 'p0', { soort: 'koop', item: 'hat' }, now).ok);
+  assert.equal(s.spelers[0].munten, I.STARTGELD - 5);
   assert.equal(spel.act(s, 'p0', { soort: 'koop', item: 'hat' }, now).code, 'al_gekocht');
-  while (s.fase !== 'muziek') { now += 1000; spel.advance(s, now); }
-  const weg = spel.act(s, 'p0', { soort: 'streep' }, now).weg, a = juist(s, 'p0', now);
-  assert.notEqual(weg, a.keuze, 'er wordt een fout antwoord weggestreept');
-  assert.equal(spel.act(s, 'p0', { soort: 'antwoord', nr: a.nr, keuze: weg }, now).ok, false);
-  assert.equal(p.items.streep, 0);
+  assert.ok(spel.act(s, 'p1', { soort: 'koop', item: 'hat' }, now).ok);
+  assert.equal(spel.view(s, now, 'p0').slot, slotVoor, 'nog geen bonus: Eva heeft geen pet');
+  assert.ok(spel.act(s, 'p2', { soort: 'koop', item: 'hat' }, now).ok);
+  assert.equal(spel.view(s, now, 'p0').slot, slotVoor + I.PET_BONUS, 'iedereen een oranje pet: een minuut slotronde erbij');
+  assert.equal(spel.view(s, now, 'p0').signaal.soort, 'pet');
+  // Volgende winkel: de pet ligt er niet meer; trakteren geeft 5 munten aan wie het minst heeft.
+  s.winkel.gekocht = {}; s.spelers[0].munten = 20; s.spelers[2].munten = 1; s.winkel.keuzes.p0 = ['trakteer', 'slot', 'toeter'];
+  assert.ok(spel.act(s, 'p0', { soort: 'koop', item: 'trakteer' }, now).ok);
+  assert.deepEqual([s.spelers[0].munten, s.spelers[2].munten], [15, 6]);
 });
 
 test('kaart: springen leidt nooit rechtstreeks naar De springfabriek, kettlebell nooit naar de Kettlebellknaller', () => {

@@ -5,11 +5,13 @@ export const PLAN = { wstem: 30, pak: 20, warmup: 240, muziek: 90, stem: 15, win
 export const DEMO = { wstem: 12, pak: 6, warmup: 15, muziek: 40, stem: 12, winkel: 10, set: 20, finale: 25, dank: 4 };
 export const SLOT_BASIS = 120;          // slotronde: 2 minuten …
 export const SLOT_PER_STAP = 20;        // … plus 20 s per stap zwaarder
-export const SLOT_MUNTEN_PP = 5;        // groepspot: per 5 munten per speler 20 s
+export const SLOT_MUNTEN_PP = 10;       // groepspot: per 10 munten per speler 20 s
 export const SLOT_KOOP_MAX = 3;         // hooguit 1 minuut gekocht
 export const STAP_PUNTEN = [1, 1, 1, 2, 2, 2, 3, 3];
 export const MUNTEN_GOED = 2;
 export const MUNTEN_WINST = 5;
+export const STARTGELD = 10;           // iedereen begint met 10 munten
+export const PET_BONUS = 60;           // heeft de hele groep (minstens drie spelers) een oranje pet gekocht: 1 minuut slotronde erbij
 export const DUBBEL = 2;
 export const MAX_ZWAARTE = 1 + 2 + 4 + 4 + 4; // warming-up + zwaarste set per ronde + zwaarste finale
 
@@ -51,12 +53,17 @@ export const FINALES = {
   F4: { int: 2, name: 'De vloer is van jou', icon: 'V', color: '#a6cf45', mat: 'Lichaamsgewicht', work: 'AMRAP · ladder · squat, push-up, reverse lunge, sit-up · 2 – 4 – 6 – 8 – 10 en terug' },
 };
 
+// De winkel toont elke speler drie artikelen die hij kan betalen; hij kiest er één. cat = soort, voor afwisseling.
 export const WINKEL = [
-  { id: 'song', naam: 'Nummer kiezen', prijs: 10 },
-  { id: 'hat', naam: 'Oranje pet', prijs: 5 },
-  { id: 'veto', naam: 'Veto op een nummer', prijs: 15 },
-  { id: 'streep', naam: 'Fout antwoord wegstrepen', prijs: 5 },
-  { id: 'skip', naam: 'Overslaan', prijs: 10 },
+  { id: 'toeter', naam: 'Toeter', prijs: 3, cat: 'lol' },
+  { id: 'hat', naam: 'Oranje pet', prijs: 5, cat: 'pet' },
+  { id: 'trakteer', naam: 'Trakteren', prijs: 5, cat: 'groep' },
+  { id: 'dans', naam: 'Dansje', prijs: 5, cat: 'lol' },
+  { id: 'herkans', naam: 'Extra herkansing', prijs: 5, cat: 'vraag' },
+  { id: 'skip', naam: 'Overslaan', prijs: 8, cat: 'muziek' },
+  { id: 'song', naam: 'Nummer kiezen', prijs: 10, cat: 'muziek' },
+  { id: 'slot', naam: 'Slottijd +0:20', prijs: 10, cat: 'groep' },
+  { id: 'stem', naam: 'Extra stem', prijs: 12, cat: 'groep' },
 ];
 
 export const GROEPEN = ['De Vrolijke Vogels', 'De Brullende Beren', 'De Kettlekoningen', 'De Squatsquad', 'De Burpeebazen', 'De Moersleutelmeppers', 'De Roeiende Reigers', 'De Zweetdruppels', 'De Plankenkoorts', 'De Knalpotten', 'De Dansende Dumbbells', 'De Sjouwende Schildpadden'];
