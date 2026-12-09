@@ -478,7 +478,8 @@ body{margin:0}
 .lobby .rij{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .lobby button{height:38px;padding:0 14px;border-radius:999px;border:2px solid var(--nacht);background:#fff;color:var(--nacht);font:inherit;font-weight:700;cursor:pointer}
 .lobby button[aria-pressed="true"]{background:var(--nacht);color:#fff}
-.lobby button.start{background:var(--st-oranje);border-color:var(--st-oranje);font-size:1.05rem;height:44px;padding:0 26px;margin-left:auto}
+.lobby button.start{display:inline-block;background:var(--st-oranje);border-color:var(--st-oranje);font-size:1.05rem;height:44px;padding:0 26px;margin-left:auto}
+.lobby .vraag{flex:1 1 180px}
 .lobby small{color:var(--tekst2)}
 .liedjes{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .liedjes button{text-align:left;border:0;border-left:6px solid var(--st-oranje);border-radius:12px;background:#fffffff5;padding:6px 10px;font:inherit;cursor:pointer;box-shadow:0 2px 6px rgba(29,29,29,.15)}

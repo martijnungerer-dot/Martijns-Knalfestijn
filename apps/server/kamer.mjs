@@ -128,6 +128,11 @@ export class Kamer {
     if (action === 'act') {
       const result = spel.act(this.state, viewerId, body, now, this.online());
       if (!result.ok) return json(result.status, result);
+      if (result.weg) {
+        for (const [t, id] of Object.entries(this.record.tokens)) if (id === viewerId) delete this.record.tokens[t];
+        for (const [k, t] of Object.entries(this.record.joins)) if (!this.record.tokens[t]) delete this.record.joins[k];
+        for (const st of this.streams) if (st.viewerId === viewerId) st.viewerId = undefined;
+      }
       this.record.actief = now;
       await this.commit();
       return json(200, { ...result, rev: this.state.rev });
