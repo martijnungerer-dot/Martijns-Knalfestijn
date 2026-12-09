@@ -26,6 +26,8 @@ Bijgewerkt op 8 december (avond): 20 seconden "Pak je spullen" na elke stemming,
 
 **Gepubliceerd op 8 december** op `https://martijns-knalfestijn.martijnungerer.workers.dev` (Cloudflare bouwt vanaf `main`). Op de echte app gecontroleerd: meedoen, starten, fases lopen vanzelf door, muziek komt uit de bucket (alleen voor deelnemers), alle 40 nummers hebben een bestand.
 
+**Publiceren (9 december):** Cloudflare bouwde na de eerste import niet meer bij wijzigingen, omdat de Cloudflare-app in GitHub geen toegang tot deze repository had. Martijn heeft die toegang op 9 december gegeven; sindsdien hoort elke wijziging op `main` vanzelf een build te starten.
+
 **Thuispagina (8 december):** `/thuis` op de computer geeft uitleg in acht stappen en een poppetjesmaker. Het poppetje wordt bij de naam bewaard en staat op de telefoon klaar zodra dezelfde naam wordt ingevuld. Getest met Playwright (computer en telefoon) en in de lokale Cloudflare-runtime.
 
 Nog niet gedaan of getest:
