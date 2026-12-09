@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import * as spel from '../../packages/game/spel.mjs';
 import * as I from '../../packages/game/inhoud.mjs';
 import { createSpel } from '../../apps/server/spelserver.mjs';
+import { Kamer, cookieNaam } from '../../apps/server/kamer.mjs';
 import { koppel } from '../../apps/server/muziek.mjs';
 
 const bank = JSON.parse(readFileSync(new URL('../../content/muziekvragen.json', import.meta.url), 'utf8'));
@@ -270,6 +271,25 @@ test('muziekbestanden worden op titel aan de vragenbank gekoppeld', () => {
   const map = koppel(['Come Together (2019 Mix) - The Beatles.mp3', 'Jaden Bojsen - ERICA - Snap.mp3', 'Sweet Child O Mine.mp3', 'Thunderstruck - AC_DC.mp3', "Don't Stop Me Now - Queen.mp3", "Don't Stop The Music - Rihanna.mp3", 'Oos Joos - Bier en Zwere Sjek.mp3', 'notities.txt'], bank.songs);
   const titel = n => bank.songs.find(s => s.playlist_position === +n).title;
   assert.deepEqual(Object.keys(map).map(titel).sort(), ['Bier en zwere sjek', 'Come Together', "Don't Stop Me Now", "Don't Stop The Music", 'ERICA', "Sweet Child O' Mine", 'Thunderstruck']);
+});
+
+test('laat aanhaken tijdens een lang oefenblok wist de training niet; een verlaten training maakt wel plaats', async () => {
+  let now = 9_000_000; const key = '2026-12-09-15';
+  const kamer = new Kamer({ key, storage: { save: async () => {} }, now: () => now });
+  const post = (pad, body, cookie) => kamer.fetch(new Request('http://x/' + pad, { method: 'POST', headers: { 'Content-Type': 'application/json', ...(cookie ? { cookie } : {}) }, body: JSON.stringify(body) }), pad);
+  const nina = (await post('join', { naam: 'Nina' })).headers.get('set-cookie').split(';')[0];
+  assert.ok(nina.startsWith(cookieNaam(key) + '='));
+  await post('act', { soort: 'start', tempo: 'echt' }, nina);
+  // Nina's telefoon blijft verbonden; twintig minuten lang tikt niemand (finale).
+  const stroom = await kamer.fetch(new Request('http://x/events', { headers: { cookie: nina } }), 'events'), lezer = stroom.body.getReader(); await lezer.read();
+  now += 20 * 60_000;
+  assert.equal((await post('join', { naam: 'Samir' })).status, 200);
+  assert.deepEqual(kamer.state.spelers.map(p => p.naam), ['Nina', 'Samir'], 'de laatkomer haakt aan bij de lopende training');
+  assert.notEqual(kamer.state.fase, 'lobby');
+  // Iedereen weg en tien minuten stil: de volgende die komt, begint een nieuwe groep.
+  await lezer.cancel(); now += 11 * 60_000;
+  assert.equal((await post('join', { naam: 'Eva' })).status, 200);
+  assert.deepEqual(kamer.state.spelers.map(p => p.naam), ['Eva']); assert.equal(kamer.state.fase, 'lobby');
 });
 
 test('server: meedoen, dubbele naam, handelen zonder deelname, herladen en een nieuwe groep na afloop', async () => {
