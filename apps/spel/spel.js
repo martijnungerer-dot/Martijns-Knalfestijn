@@ -103,10 +103,10 @@ function toonLobby(v) {
   v.spelers.forEach(p => { const s = el('span'); s.innerHTML = avatarSVG(p.av, 26); s.appendChild(document.createTextNode(p.id === v.ik ? p.naam + ' (jij)' : p.naam)); wie.appendChild(s); });
   box.appendChild(wie);
   const rij1 = el('div', 'rij');
-  const bb = el('button', '', v.muziek.ikSpeel ? '🔊 Deze telefoon speelt de muziek' : '🔈 Deze telefoon op de Aquasound'); bb.type = 'button'; bb.setAttribute('aria-pressed', String(v.muziek.ikSpeel));
+  const bb = el('button', '', v.muziek.ikSpeel ? '🔊 Deze telefoon speelt de muziek' : '🔈 Deze telefoon op de AquaSound'); bb.type = 'button'; bb.setAttribute('aria-pressed', String(v.muziek.ikSpeel));
   bb.addEventListener('click', wisselBoombox);
   rij1.appendChild(bb);
-  rij1.appendChild(el('small', '', v.muziek.speler ? (v.muziek.ikSpeel ? 'Aquasound aan: draai de volumeknop open. Koppel deze telefoon via bluetooth. Geen geluid? Kijk of de stekker erin zit.' : 'Muziek via de telefoon van ' + naamVan(v.muziek.speler) + '.') : 'Kiest niemand, dan speelt de telefoon die op Start tikt.'));
+  rij1.appendChild(el('small', '', v.muziek.speler ? (v.muziek.ikSpeel ? 'AquaSound aan: draai de knop open (kastje aan het donkere kozijn, achter de zwarte matten). Koppel via bluetooth met "AquaSound". Geen geluid? Kijk of de stekker erin zit.' : 'Muziek via de telefoon van ' + naamVan(v.muziek.speler) + '.') : 'Kiest niemand, dan speelt de telefoon die op Start tikt.'));
   box.appendChild(rij1);
   const rij2 = el('div', 'rij');
   if (PROEF) [['echt', 'Echte tijden'], ['demo', 'Snelle proefronde'], ['loop', 'Doorloopversie']].forEach(([m, l]) => { const b = el('button', '', l); b.type = 'button'; b.setAttribute('aria-pressed', String(mode === m)); b.addEventListener('click', () => { mode = m; getekend = ''; teken(); }); rij2.appendChild(b); });
