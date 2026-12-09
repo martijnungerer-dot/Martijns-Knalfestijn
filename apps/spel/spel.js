@@ -205,7 +205,7 @@ function toonVraag(v) {
   if (vraagNr >= r.vragen.length) vraagNr = 0;
   const q = r.vragen[vraagNr], items = v.spelers.find(p => p.id === v.ik)?.items || {};
   $('puzzle').classList.remove('fb-goed', 'fb-fout'); $('pz-mark').hidden = true; $('puzzle').dataset.kind = 'muziek';
-  $('pz-kind').textContent = `♫ ${(vraagNr % 8) + 1}/8` + (r.nummers > 1 ? ` · nr ${(vraagNr >> 3) + 1}/${r.nummers}` : '');
+  $('pz-kind').textContent = `♫ ${(vraagNr % 8) + 1}/8` + (r.nummers > 1 ? ` · nr ${(vraagNr >> 3) + 1}/${r.nummers}` : '') + (v.frag ? (r.nummers > 1 ? ` · ♪ nr ${v.frag.li + 1} klinkt` : ' · ♪ klinkt') : '');
   // Stand per vraag: ● in één keer goed, ◐ herkanst, ✕ fout, ○ open
   let dots = $('pz-dots'); if (!dots) { dots = el('div', 'dots8'); dots.id = 'pz-dots'; $('pz-kind').after(dots); }
   dots.innerHTML = ''; r.vragen.forEach((x, i) => { const d = el('i', x.stand + (i === vraagNr ? ' nu' : '')); d.addEventListener('click', () => { vraagNr = i; getekend = ''; teken(); }); dots.appendChild(d); });
@@ -214,6 +214,8 @@ function toonVraag(v) {
   const knop = (tekst, label, fn, cls = '') => { const b = el('button', cls, tekst); b.type = 'button'; b.setAttribute('aria-label', label); b.addEventListener('click', fn); nav.appendChild(b); return b; };
   const ga = d => { vraagNr = (vraagNr + d + r.vragen.length) % r.vragen.length; getekend = ''; teken(); };
   knop('‹', 'Vorige vraag', () => ga(-1)); knop('›', 'Volgende vraag', () => ga(1));
+  { const li = vraagNr >> 3, speelt = v.frag && v.frag.li === li, wacht = v.fragRij.includes(li);
+    const fb = knop(speelt ? '🔊' : wacht ? '⏳' : '🔈', speelt ? 'Dit nummer klinkt nu' : wacht ? 'Dit nummer komt zo' : 'Laat dit nummer horen', () => doe('fragment', { li }), 'frag' + (speelt ? ' aan' : '')); fb.disabled = speelt || wacht; }
   knop('Klaar', 'Ik ben klaar met deze ronde', () => doe('klaar'), 'klaar');
   h.appendChild(nav);
   const ans = $('pz-ans'); ans.className = 'answers stack'; ans.innerHTML = '';
@@ -287,7 +289,7 @@ function teken() {
   if (Date.now() < wachtTot && ['muziek', 'slot'].includes(v.fase) && v.ronde?.mijn) { toonWie(v); return; }
   const r = v.ronde;
   if (r) toonWie(v);
-  const sig = JSON.stringify([v.fase, v.stem, r ? [r.soort, r.mijn?.klaar, r.vragen?.map(q => [q.tekst, q.stand, q.mis.length])] : 0, v.winkel, v.blok?.titel, v.fase === 'lobby' ? [v.spelers.map(p => p.naam), v.muziek.speler, mode] : 0, v.spelers.find(p => p.id === v.ik)?.items, v.dubbel, v.spelers.length, v.verder, v.muziek.speler]);
+  const sig = JSON.stringify([v.fase, v.stem, r ? [r.soort, r.mijn?.klaar, r.vragen?.map(q => [q.tekst, q.stand, q.mis.length])] : 0, v.winkel, v.blok?.titel, v.fase === 'lobby' ? [v.spelers.map(p => p.naam), v.muziek.speler, mode] : 0, v.spelers.find(p => p.id === v.ik)?.items, v.dubbel, v.spelers.length, v.verder, v.muziek.speler, v.frag?.li, v.fragRij]);
   if (sig === getekend) return; getekend = sig;
   $('p-verder')?.remove();
   if (!v.stem) { choosing = []; tapVote = null; }
@@ -363,13 +365,13 @@ function ontgrendelGeluid() {
 function geluid(v) {
   const m = v.muziek;
   if (!m.ikSpeel || m.n == null) { if (geluidVan) { speler.pause(); geluidVan = ''; } return; }
-  const sig = m.n + '|' + (m.fragment ? 'f' : 'v');
+  const sig = m.n + '|' + (m.fragment ? 'f' + m.start : 'v');
   if (sig === geluidVan) return; geluidVan = sig; clearTimeout(fragmentStop);
   speler.src = `/api/groep/${KEY}/audio/${m.n}`;
   speler.onloadedmetadata = () => {
     try { speler.currentTime = m.fragment ? speler.duration * .4 : Math.min(Math.max(0, (nu() - m.start) / 1000), Math.max(0, speler.duration - 5)); } catch {}
     speler.play().then(() => { $('geluidknop').hidden = true; }).catch(() => { $('geluidknop').hidden = false; });
-    if (m.fragment) fragmentStop = setTimeout(() => speler.pause(), 30000);
+    if (m.fragment) fragmentStop = setTimeout(() => speler.pause(), Math.max(1000, (m.eind ?? nu() + 15000) - nu()));
   };
   speler.onended = () => { if (!m.fragment) doe('liedklaar', { n: m.n }); };
   speler.onerror = () => { if (geluidVan !== sig) return; toast('Geen geluid voor dit nummer'); if (!m.fragment) setTimeout(() => doe('liedklaar', { n: m.n }), 4000); };

@@ -32,6 +32,8 @@ Bijgewerkt op 8 december (avond): 20 seconden "Pak je spullen" na elke stemming,
 
 **Muziek en Volgende (9 december):** in Martijns proefronde klonk geen muziek omdat geen telefoon als boombox was ingesteld en dat na de start niet meer kon. Nu speelt de telefoon die start als niemand koos, en kan elke telefoon de muziek overnemen met de luidsprekerknop. Daarnaast staat in elke fase een knop "Volgende": als iedereen die verbonden is erop tikt, gaat het spel door. Geluid op een echte telefoon is nog steeds niet door Claude getest.
 
+**Fragmenten tijdens de vragen (9 december):** het was stil tijdens de vragen. Nu klinkt bij het begin van een vragenronde van elk nummer een fragment van 15 seconden, en kan elke speler een nummer opnieuw aanvragen; één tegelijk, de rest in de rij. In de winkel loopt het nummer door. Getest: spelregels (`npm test`, 33 tests) en twee telefoons in de browser; het geluid zelf niet op een echte telefoon.
+
 **Winkel na elke set (9 december):** drie winkelmomenten van 30 seconden in plaats van twee; de training duurt daardoor 48:50 plus de slotronde. De laatste 15 seconden van een set waarschuwt het oefenscherm dat de winkel opengaat (met een piep op de boombox).
 
 **QR-codes (9 december):** `/poster` is een A4 om af te drukken, met een grote QR-code naar de app en een kleine naar de uitleg. De thuispagina toont de QR-code naar de app. De codes zijn vaste afbeeldingen (`apps/spel/qr-*.svg`) voor het adres op workers.dev; verandert het adres, dan moeten ze opnieuw worden gemaakt.
