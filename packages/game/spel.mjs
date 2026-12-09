@@ -63,10 +63,22 @@ function volgendLied(s, t) {
 // open · goed (in één keer) · her (goed bij de herkansing) · fout (twee keer mis) · item (gekochte extra herkansing).
 const nieuwPer = n => ({ v: Array.from({ length: n * 8 }, () => ({ volg: shuffle([0, 1, 2]), t: [], s: 'open' })), pt: 0, mu: 0, at: null, klaar: false });
 // Een vragenronde over één of meer nummers. Je bladert vrij door de vragen en mag elke vraag één keer herkansen.
-function nieuweRonde(s, soort, liedjes) {
+function nieuweRonde(s, soort, liedjes, t) {
   const per = {};
   for (const p of s.spelers) per[p.id] = nieuwPer(liedjes.length);
   s.ronde = { soort, liedjes, per };
+  // Geen stilte tijdens de vragen: van elk nummer klinkt om de beurt een fragment. Daarna op verzoek, één tegelijk.
+  s.fragRij = liedjes.map((_, i) => i).slice(1);
+  startFragment(s, 0, t);
+}
+// Eén fragment tegelijk op de boombox; verzoeken wachten in de rij (elk nummer hooguit één keer).
+function startFragment(s, li, t) {
+  s.frag = { li, n: s.ronde.liedjes[li], start: t, eind: t + (s.tempo === 'demo' ? I.FRAGMENT_DEMO : I.FRAGMENT) * 1000 };
+}
+function fragmentEinde(s, t) {
+  const li = s.fragRij?.shift();
+  if (li != null && s.ronde?.liedjes[li] != null) startFragment(s, li, t); else s.frag = null;
+  s.rev++;
 }
 
 function scoreRonde(s, metWinnaar) {
@@ -116,14 +128,14 @@ function startBlok(s, t, soort, blok) {
   s.blok = { soort, ...blok, seg: I.segmenten(blok.r, blok.titel) };
   s.keuzes.push({ label: blok.keuze, w: blok.int });
   if (soort !== 'warmup') s.slotBonus += I.SLOT_PER_STAP * (blok.int - 1);
-  s.muziek.blok = [];
+  s.muziek.blok = []; s.frag = null; s.fragRij = [];
   volgendLied(s, t);
   zetFase(s, 'pak', t, duur(s, 'pak'), soort === 'warmup' ? 0 : I.PLAN.pak);
 }
 
 function startSlotLied(s, t) {
   volgendLied(s, t); s.muziek.fragment = true;
-  nieuweRonde(s, 'slot', [s.muziek.huidig]);
+  nieuweRonde(s, 'slot', [s.muziek.huidig], t);
 }
 
 // Drie artikelen die deze speler kan betalen. De oranje pet staat er altijd bij zolang hij hem niet kocht; verder zoveel mogelijk afwisseling.
@@ -147,7 +159,7 @@ function stap(s, t) {
     }
     // De vragen gaan over alle nummers die in dit blok klonken, het laatste eerst.
     const liedjes = [...new Set(s.muziek.blok)].reverse();
-    nieuweRonde(s, 'muziek', liedjes.length ? liedjes : [s.muziek.huidig ?? s.muziek.volgorde[0]]);
+    nieuweRonde(s, 'muziek', liedjes.length ? liedjes : [s.muziek.huidig ?? s.muziek.volgorde[0]], t);
     zetFase(s, 'muziek', t, duur(s, 'muziek'), I.PLAN.muziek);
     return;
   }
@@ -205,10 +217,15 @@ function einde(s, t) {
 // Verwerkt verstreken deadlines (ook met achterstand na een herstart). Geeft true terug als er iets veranderde.
 export function advance(s, now) {
   let veranderd = false;
-  while (s.eindigt && now >= s.eindigt) { einde(s, s.eindigt); veranderd = true; }
+  for (;;) {
+    const f = s.frag?.eind ?? Infinity, e = s.eindigt ?? Infinity;
+    if (now < Math.min(f, e)) break;
+    if (f <= e) fragmentEinde(s, f); else einde(s, e);
+    veranderd = true;
+  }
   return veranderd;
 }
-export const nextDeadline = s => s.eindigt;
+export const nextDeadline = s => { const t = Math.min(s.eindigt ?? Infinity, s.frag?.eind ?? Infinity); return Number.isFinite(t) ? t : null; };
 
 export function join(s, { id, naam, av }) {
   naam = String(naam ?? '').trim().replace(/\s+/g, ' ').slice(0, 16);
@@ -291,6 +308,13 @@ export function act(s, pid, a, now, online) {
       rondeCheck(s, now, online);
       return { ok: true };
     }
+    case 'fragment': {
+      // Een speler vraagt om een nummer van deze ronde nog eens te horen.
+      if (!s.ronde || s.ronde.liedjes[a.li] == null) return fout(409, 'geen_ronde', 'Dat kan alleen tijdens een vragenronde.');
+      if (s.frag?.li === a.li || (s.fragRij ??= []).includes(a.li)) return { ok: true }; // klinkt al of staat al in de rij
+      if (!s.frag) startFragment(s, a.li, now); else s.fragRij.push(a.li);
+      return klaar();
+    }
     case 'toeter': {
       if (!HOORBAAR.includes(s.fase)) return fout(409, 'geen_muziek', 'Dat kan alleen tijdens het oefenen.');
       if (p.items.toeter < 1) return fout(409, 'geen_item', 'Je hebt geen toeter.');
@@ -357,9 +381,14 @@ export function view(s, now, pid) {
     kaart: { ...s.kaart, finales: I.FINALES }, cur: s.cur, gelopen: s.gelopen, keuzes: s.keuzes,
     slot: I.SLOT_BASIS + s.slotBonus, pot: s.pot, leider: s.leider, dubbel: s.dubbel, laatste: s.laatste, blok: s.blok,
     anderen: s.anderen, signaal: s.signaal ?? null, verder: s.verder ?? [],
+    frag: s.frag && s.ronde ? { li: s.frag.li, eind: s.frag.eind } : null, fragRij: s.ronde ? s.fragRij ?? [] : [],
     muziek: { speler: s.muziek.speler, ikSpeel: !!ik && s.muziek.speler === ik, start: s.muziek.start, fragment: s.muziek.fragment },
   };
-  if (v.muziek.ikSpeel && (HOORBAAR.includes(s.fase) || s.fase === 'slot')) v.muziek.n = s.muziek.huidig;
+  // Wat de boomboxtelefoon moet spelen: tijdens vragen en stemmen een fragment, tijdens oefenen en winkel het hele nummer.
+  if (v.muziek.ikSpeel) {
+    if (s.frag && ['muziek', 'stem', 'slot'].includes(s.fase)) Object.assign(v.muziek, { n: s.frag.n, start: s.frag.start, eind: s.frag.eind, fragment: true });
+    else if (HOORBAAR.includes(s.fase) || s.fase === 'winkel') Object.assign(v.muziek, { n: s.muziek.huidig, fragment: false });
+  }
   if (s.stem) {
     const info = id => s.stem.soort === 'warm' ? I.WARMUPS.find(w => w.id === id)
       : s.stem.soort === 'finale' ? { id, f: s.kaart.exits[id], ...I.FINALES[s.kaart.exits[id]], label: I.FINALES[s.kaart.exits[id]].name }

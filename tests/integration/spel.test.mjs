@@ -190,6 +190,35 @@ test('volgende: tikt iedereen die verbonden is erop, dan gaat het spel meteen do
   assert.equal(s.fase, 'stem', 'in een vragenronde werkt Volgende als Klaar');
 });
 
+test('fragmenten tijdens de vragen: om de beurt, één tegelijk, verzoeken in de rij', () => {
+  let now = 6_000_000; const s = groep(['Nina', 'Samir']);
+  spel.act(s, 'p0', { soort: 'boombox', aan: true }, now);
+  spel.act(s, 'p0', { soort: 'start', tempo: 'echt' }, now);
+  now = totFase(s, 'warmup', now);
+  spel.act(s, 'p0', { soort: 'liedklaar', n: s.muziek.huidig }, now); // tweede nummer in dit blok
+  now = totFase(s, 'muziek', now);
+  const [l0, l1] = s.ronde.liedjes;
+  // De ronde begint met een fragment van het eerste nummer; het tweede staat in de rij.
+  let v = spel.view(s, now, 'p0');
+  assert.deepEqual([v.frag.li, v.fragRij, v.muziek.n, v.muziek.fragment], [0, [1], l0, true]);
+  assert.equal(spel.view(s, now, 'p1').muziek.n, undefined, 'alleen de boomboxtelefoon krijgt het nummer');
+  assert.equal(spel.nextDeadline(s), v.frag.eind, 'de wekker staat op het einde van het fragment');
+  now = v.frag.eind; spel.advance(s, now);
+  v = spel.view(s, now, 'p0'); assert.deepEqual([v.frag.li, v.fragRij, v.muziek.n], [1, [], l1]);
+  // Verzoek om nummer 1 terwijl nummer 2 klinkt: komt in de rij, één keer.
+  assert.ok(spel.act(s, 'p1', { soort: 'fragment', li: 0 }, now).ok); spel.act(s, 'p0', { soort: 'fragment', li: 0 }, now);
+  assert.ok(spel.act(s, 'p1', { soort: 'fragment', li: 1 }, now).ok, 'klinkt al: geen fout, geen extra plek in de rij');
+  assert.deepEqual(s.fragRij, [0]);
+  assert.equal(spel.act(s, 'p1', { soort: 'fragment', li: 5 }, now).ok, false);
+  now = s.frag.eind; spel.advance(s, now); assert.equal(s.frag.li, 0);
+  now = s.frag.eind; spel.advance(s, now); assert.equal(s.frag, null, 'rij leeg: het wordt stil tot iemand erom vraagt');
+  assert.equal(s.fase, 'muziek', 'fragmenten veranderen de klok van de ronde niet');
+  spel.act(s, 'p1', { soort: 'fragment', li: 1 }, now); assert.equal(s.frag.li, 1, 'niets speelt: het verzoek start meteen');
+  // Tijdens winkel en oefenen speelt het hele nummer; bij het pakken stopt het fragment.
+  now = totFase(s, 'pak', now); assert.equal(s.frag, null);
+  v = spel.view(s, now, 'p0'); assert.deepEqual([v.muziek.n, v.muziek.fragment], [s.muziek.huidig, false]);
+});
+
 test('kaart: springen leidt nooit rechtstreeks naar De springfabriek, kettlebell nooit naar de Kettlebellknaller', () => {
   for (let d = 1; d <= 28; d++) {
     const k = I.indeling('2026-12-' + String(d).padStart(2, '0'));
