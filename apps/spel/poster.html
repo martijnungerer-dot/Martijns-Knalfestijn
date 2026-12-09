@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Martijns Knalfeest · poster</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Carlito:wght@400;700&display=swap">
+<style>
+:root{--nacht:#0D3C48;--koning:#0E6F86;--geel:#F3C649;--oranje:#F6A923;--creme:#FBF8F2}
+*{box-sizing:border-box}
+@page{size:A4;margin:0}
+body{margin:0;background:#d9d3c7;color:var(--nacht);font:18px/1.45 Carlito,Calibri,Arial,sans-serif}
+.blad{width:210mm;height:297mm;overflow:hidden;margin:0 auto;background:var(--creme);display:flex;flex-direction:column}
+header{background:var(--nacht);color:#fff;padding:12mm 16mm 9mm}
+header h1{margin:0;font-size:40pt;line-height:1.05}
+header p{margin:4mm 0 0;font-size:18pt;color:var(--geel);font-weight:700}
+main{flex:1;padding:8mm 16mm;display:flex;flex-direction:column;align-items:center;gap:6mm;text-align:center;min-height:0}
+.qr{width:100mm;height:100mm;flex:none;background:#fff;border-radius:6mm;padding:4mm;box-shadow:0 2mm 8mm rgba(13,60,72,.15)}
+.qr img{display:block;width:100%;height:100%}
+h2{margin:0;font-size:26pt}
+ol{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:6mm;width:100%;text-align:left}
+ol li{background:#fff;border-radius:4mm;padding:5mm;font-size:13pt;border-top:2mm solid var(--oranje)}
+ol b{display:block;font-size:20pt;color:var(--koning)}
+footer{background:var(--nacht);color:#fff;padding:7mm 16mm;display:grid;grid-template-columns:28mm 1fr;gap:8mm;align-items:center;font-size:13pt}
+footer img{display:block;width:28mm;height:28mm;background:#fff;border-radius:2mm;padding:1mm}
+footer b{color:var(--geel)}
+.adres{font-size:11pt;opacity:.85;word-break:break-all}
+.print{position:fixed;right:16px;top:16px;height:44px;padding:0 20px;border-radius:999px;border:0;background:var(--oranje);color:var(--nacht);font:inherit;font-weight:700;cursor:pointer}
+@media print{body{background:#fff}.print{display:none}.blad{box-shadow:none}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<button type="button" class="print" onclick="window.print()">Afdrukken</button>
+<div class="blad">
+  <header><h1>Martijns Knalfeest</h1><p>Samen trainen, je telefoon is de trainer</p></header>
+  <main>
+    <h2>Scan en doe mee</h2>
+    <div class="qr"><img src="/qr-telefoon.svg" alt="QR-code naar het Knalfeest"></div>
+    <ol>
+      <li><b>1</b>Scan de code met de camera van je telefoon en houd hem liggend.</li>
+      <li><b>2</b>Vul je naam in en kies je tijdslot. Je groep vormt vanzelf.</li>
+      <li><b>3</b>Zet één telefoon op de boombox en tik op Start.</li>
+    </ol>
+    <p class="adres">martijns-knalfestijn.martijnungerer.workers.dev</p>
+  </main>
+  <footer>
+    <img src="/qr-thuis.svg" alt="QR-code naar de uitleg">
+    <div><b>Vooraf weten hoe het werkt?</b><br>Scan deze kleine code of open thuis op je computer het adres hierboven met <b>/thuis</b> erachter. Daar lees je de uitleg en maak je alvast je poppetje.</div>
+  </footer>
+</div>
+</body>
+</html>

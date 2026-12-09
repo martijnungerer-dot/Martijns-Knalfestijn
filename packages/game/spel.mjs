@@ -260,7 +260,7 @@ export function act(s, pid, a, now, online) {
       if (q.s !== 'open') return fout(409, 'vraag', 'Deze vraag is al beantwoord.');
       q.t.push(gekozen);
       let pt = 0, mu = 0;
-      if (gekozen === goedOrig) { const eerste = q.t.length === 1; q.s = eerste ? 'goed' : 'her'; pt = eerste ? I.STAP_PUNTEN[a.nr & 7] : 1; mu = eerste ? I.MUNTEN_GOED : 1; r.pt += pt; r.mu += mu; r.at = now; }
+      if (gekozen === goedOrig) { const eerste = q.t.length === 1; q.s = eerste ? 'goed' : 'her'; pt = eerste ? I.STAP_PUNTEN[a.nr & 7] : 1; mu = eerste ? I.MUNTEN_GOED : 0; r.pt += pt; r.mu += mu; r.at = now; }
       else if (q.t.length >= 2) q.s = 'fout';
       if (r.v.every(x => x.s !== 'open')) r.klaar = true;
       const antwoord = uit(pt, mu);
@@ -273,7 +273,7 @@ export function act(s, pid, a, now, online) {
       const r = s.ronde?.per[pid], q = r?.v[a.nr];
       if (!q || q.s !== 'fout') return fout(409, 'vraag', 'Hier kun je geen extra herkansing gebruiken.');
       if (p.items.herkans < 1) return fout(409, 'geen_item', 'Je hebt geen extra herkansing.');
-      p.items.herkans--; q.s = 'item'; r.pt += 1; r.mu += 1; r.at = now;
+      p.items.herkans--; q.s = 'item'; r.pt += 1; r.at = now;
       return klaar();
     }
     case 'klaar': {

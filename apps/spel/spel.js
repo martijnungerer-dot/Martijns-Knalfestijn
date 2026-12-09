@@ -207,7 +207,7 @@ function toonVraag(v) {
       if (!u.ok) { wachtTot = 0; getekend = ''; teken(); return; }
       b.classList.add(u.goed ? 'goed' : 'fout'); $('puzzle').classList.add(u.goed ? 'fb-goed' : 'fb-fout');
       $('pz-mark').textContent = u.goed ? '✓' : '✗'; $('pz-mark').hidden = false;
-      if (u.goed) { $('pz-note').textContent = 'Goed! +' + u.pt + ' · +' + u.mu + ' ●'; muntenFeest(u.mu); }
+      if (u.goed) { $('pz-note').textContent = 'Goed! +' + u.pt + (u.mu ? ' · +' + u.mu + ' ●' : ''); if (u.mu) muntenFeest(u.mu + 1); }
       else if (u.stand === 'open') $('pz-note').textContent = 'Fout · kies nog één keer (1 punt)';
       else { $('pz-note').textContent = 'Fout'; if (ans.children[u.juist]) ans.children[u.juist].classList.add('juist'); }
       // Goed of definitief fout: door naar de volgende open vraag. Eerste fout: blijf hier voor de herkansing.
@@ -386,7 +386,7 @@ async function haalProfiel() {
 $('st-name').addEventListener('input', () => { clearTimeout(profielT); profielT = setTimeout(haalProfiel, 500); });
 $('st-name').addEventListener('change', haalProfiel);
 $('fi-again').addEventListener('click', verlaat);
-$('info').addEventListener('click', () => { if (S && (S.stem || S.winkel || S.fase === 'lobby')) return; panel('SPELREGELS', 'Zo werkt het', 'Muziekronde: vragen over de nummers die net klonken. Blader vrij door de vragen. In één keer goed: 1, 2 of 3 punten en 2 munten. Fout? Dan mag je één keer opnieuw kiezen, voor 1 punt en 1 munt. Wie de meeste punten haalt, wint de ronde en krijgt de dubbele stem. Daarna stemt de groep over de volgende set; elke set heeft een vaste zwaarte. In de winkel kies je één van drie artikelen. Na de finale volgt de slotronde: 2 minuten, plus 20 seconden per stap zwaarder die jullie kozen. Munten die de groep over heeft, kopen daar tijd bij. Tik tijdens het oefenen op een woord voor uitleg.');
+$('info').addEventListener('click', () => { if (S && (S.stem || S.winkel || S.fase === 'lobby')) return; panel('SPELREGELS', 'Zo werkt het', 'Muziekronde: vragen over de nummers die net klonken. Blader vrij door de vragen. In één keer goed: 1, 2 of 3 punten en een munt. Fout? Dan mag je één keer opnieuw kiezen, voor 1 punt. Wie de meeste punten haalt, wint de ronde en krijgt de dubbele stem. Daarna stemt de groep over de volgende set; elke set heeft een vaste zwaarte. In de winkel kies je één van drie artikelen. Na de finale volgt de slotronde: 2 minuten, plus 20 seconden per stap zwaarder die jullie kozen. Munten die de groep over heeft, kopen daar tijd bij. Tik tijdens het oefenen op een woord voor uitleg.');
   if (S && S.tempo === 'demo' && !['lobby', 'klaar'].includes(S.fase)) { const b = el('button', 'pbtn', 'Stop deze proefronde'); b.type = 'button'; b.addEventListener('click', () => doe('stop')); $('p-opts').appendChild(b); } });
 $('p-close').addEventListener('click', () => { hidePanel(); getekend = ''; teken(); });
 $('u-dicht').addEventListener('click', () => { $('w-uitleg').hidden = true; });

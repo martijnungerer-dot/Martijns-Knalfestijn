@@ -8,8 +8,8 @@ export const SLOT_PER_STAP = 20;        // … plus 20 s per stap zwaarder
 export const SLOT_MUNTEN_PP = 10;       // groepspot: per 10 munten per speler 20 s
 export const SLOT_KOOP_MAX = 3;         // hooguit 1 minuut gekocht
 export const STAP_PUNTEN = [1, 1, 1, 2, 2, 2, 3, 3];
-export const MUNTEN_GOED = 2;
-export const MUNTEN_WINST = 5;
+export const MUNTEN_GOED = 1;           // één munt voor een vraag die in één keer goed is; een herkansing levert geen munt op
+export const MUNTEN_WINST = 3;
 export const STARTGELD = 10;           // iedereen begint met 10 munten
 export const PET_BONUS = 60;           // heeft de hele groep (minstens drie spelers) een oranje pet gekocht: 1 minuut slotronde erbij
 export const DUBBEL = 2;
@@ -58,12 +58,12 @@ export const WINKEL = [
   { id: 'toeter', naam: 'Toeter', prijs: 3, cat: 'lol' },
   { id: 'hat', naam: 'Oranje pet', prijs: 5, cat: 'pet' },
   { id: 'trakteer', naam: 'Trakteren', prijs: 5, cat: 'groep' },
-  { id: 'dans', naam: 'Dansje', prijs: 5, cat: 'lol' },
-  { id: 'herkans', naam: 'Extra herkansing', prijs: 5, cat: 'vraag' },
+  { id: 'dans', naam: 'Dansje', prijs: 6, cat: 'lol' },
+  { id: 'herkans', naam: 'Extra herkansing', prijs: 6, cat: 'vraag' },
   { id: 'skip', naam: 'Overslaan', prijs: 8, cat: 'muziek' },
-  { id: 'song', naam: 'Nummer kiezen', prijs: 10, cat: 'muziek' },
-  { id: 'slot', naam: 'Slottijd +0:20', prijs: 10, cat: 'groep' },
-  { id: 'stem', naam: 'Extra stem', prijs: 12, cat: 'groep' },
+  { id: 'song', naam: 'Nummer kiezen', prijs: 12, cat: 'muziek' },
+  { id: 'slot', naam: 'Slottijd +0:20', prijs: 12, cat: 'groep' },
+  { id: 'stem', naam: 'Extra stem', prijs: 15, cat: 'groep' },
 ];
 
 export const GROEPEN = ['De Vrolijke Vogels', 'De Brullende Beren', 'De Kettlekoningen', 'De Squatsquad', 'De Burpeebazen', 'De Moersleutelmeppers', 'De Roeiende Reigers', 'De Zweetdruppels', 'De Plankenkoorts', 'De Knalpotten', 'De Dansende Dumbbells', 'De Sjouwende Schildpadden'];
