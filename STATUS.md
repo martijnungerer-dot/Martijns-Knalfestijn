@@ -32,6 +32,8 @@ Bijgewerkt op 8 december (avond): 20 seconden "Pak je spullen" na elke stemming,
 
 **Muziek en Volgende (9 december):** in Martijns proefronde klonk geen muziek omdat geen telefoon als boombox was ingesteld en dat na de start niet meer kon. Nu speelt de telefoon die start als niemand koos, en kan elke telefoon de muziek overnemen met de luidsprekerknop. Daarnaast staat in elke fase een knop "Volgende": als iedereen die verbonden is erop tikt, gaat het spel door. Geluid op een echte telefoon is nog steeds niet door Claude getest.
 
+**Laat aanhaken (9 december):** een training gold als verlaten na 10 minuten zonder tik, waardoor een laatkomer tijdens een set of finale de lopende training kon wissen. Nu alleen nog als ook geen telefoon meer verbonden is. Getest met een nagemaakte klok.
+
 **Doorloopversie en feedbackbalk (9 december, tijdelijk):** via `/?proef` kan Martijn in de lobby "Doorloopversie" kiezen. De klok stuurt dan niets; met Terug en Verder onderaan stapt hij door alle schermen, ook terug vanaf de uitslag. In dezelfde balk zit de feedbackmodule: een onderdeel markeren of feedback op het hele scherm, bewaard op het apparaat, te kopiëren of te downloaden. Een doorloopversie telt niet mee in de vergelijking met andere groepen. Getest: spelregels (`npm test`, 34 tests) en één telefoon in de browser door de hele training heen en terug.
 
 De feedbackbalk staat sinds 9 december (middag) op elke pagina en elk scherm, ook zonder `?proef`: iedereen die de app opent ziet hem.

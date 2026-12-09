@@ -3,7 +3,7 @@
 import * as spel from '../../packages/game/spel.mjs';
 
 const enc = new TextEncoder();
-const VERLATEN_MS = 10 * 60_000; // een gestarte training zonder enige activiteit begint na 10 minuten opnieuw
+const VERLATEN_MS = 10 * 60_000; // een gestarte training waar niemand meer aan verbonden is, begint na 10 minuten zonder activiteit opnieuw
 export const KEY_RE = /^(\d{4}-\d{2}-\d{2}-\d{2}|vrij-\d{4}-\d{2}-\d{2}|test-[a-z0-9]{1,12})$/;
 
 function token() {
@@ -103,7 +103,8 @@ export class Kamer {
     if (action === 'join') {
       // Een afgelopen of verlaten training maakt plaats voor een nieuwe groep op hetzelfde tijdslot.
       const s0 = this.state;
-      if (!viewerId && (s0.fase === 'klaar' || s0.fase === 'dank' || (s0.fase !== 'lobby' && now - this.record.actief > VERLATEN_MS))) {
+      // Verlaten = niemand verbonden. Tijdens een set of finale tikt niemand, maar de telefoons zijn er nog: dan haakt een laatkomer gewoon aan.
+      if (!viewerId && (s0.fase === 'klaar' || s0.fase === 'dank' || (s0.fase !== 'lobby' && now - this.record.actief > VERLATEN_MS && !this.online().size))) {
         this.record = Kamer.leeg(this.key, now);
         for (const st of this.streams) st.viewerId = undefined;
       }
