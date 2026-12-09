@@ -504,3 +504,9 @@ body{margin:0}
 .answers button.fout{background:#FBE3E1!important;border-left-color:var(--st-rood)!important;text-decoration:line-through;opacity:.75}
 .trede.dans svg,#fi-rank li.dans{animation:jog .45s ease-in-out infinite}
 .winkelstraks{background:var(--geel);color:var(--nacht);border-radius:999px;padding:6px 16px;font-weight:700;font-size:1rem;animation:bob 1s ease-in-out infinite}
+#geluid.uit{background:var(--st-rood);border-color:var(--st-rood);animation:bob 1s ease-in-out infinite}
+#geluid[aria-pressed="true"]{background:var(--st-oranje);border-color:var(--st-oranje);color:var(--nacht)}
+.verder{margin-top:auto}
+.panel.stem .ptop .verder{height:38px;border-radius:999px;border:0;background:#fff;color:var(--nacht);font:inherit;font-weight:700;font-size:.9rem;cursor:pointer;justify-self:stretch;width:100%}
+.verder.aan{opacity:.75}
+.panel.stem .ptop .picks{margin-top:8px}

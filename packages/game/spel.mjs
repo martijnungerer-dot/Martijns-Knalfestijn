@@ -44,6 +44,7 @@ const speler = (s, id) => s.spelers.find(p => p.id === id);
 function zetFase(s, fase, t, sec, plan = sec) {
   if (s.faseDuur) s.klok += s.fasePlan * Math.min(1, Math.max(0, (t - s.faseStart) / (s.faseDuur * 1000)));
   s.fase = fase; s.faseStart = t; s.faseDuur = sec ?? null; s.fasePlan = sec ? plan : 0;
+  s.verder = []; // wie in deze fase op "Volgende" tikte
   s.eindigt = sec ? t + sec * 1000 : null;
 }
 
@@ -81,11 +82,15 @@ function scoreRonde(s, metWinnaar) {
 }
 
 // Iedereen die verbonden is, is klaar: de ronde stopt eerder; in de slotronde volgt meteen het volgende nummer.
+// Geldt in elke fase met een klok: heeft iedereen die verbonden is op "Volgende" getikt, dan gaat het spel meteen door.
 export function rondeCheck(s, now, online) {
-  if (!s.ronde || !['muziek', 'slot'].includes(s.fase)) return false;
-  let wie = s.spelers.filter(p => s.ronde.per[p.id]);
+  if (!s.eindigt || s.fase === 'dank') return false;
+  const ronde = s.ronde && ['muziek', 'slot'].includes(s.fase);
+  let wie = ronde ? s.spelers.filter(p => s.ronde.per[p.id]) : s.spelers;
   if (online) { const aan = wie.filter(p => online.has(p.id)); if (aan.length) wie = aan; }
-  if (!wie.length || !wie.every(p => s.ronde.per[p.id].klaar)) return false;
+  if (!wie.length) return false;
+  if (!ronde) { if (!wie.every(p => (s.verder ?? []).includes(p.id))) return false; einde(s, now); return true; }
+  if (!wie.every(p => s.ronde.per[p.id].klaar)) return false;
   if (s.fase === 'slot' && (s.eindigt - now) / 1000 >= 5) { scoreRonde(s, false); startSlotLied(s, now); s.rev++; }
   else einde(s, now);
   return true;
@@ -230,6 +235,7 @@ export function act(s, pid, a, now, online) {
       if (s.fase !== 'lobby') return fout(409, 'al_gestart', 'De training is al gestart.');
       s.tempo = a.tempo === 'demo' ? 'demo' : 'echt';
       s.muziek.volgorde = shuffle([...BANK.keys()]);
+      s.muziek.speler ??= pid; // koos niemand een telefoon voor de muziek, dan speelt de telefoon die start
       s.stem = { soort: 'warm', opties: I.WARMUPS.map(w => w.id), stemmen: {} };
       zetFase(s, 'wstem', now, duur(s, 'wstem'), 0);
       return klaar();
@@ -276,10 +282,12 @@ export function act(s, pid, a, now, online) {
       p.items.herkans--; q.s = 'item'; r.pt += 1; r.at = now;
       return klaar();
     }
-    case 'klaar': {
+    case 'klaar': case 'volgende': {
+      // In een vragenronde: ik ben klaar. In elke andere fase met een klok: wat mij betreft door naar de volgende stap.
+      if (!s.eindigt || s.fase === 'dank') return fout(409, 'geen_klok', 'Er valt nu niets over te slaan.');
       const r = s.ronde?.per[pid];
-      if (!r) return fout(409, 'geen_ronde', 'Er loopt geen vragenronde.');
-      r.klaar = true; s.rev++;
+      if (r) r.klaar = true; else if (!(s.verder ??= []).includes(pid)) s.verder.push(pid);
+      s.rev++;
       rondeCheck(s, now, online);
       return { ok: true };
     }
@@ -348,7 +356,7 @@ export function view(s, now, pid) {
     spelers: s.spelers.map(p => ({ id: p.id, naam: p.naam, av: p.av, punten: p.punten, winst: p.winst, munten: p.munten, dans: !!p.dans, ...(p.id === ik ? { items: p.items } : {}) })),
     kaart: { ...s.kaart, finales: I.FINALES }, cur: s.cur, gelopen: s.gelopen, keuzes: s.keuzes,
     slot: I.SLOT_BASIS + s.slotBonus, pot: s.pot, leider: s.leider, dubbel: s.dubbel, laatste: s.laatste, blok: s.blok,
-    anderen: s.anderen, signaal: s.signaal ?? null,
+    anderen: s.anderen, signaal: s.signaal ?? null, verder: s.verder ?? [],
     muziek: { speler: s.muziek.speler, ikSpeel: !!ik && s.muziek.speler === ik, start: s.muziek.start, fragment: s.muziek.fragment },
   };
   if (v.muziek.ikSpeel && (HOORBAAR.includes(s.fase) || s.fase === 'slot')) v.muziek.n = s.muziek.huidig;
