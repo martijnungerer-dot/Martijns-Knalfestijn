@@ -188,7 +188,7 @@ $('st-cloud-close').addEventListener('click',()=>{closeCloud();$('st-time').focu
 $('st-cloud').addEventListener('keydown',e=>{if(e.key==='Escape'){closeCloud();$('st-time').focus();}});
 {const cs=currentSlot();if(cs){slot=cs;autoSlot=true;}else{try{const sv=JSON.parse(localStorage.getItem('knalfeest-groepstijd')||'null');if(sv&&SLOTS[sv.d]?.includes(sv.h))slot=sv;}catch{}}}
 setTimeBtn();
-let av={...DEFAULT_AV},tab='body';
+let av={...DEFAULT_AV},tab='type';
 try{const saved=JSON.parse(localStorage.getItem('knalfeest-poppetje')||'null');if(saved)av={...av,...saved};}catch{}
 function renderMaker(){
   $('st-preview').innerHTML=avatarSVG(av,130);

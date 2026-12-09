@@ -15,7 +15,8 @@ const rnd = n => Math.floor(Math.random() * n);
 const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const fout = (status, code, message) => ({ ok: false, status, code, message });
 const HOORBAAR = ['pak', 'warmup', 'set', 'finale'];
-const AV_KEYS = ['body', 'skin', 'hair', 'shirt', 'head', 'headColor', 'held'];
+const OEFENEN = ['warmup', 'set', 'finale'];
+const AV_KEYS = ['type', 'body', 'skin', 'hair', 'shirt', 'head', 'headColor', 'held'];
 
 // Alleen bekende eigenschappen van een poppetje, als korte tekst.
 export function schoonAv(av) {
@@ -103,7 +104,7 @@ export function rondeCheck(s, now, online) {
   if (!wie.length) return false;
   if (!ronde) { if (!wie.every(p => (s.verder ?? []).includes(p.id))) return false; einde(s, now); return true; }
   if (!wie.every(p => s.ronde.per[p.id].klaar)) return false;
-  if (s.fase === 'slot' && (s.eindigt - now) / 1000 >= 5) { scoreRonde(s, false); startSlotLied(s, now); s.rev++; }
+  if (s.fase === 'slot' && (s.eindigt - now) / 1000 >= 5) { if (s.tempo === 'loop') bewaar(s); scoreRonde(s, false); startSlotLied(s, now); s.rev++; }
   else einde(s, now);
   return true;
 }
@@ -165,8 +166,21 @@ function stap(s, t) {
   }
 }
 
+// Doorloopversie (tempo 'loop', alleen via /?proef): de klok stuurt niets, de speler stapt zelf vooruit en terug.
+// Vóór elke stap wordt de toestand bewaard, zodat "Terug" die kan herstellen.
+function bewaar(s) { const { hist = [], ...rest } = s; s.hist = [...hist, JSON.stringify(rest)].slice(-60); }
+function herstel(s, now) {
+  const oud = JSON.parse(s.hist.pop()), d = now - (oud.faseStart ?? now);
+  const blijft = { hist: s.hist, rev: s.rev + 1, signaal: s.signaal, boombox: s.muziek.speler };
+  const later = s.spelers.filter(p => !oud.spelers.some(x => x.id === p.id)); // wie later aansloot, blijft erbij
+  for (const k of Object.keys(s)) delete s[k];
+  Object.assign(s, oud, { hist: blijft.hist, rev: blijft.rev, signaal: blijft.signaal, faseStart: now, eindigt: oud.eindigt && oud.eindigt + d, frag: null, fragRij: [] });
+  s.spelers.push(...later); s.muziek.start = now; s.muziek.speler = blijft.boombox;
+}
+
 // Einde van de lopende fase op tijdstip t.
 function einde(s, t) {
+  if (s.tempo === 'loop') bewaar(s);
   switch (s.fase) {
     case 'wstem': {
       const keuze = tel(s), w = I.WARMUPS.find(x => x.id === keuze); s.stem = null; s.gestart = t;
@@ -218,14 +232,14 @@ function einde(s, t) {
 export function advance(s, now) {
   let veranderd = false;
   for (;;) {
-    const f = s.frag?.eind ?? Infinity, e = s.eindigt ?? Infinity;
+    const f = s.frag?.eind ?? Infinity, e = s.tempo === 'loop' ? Infinity : s.eindigt ?? Infinity; // doorloopversie: de klok stuurt niets
     if (now < Math.min(f, e)) break;
     if (f <= e) fragmentEinde(s, f); else einde(s, e);
     veranderd = true;
   }
   return veranderd;
 }
-export const nextDeadline = s => { const t = Math.min(s.eindigt ?? Infinity, s.frag?.eind ?? Infinity); return Number.isFinite(t) ? t : null; };
+export const nextDeadline = s => { const t = Math.min(s.tempo === 'loop' ? Infinity : s.eindigt ?? Infinity, s.frag?.eind ?? Infinity); return Number.isFinite(t) ? t : null; };
 
 export function join(s, { id, naam, av }) {
   naam = String(naam ?? '').trim().replace(/\s+/g, ' ').slice(0, 16);
@@ -250,7 +264,7 @@ export function act(s, pid, a, now, online) {
   switch (a?.soort) {
     case 'start': {
       if (s.fase !== 'lobby') return fout(409, 'al_gestart', 'De training is al gestart.');
-      s.tempo = a.tempo === 'demo' ? 'demo' : 'echt';
+      s.tempo = ['demo', 'loop'].includes(a.tempo) ? a.tempo : 'echt';
       s.muziek.volgorde = shuffle([...BANK.keys()]);
       s.muziek.speler ??= pid; // koos niemand een telefoon voor de muziek, dan speelt de telefoon die start
       s.stem = { soort: 'warm', opties: I.WARMUPS.map(w => w.id), stemmen: {} };
@@ -259,10 +273,18 @@ export function act(s, pid, a, now, online) {
     }
     case 'stop': {
       // Alleen een snelle proefronde kan worden afgebroken; een echte training loopt altijd door.
-      if (s.tempo !== 'demo' || ['lobby', 'klaar'].includes(s.fase)) return fout(409, 'stop', 'Alleen een proefronde kun je stoppen.');
+      if (s.tempo === 'echt' || ['lobby', 'klaar'].includes(s.fase)) return fout(409, 'stop', 'Alleen een proefronde kun je stoppen.');
       s.ronde = null; s.stem = null; s.winkel = null; s.muziek.huidig = null;
       zetFase(s, 'klaar', now, null);
       return klaar();
+    }
+    case 'door': case 'terug': {
+      // Doorloopversie: één stap vooruit of terug, zonder op de klok of op anderen te wachten.
+      if (s.tempo !== 'loop') return fout(409, 'geen_doorloop', 'Dat kan alleen in de doorloopversie.');
+      if (a.soort === 'terug') { if (!s.hist?.length) return fout(409, 'begin', 'Je staat aan het begin.'); herstel(s, now); return { ok: true }; }
+      if (['lobby', 'klaar'].includes(s.fase)) return fout(409, 'einde', 'Verder kan hier niet.');
+      einde(s, now);
+      return { ok: true };
     }
     case 'boombox':
       s.muziek.speler = a.aan ? pid : (s.muziek.speler === pid ? null : s.muziek.speler);
@@ -302,6 +324,7 @@ export function act(s, pid, a, now, online) {
     case 'klaar': case 'volgende': {
       // In een vragenronde: ik ben klaar. In elke andere fase met een klok: wat mij betreft door naar de volgende stap.
       if (!s.eindigt || s.fase === 'dank') return fout(409, 'geen_klok', 'Er valt nu niets over te slaan.');
+      if (s.tempo === 'echt' && OEFENEN.includes(s.fase)) return fout(409, 'oefenen', 'Een oefenblok maak je af.');
       const r = s.ronde?.per[pid];
       if (r) r.klaar = true; else if (!(s.verder ??= []).includes(pid)) s.verder.push(pid);
       s.rev++;
@@ -380,7 +403,7 @@ export function view(s, now, pid) {
     spelers: s.spelers.map(p => ({ id: p.id, naam: p.naam, av: p.av, punten: p.punten, winst: p.winst, munten: p.munten, dans: !!p.dans, ...(p.id === ik ? { items: p.items } : {}) })),
     kaart: { ...s.kaart, finales: I.FINALES }, cur: s.cur, gelopen: s.gelopen, keuzes: s.keuzes,
     slot: I.SLOT_BASIS + s.slotBonus, pot: s.pot, leider: s.leider, dubbel: s.dubbel, laatste: s.laatste, blok: s.blok,
-    anderen: s.anderen, signaal: s.signaal ?? null, verder: s.verder ?? [],
+    anderen: s.anderen, signaal: s.signaal ?? null, verder: s.verder ?? [], ...(s.tempo === 'loop' ? { stappen: s.hist?.length ?? 0 } : {}),
     frag: s.frag && s.ronde ? { li: s.frag.li, eind: s.frag.eind } : null, fragRij: s.ronde ? s.fragRij ?? [] : [],
     muziek: { speler: s.muziek.speler, ikSpeel: !!ik && s.muziek.speler === ik, start: s.muziek.start, fragment: s.muziek.fragment },
   };

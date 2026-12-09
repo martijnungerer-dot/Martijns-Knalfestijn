@@ -4,6 +4,7 @@ const SHIRTS={oranje:'#F6A923',donker:'#1D1D1D',blauw:'#0098D4',rood:'#E32118',z
 const SKIN={licht:'#F2CDB0',getint:'#E0A882',bruin:'#B57A52',donker:'#7A4A2E'};
 const HAIR={zwart:'#2A2420',bruin:'#6B4226',blond:'#D9B45A',rood:'#B4532A',grijs:'#A7A7A7'};
 const OPTS={
+  type:{label:'Figuur',items:{heer:'Heer',dame:'Dame'}},
   body:{label:'Bouw',items:{slank:'Slank',gemiddeld:'Gemiddeld',stevig:'Stevig',lang:'Lang'}},
   skin:{label:'Huid',swatch:SKIN},
   hair:{label:'Haar',swatch:HAIR},
@@ -12,7 +13,7 @@ const OPTS={
   headColor:{label:'Kleur hoofddeksel',swatch:SHIRTS},
   held:{label:'In je hand',items:{geen:'Niets',moersleutel:'Moersleutel',hamer:'Hamer',boek:'Boek',telefoon:'Telefoon',fles:'Waterfles',kettlebell:'Kettlebell',koffie:'Koffie'}},
 };
-const DEFAULT_AV={body:'gemiddeld',skin:'licht',hair:'bruin',shirt:'oranje',head:'geen',headColor:'donker',held:'moersleutel'};
+const DEFAULT_AV={type:'heer',body:'gemiddeld',skin:'licht',hair:'bruin',shirt:'oranje',head:'geen',headColor:'donker',held:'moersleutel'};
 // Pixelpoppetje als SVG, 32 × 48 eenheden
 function avatarSVG(a,h=48){
   const W={slank:10,gemiddeld:13,stevig:17,lang:12}[a.body]||13, tall=a.body==='lang'?3:0;
@@ -23,6 +24,7 @@ function avatarSVG(a,h=48){
   if(a.head==='capuchon')g+=`<rect x="9" y="${top+2}" width="14" height="${16+tall}" rx="5" fill="${hc}" stroke="${ink}" stroke-width=".8"/>`;
   g+=`<rect x="${x-3}" y="${21}" width="3" height="10" fill="${sk}"/><rect x="${x+W}" y="21" width="3" height="10" fill="${sk}"/>`;
   g+=`<rect x="${x}" y="${19-tall}" width="${W}" height="${17+tall}" rx="2" fill="${sh}" stroke="${ink}" stroke-width=".8"/>`;
+  if(a.type==='dame'&&a.head!=='capuchon')g+=`<rect x="9" y="${top+2}" width="14" height="12" rx="3.5" fill="${hr}"/><rect x="8.8" y="${top+5}" width="2.8" height="14" rx="1.4" fill="${hr}"/><rect x="20.4" y="${top+5}" width="2.8" height="14" rx="1.4" fill="${hr}"/>`;
   g+=`<rect x="11" y="${top+3}" width="10" height="11" rx="2" fill="${sk}"/>`;
   g+=`<rect x="13" y="${top+8}" width="1.6" height="1.6" fill="${ink}"/><rect x="17.4" y="${top+8}" width="1.6" height="1.6" fill="${ink}"/>`;
   if(a.head!=='capuchon'&&a.head!=='helm'&&a.head!=='muts')g+=`<rect x="10.5" y="${top+1.5}" width="11" height="4" rx="1.5" fill="${hr}"/>`;
