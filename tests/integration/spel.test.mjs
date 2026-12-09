@@ -43,14 +43,14 @@ test('een hele training: fases, punten, slotronde en klok', () => {
       } else now += 1000;
       spel.advance(s, now);
     }
-    assert.equal([...fases, s.fase].join('>'), 'wstem>pak>warmup>muziek>stem>pak>set>winkel>muziek>stem>pak>set>muziek>stem>pak>set>winkel>muziek>stem>pak>finale>slot>dank>klaar');
+    assert.equal([...fases, s.fase].join('>'), 'wstem>pak>warmup>muziek>stem>pak>set>winkel>muziek>stem>pak>set>winkel>muziek>stem>pak>set>winkel>muziek>stem>pak>finale>slot>dank>klaar');
     const [a, b, c] = s.spelers;
     assert.equal(c.punten, 0);
     assert.equal(a.winst, 4, 'de meeste punten winnen elke muziekronde');
     assert.ok(a.punten > b.punten && b.punten > 0);
     const slot = spel.view(s, now, 'p0').slot;
     assert.ok(slot >= 120 && slot <= 120 + 240 + 60 + 60, 'slotronde tussen 2 en 8 minuten');
-    assert.ok(Math.abs(s.klok - (47 * 60 + 4 * 20 + slot)) < 2, `klok ${s.klok} klopt met 48:20 plus de slotronde`);
+    assert.ok(Math.abs(s.klok - (47 * 60 + 4 * 20 + 30 + slot)) < 2, `klok ${s.klok} klopt met 48:50 plus de slotronde`);
     assert.equal(s.keuzes.length, 5);
   }
 });

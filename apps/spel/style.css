@@ -503,3 +503,4 @@ body{margin:0}
 .qnav button.klaar{background:var(--succes)}
 .answers button.fout{background:#FBE3E1!important;border-left-color:var(--st-rood)!important;text-decoration:line-through;opacity:.75}
 .trede.dans svg,#fi-rank li.dans{animation:jog .45s ease-in-out infinite}
+.winkelstraks{background:var(--geel);color:var(--nacht);border-radius:999px;padding:6px 16px;font-weight:700;font-size:1rem;animation:bob 1s ease-in-out infinite}

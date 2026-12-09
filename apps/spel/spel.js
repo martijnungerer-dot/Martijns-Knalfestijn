@@ -57,9 +57,18 @@ function tik() {
   const r = rest(), t = totaal();
   if (['wstem', 'stem', 'winkel'].includes(S.fase)) { $('p-clock').textContent = fmt(r); countdown($('panel'), r, t); }
   if (['muziek', 'slot'].includes(S.fase)) { $('pz-clock').textContent = fmt(r); countdown($('puzzle'), r, t); if (!$('panel').hidden) { $('p-clock').textContent = fmt(r); countdown($('panel'), r, t); } }
-  if (['pak', 'warmup', 'set', 'finale'].includes(S.fase)) { $('w-clock').textContent = fmt(r); $('w-bar').style.width = Math.max(0, 100 - fractie() * 100) + '%'; wissel(); }
+  if (['pak', 'warmup', 'set', 'finale'].includes(S.fase)) { $('w-clock').textContent = fmt(r); $('w-bar').style.width = Math.max(0, 100 - fractie() * 100) + '%'; wissel(); winkelStraks(); }
 }
 setInterval(tik, 200);
+
+// Na elke set gaat de winkel open; de laatste 15 seconden van de set waarschuwt het scherm daarvoor.
+let winkelGewaarschuwd = false;
+function winkelStraks() {
+  const w = $('w-winkel'), toon = S.fase === 'set' && rest() <= 15;
+  w.hidden = !toon;
+  if (toon) { w.textContent = '● Winkel open over ' + fmt(rest()) + ' · pak je telefoon'; if (!winkelGewaarschuwd) { winkelGewaarschuwd = true; piep(660); } }
+  else if (S.fase !== 'set') winkelGewaarschuwd = false;
+}
 
 // Wisselklok: wat de groep nu doet, hoe lang nog, en wat er daarna komt.
 let segNu = -1;
