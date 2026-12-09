@@ -54,7 +54,8 @@ export class Kamer {
     const s = this.state;
     if (s.fase === 'klaar' && !this.record.gemeld) {
       this.record.gemeld = true;
-      try { await this.klassement?.meld(spel.resultaat(s)); } catch {}
+      // Een doorloopversie is geen training en telt niet mee in de vergelijking met andere groepen.
+      if (s.tempo !== 'loop') try { await this.klassement?.meld(spel.resultaat(s)); } catch {}
     }
     await this.storage.save(this.record);
     this.schedule(spel.nextDeadline(s));

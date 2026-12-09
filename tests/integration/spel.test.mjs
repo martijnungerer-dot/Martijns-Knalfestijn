@@ -183,11 +183,45 @@ test('volgende: tikt iedereen die verbonden is erop, dan gaat het spel meteen do
   // Ook spullen pakken en het blok zelf; alleen wie verbonden is telt mee.
   spel.act(s, 'p0', { soort: 'volgende' }, now + 3000);
   assert.ok(spel.rondeCheck(s, now + 3000, new Set(['p0']))); assert.equal(s.fase, 'warmup');
-  spel.act(s, 'p0', { soort: 'volgende' }, now + 4000); spel.act(s, 'p1', { soort: 'volgende' }, now + 4000);
-  assert.equal(s.fase, 'muziek');
   assert.ok(s.klok < 5, 'de klok telt alleen de tijd die echt is gebruikt');
-  spel.act(s, 'p0', { soort: 'volgende' }, now + 5000); spel.act(s, 'p1', { soort: 'klaar' }, now + 5000);
+  // Een oefenblok maak je af: in een echte training kan de groep het niet overslaan.
+  assert.equal(spel.act(s, 'p0', { soort: 'volgende' }, now + 4000).code, 'oefenen');
+  assert.equal(s.fase, 'warmup'); assert.deepEqual(s.verder, []);
+  now = totFase(s, 'muziek', now + 4000);
+  spel.act(s, 'p0', { soort: 'volgende' }, now); spel.act(s, 'p1', { soort: 'klaar' }, now);
   assert.equal(s.fase, 'stem', 'in een vragenronde werkt Volgende als Klaar');
+  // In de snelle proefronde mag een oefenblok wel worden overgeslagen.
+  const d = groep(['Nina']); spel.act(d, 'p0', { soort: 'start', tempo: 'demo' }, now);
+  now = totFase(d, 'warmup', now);
+  assert.ok(spel.act(d, 'p0', { soort: 'volgende' }, now).ok); assert.equal(d.fase, 'muziek');
+});
+
+test('doorloopversie: de klok stuurt niets, stappen vooruit en terug', () => {
+  let now = 7_000_000; const s = groep(['Nina']);
+  assert.equal(spel.act(s, 'p0', { soort: 'door' }, now).ok, false, 'alleen in de doorloopversie');
+  spel.act(s, 'p0', { soort: 'start', tempo: 'loop' }, now);
+  assert.equal(spel.act(s, 'p0', { soort: 'terug' }, now).code, 'begin');
+  now += 3_600_000; assert.equal(spel.advance(s, now), false); assert.equal(s.fase, 'wstem', 'ook na een uur gaat het spel niet vanzelf door');
+  assert.equal(spel.nextDeadline(s), null);
+  // Vooruit tot de eerste winkel; elke fase heeft de echte duur.
+  const gezien = [s.fase];
+  while (s.fase !== 'winkel') { now += 1000; assert.ok(spel.act(s, 'p0', { soort: 'door' }, now).ok); gezien.push(s.fase); }
+  assert.deepEqual(gezien, ['wstem', 'pak', 'warmup', 'muziek', 'stem', 'pak', 'set', 'winkel']);
+  assert.equal(s.faseDuur, 30); assert.equal(spel.view(s, now, 'p0').stappen, 7);
+  // In de winkel iets kopen en dan terug: de aankoop is ongedaan, de set staat er weer.
+  const munten = s.spelers[0].munten, item = spel.view(s, now, 'p0').winkel.items[0];
+  assert.ok(spel.act(s, 'p0', { soort: 'koop', item: item.id }, now).ok);
+  spel.act(s, 'p0', { soort: 'door' }, now); assert.equal(s.fase, 'muziek');
+  now += 5000;
+  assert.ok(spel.act(s, 'p0', { soort: 'terug' }, now).ok); assert.equal(s.fase, 'winkel');
+  assert.ok(spel.act(s, 'p0', { soort: 'terug' }, now).ok); assert.equal(s.fase, 'set');
+  assert.equal(s.spelers[0].munten, munten); assert.equal(s.winkel, null);
+  assert.equal(s.eindigt - now, 300_000, 'de klok van de fase begint opnieuw');
+  const v = spel.view(s, now, 'p0'); assert.equal(v.stappen, 6); assert.equal(v.hist, undefined, 'de bewaarde stappen gaan niet naar de telefoon');
+  // Helemaal door naar het einde.
+  let n = 0; while (s.fase !== 'klaar' && n++ < 60) { now += 1000; spel.act(s, 'p0', { soort: 'door' }, now); }
+  assert.equal(s.fase, 'klaar'); assert.equal(spel.act(s, 'p0', { soort: 'door' }, now).ok, false);
+  assert.ok(JSON.stringify(s).length < 400_000, 'de bewaarde stappen blijven klein genoeg om op te slaan');
 });
 
 test('fragmenten tijdens de vragen: om de beurt, één tegelijk, verzoeken in de rij', () => {

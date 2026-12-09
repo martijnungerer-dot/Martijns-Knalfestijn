@@ -32,6 +32,12 @@ Bijgewerkt op 8 december (avond): 20 seconden "Pak je spullen" na elke stemming,
 
 **Muziek en Volgende (9 december):** in Martijns proefronde klonk geen muziek omdat geen telefoon als boombox was ingesteld en dat na de start niet meer kon. Nu speelt de telefoon die start als niemand koos, en kan elke telefoon de muziek overnemen met de luidsprekerknop. Daarnaast staat in elke fase een knop "Volgende": als iedereen die verbonden is erop tikt, gaat het spel door. Geluid op een echte telefoon is nog steeds niet door Claude getest.
 
+**Doorloopversie en feedbackbalk (9 december, tijdelijk):** via `/?proef` kan Martijn in de lobby "Doorloopversie" kiezen. De klok stuurt dan niets; met Terug en Verder onderaan stapt hij door alle schermen, ook terug vanaf de uitslag. In dezelfde balk zit de feedbackmodule: een onderdeel markeren of feedback op het hele scherm, bewaard op het apparaat, te kopiëren of te downloaden. Een doorloopversie telt niet mee in de vergelijking met andere groepen. Getest: spelregels (`npm test`, 34 tests) en één telefoon in de browser door de hele training heen en terug.
+
+**Weghalen vóór de kerstweek:** `apps/spel/proef.js` verwijderen, de functie `proefBalk` en de knop "Doorloopversie" in `apps/spel/spel.js` weghalen, en in `packages/game/spel.mjs` het tempo `loop` (zoek op `'loop'`: `bewaar`, `herstel`, de handelingen `door` en `terug`) met de bijbehorende test.
+
+**Oefenblokken afmaken en dame-poppetje (9 december):** in een echte training staat er geen "Volgende" meer tijdens warming-up, set en finale. De poppetjesmaker (telefoon en `/thuis`) heeft een keuze Heer of Dame.
+
 **Fragmenten tijdens de vragen (9 december):** het was stil tijdens de vragen. Nu klinkt bij het begin van een vragenronde van elk nummer een fragment van 15 seconden, en kan elke speler een nummer opnieuw aanvragen; één tegelijk, de rest in de rij. In de winkel loopt het nummer door. Getest: spelregels (`npm test`, 33 tests) en twee telefoons in de browser; het geluid zelf niet op een echte telefoon.
 
 **Winkel na elke set (9 december):** drie winkelmomenten van 30 seconden in plaats van twee; de training duurt daardoor 48:50 plus de slotronde. De laatste 15 seconden van een set waarschuwt het oefenscherm dat de winkel opengaat (met een piep op de boombox).

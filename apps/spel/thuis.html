@@ -122,7 +122,7 @@ document.addEventListener('keydown', e => { if (e.target.closest('input')) retur
 toonStap();
 
 // ---------- Poppetje maken en bewaren ----------
-let av = { ...DEFAULT_AV }, tab = 'body', geladenVoor = '';
+let av = { ...DEFAULT_AV }, tab = 'type', geladenVoor = '';
 try { const saved = JSON.parse(localStorage.getItem('knalfeest-poppetje') || 'null'); if (saved) av = { ...av, ...saved }; } catch {}
 function renderMaker() {
   $('preview').innerHTML = avatarSVG(av, 170);
