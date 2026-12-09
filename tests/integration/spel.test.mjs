@@ -61,14 +61,14 @@ test('muziekronde: vrij bladeren, één herkansing voor 1 punt, extra herkansing
   spel.act(s, 'p0', { soort: 'start', tempo: 'echt' }, now);
   now = totFase(s, 'muziek', now);
   assert.equal(spel.view(s, now, 'p0').ronde.vragen.length, 8);
-  // Vraag 6 eerst (bladeren mag): in één keer goed = 2 punten en 2 munten.
-  let r = antwoord(s, 'p0', now, 5); assert.deepEqual([r.goed, r.pt, r.mu, r.stand], [true, 2, 2, 'goed']);
-  // Vraag 1: eerst fout, dan goed bij de herkansing = 1 punt en 1 munt.
+  // Vraag 6 eerst (bladeren mag): in één keer goed = 2 punten en 1 munt.
+  let r = antwoord(s, 'p0', now, 5); assert.deepEqual([r.goed, r.pt, r.mu, r.stand], [true, 2, 1, 'goed']);
+  // Vraag 1: eerst fout, dan goed bij de herkansing = 1 punt, geen munt.
   r = antwoord(s, 'p0', now, 0, false); assert.deepEqual([r.goed, r.pt, r.stand, r.juist], [false, 0, 'open', undefined]);
   const mis = spel.view(s, now, 'p0').ronde.vragen[0].mis; assert.equal(mis.length, 1);
   assert.equal(spel.act(s, 'p0', { soort: 'antwoord', nr: 0, keuze: mis[0] }, now).pt, 0, 'hetzelfde foute antwoord nog eens telt niet als poging');
   assert.equal(spel.view(s, now, 'p0').ronde.vragen[0].stand, 'open');
-  r = antwoord(s, 'p0', now, 0); assert.deepEqual([r.goed, r.pt, r.mu, r.stand], [true, 1, 1, 'her']);
+  r = antwoord(s, 'p0', now, 0); assert.deepEqual([r.goed, r.pt, r.mu, r.stand], [true, 1, 0, 'her']);
   // Vraag 2: twee keer fout = geen punten, het goede antwoord wordt getoond.
   const a2 = juist(s, 'p0', now, 1), fouten = [0, 1, 2].filter(k => k !== a2.keuze);
   spel.act(s, 'p0', { soort: 'antwoord', nr: 1, keuze: fouten[0] }, now);
@@ -86,7 +86,8 @@ test('muziekronde: vrij bladeren, één herkansing voor 1 punt, extra herkansing
   assert.equal(s.fase, 'stem', 'iedereen klaar: de ronde stopt eerder');
   assert.equal(s.dubbel, 'p1');
   assert.equal(s.spelers[1].punten, 15);
-  assert.equal(s.spelers[1].munten, I.STARTGELD + 16 + I.MUNTEN_WINST);
+  assert.equal(s.spelers[1].munten, I.STARTGELD + 8 + I.MUNTEN_WINST);
+  assert.equal(s.spelers[0].munten, I.STARTGELD + 1, 'alleen de vraag die in één keer goed was levert een munt op');
   assert.equal(s.spelers[0].punten, 4);
 });
 

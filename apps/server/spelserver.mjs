@@ -10,7 +10,7 @@ import { profiel } from './profiel.mjs';
 import { koppel, overzicht } from './muziek.mjs';
 
 const WEB = new URL('../spel/', import.meta.url);
-const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8' };
+const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', svg: 'image/svg+xml' };
 
 export async function createSpel({ now = Date.now, tickMs = 250, store = new Map(), muziekDir = process.env.MUZIEK_DIR, bank } = {}) {
   bank ??= JSON.parse(await readFile(new URL('../../content/muziekvragen.json', import.meta.url), 'utf8'));
