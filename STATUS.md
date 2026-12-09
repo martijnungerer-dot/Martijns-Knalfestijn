@@ -30,6 +30,8 @@ Bijgewerkt op 8 december (avond): 20 seconden "Pak je spullen" na elke stemming,
 
 **Herkansen, startgeld en nieuwe winkel (9 december):** niemand wordt meer uitgeschakeld in de muziekronde: vrij bladeren, één herkansing per vraag voor 1 punt, knop "Klaar". Iedereen start met 10 munten. De winkel toont drie betaalbare artikelen (nieuw: toeter, trakteren, dansje, extra herkansing, slottijd, extra stem; veto en wegstrepen zijn vervallen) en heeft een verrassing als de hele groep een oranje pet koopt. Getest: `npm test` 31 tests; drie telefoons tot in de slotronde en twee telefoons tot en met de uitslag, zonder scriptfouten. Daarna zijn verdiensten en prijzen afgesteld: 1 munt per vraag die in één keer goed is, 3 voor de rondewinst, prijzen van 3 tot 15. Dit is een inschatting; na een echte ronde opnieuw bekijken.
 
+**Winkel na elke set (9 december):** drie winkelmomenten van 30 seconden in plaats van twee; de training duurt daardoor 48:50 plus de slotronde. De laatste 15 seconden van een set waarschuwt het oefenscherm dat de winkel opengaat (met een piep op de boombox).
+
 **QR-codes (9 december):** `/poster` is een A4 om af te drukken, met een grote QR-code naar de app en een kleine naar de uitleg. De thuispagina toont de QR-code naar de app. De codes zijn vaste afbeeldingen (`apps/spel/qr-*.svg`) voor het adres op workers.dev; verandert het adres, dan moeten ze opnieuw worden gemaakt.
 
 **Thuispagina (8 december):** `/thuis` op de computer geeft uitleg in acht stappen en een poppetjesmaker. Het poppetje wordt bij de naam bewaard en staat op de telefoon klaar zodra dezelfde naam wordt ingevuld. Getest met Playwright (computer en telefoon) en in de lokale Cloudflare-runtime.

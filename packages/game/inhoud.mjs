@@ -76,7 +76,7 @@ const NB2 = { 1: 2, 2: 1, 3: 4, 4: 3 }, NB3 = { 1: 2, 2: 3, 3: 2, 4: 3 }, NBF = 
 export const NEXT = { S: ['G1'], G1: ['A1', 'A2', 'A3', 'A4'] };
 for (let r = 1; r <= 4; r++) {
   NEXT['A' + r] = ['W1' + r]; NEXT['W1' + r] = ['Q2' + r]; NEXT['Q2' + r] = ['B' + r, 'B' + NB2[r]].sort();
-  NEXT['B' + r] = ['Q3' + r]; NEXT['Q3' + r] = ['C' + r, 'C' + NB3[r]].sort();
+  NEXT['B' + r] = ['WM' + r]; NEXT['WM' + r] = ['Q3' + r]; NEXT['Q3' + r] = ['C' + r, 'C' + NB3[r]].sort();
   NEXT['C' + r] = ['W2' + r]; NEXT['W2' + r] = ['L' + r]; NEXT['L' + r] = ['E' + r, 'E' + NBF[r]].sort();
 }
 export const soort = id => id[0] === 'W' ? 'winkel' : id[0] === 'E' ? 'uitgang' : 'ABC'.includes(id[0]) ? 'set' : 'punt';

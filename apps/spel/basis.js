@@ -16,16 +16,16 @@ const F={
 };
 const ROW=[150,250,350,450],MIDY=300;
 const N={S:{x:150,y:MIDY,label:'Warming-up',kind:'start'},G1:{x:380,y:MIDY,label:'Vraag',kind:'gate'}};
-const XS={A:600,W1:790,Q2:960,B:1180,Q3:1390,C:1610,W2:1800,L:1980};
+const XS={A:600,W1:790,Q2:960,B:1160,WM:1300,Q3:1430,C:1610,W2:1800,L:1980};
 for(let r=1;r<=4;r++){const y=ROW[r-1];
   ['A','B','C'].forEach((c,i)=>N[c+r]={x:XS[c],y,label:'',kind:'set',zone:i<2?'kracht':'metcon',ronde:i+1});
-  N['W1'+r]={x:XS.W1,y,label:'Winkel',kind:'shop'};N['W2'+r]={x:XS.W2,y,label:'Winkel',kind:'shop'};
+  N['W1'+r]={x:XS.W1,y,label:'Winkel',kind:'shop'};N['WM'+r]={x:XS.WM,y,label:'Winkel',kind:'shop'};N['W2'+r]={x:XS.W2,y,label:'Winkel',kind:'shop'};
   N['Q2'+r]={x:XS.Q2,y,label:'',kind:'mini'};N['Q3'+r]={x:XS.Q3,y,label:'',kind:'mini'};
   N['L'+r]={x:XS.L,y,label:'',kind:'sign'};N['E'+r]={x:W,y:[70,190,310,430][r-1],kind:'exit'};}
 // Ladder: ronde 1 vier keuzes; daarna steeds rechtdoor of schuin naar de rij ernaast
 const NB2={1:2,2:1,3:4,4:3},NB3={1:2,2:3,3:2,4:3},NBF={1:2,2:1,3:4,4:3};
 const NEXT={S:['G1'],G1:['A1','A2','A3','A4']};
-for(let r=1;r<=4;r++){NEXT['A'+r]=['W1'+r];NEXT['W1'+r]=['Q2'+r];NEXT['Q2'+r]=['B'+r,'B'+NB2[r]].sort();NEXT['B'+r]=['Q3'+r];NEXT['Q3'+r]=['C'+r,'C'+NB3[r]].sort();
+for(let r=1;r<=4;r++){NEXT['A'+r]=['W1'+r];NEXT['W1'+r]=['Q2'+r];NEXT['Q2'+r]=['B'+r,'B'+NB2[r]].sort();NEXT['B'+r]=['WM'+r];NEXT['WM'+r]=['Q3'+r];NEXT['Q3'+r]=['C'+r,'C'+NB3[r]].sort();
   NEXT['C'+r]=['W2'+r];NEXT['W2'+r]=['L'+r];NEXT['L'+r]=['E'+r,'E'+NBF[r]].sort();}
 const EXIT={E1:'F1',E2:'F2',E3:'F3',E4:'F4'};
 const reach=(id,seen=new Set())=>{if(EXIT[id])seen.add(EXIT[id]);(NEXT[id]||[]).forEach(n=>reach(n,seen));return seen;};
