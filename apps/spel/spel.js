@@ -107,7 +107,7 @@ function toonLobby(v) {
   const bb = el('button', '', v.muziek.ikSpeel ? '🔊 Deze telefoon speelt de muziek' : '🔈 Deze telefoon op de AquaSound'); bb.type = 'button'; bb.setAttribute('aria-pressed', String(v.muziek.ikSpeel));
   bb.addEventListener('click', wisselBoombox);
   rij1.appendChild(bb);
-  rij1.appendChild(el('small', '', v.muziek.speler ? (v.muziek.ikSpeel ? 'AquaSound aan: draai de knop open (kastje aan het donkere kozijn, achter de zwarte matten). Koppel via bluetooth met "AquaSound". Geen geluid? Kijk of de stekker erin zit.' : 'Muziek via de telefoon van ' + naamVan(v.muziek.speler) + '.') : 'Kiest niemand, dan speelt de telefoon die op Start tikt.'));
+  rij1.appendChild(el('small', '', v.muziek.speler ? (v.muziek.ikSpeel ? 'AquaSound aan: draai de knop open. Koppel via bluetooth met "AquaSound". Geen geluid? Kijk of de stekker erin zit.' : 'Muziek via de telefoon van ' + naamVan(v.muziek.speler) + '.') : 'Kiest niemand, dan speelt de telefoon die op Start tikt.'));
   box.appendChild(rij1);
   const rij2 = el('div', 'rij');
   const opnieuw = () => { getekend = ''; teken(); };
