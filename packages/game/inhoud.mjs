@@ -72,7 +72,8 @@ export const WINKEL = [
 export const GROEPEN = ['De Vrolijke Vogels', 'De Brullende Beren', 'De Kettlekoningen', 'De Squatsquad', 'De Burpeebazen', 'De Moersleutelmeppers', 'De Roeiende Reigers', 'De Zweetdruppels', 'De Plankenkoorts', 'De Knalpotten', 'De Dansende Dumbbells', 'De Sjouwende Schildpadden'];
 
 const hash = t => { let h = 0; for (const c of t) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
-export const groepsnaam = key => GROEPEN[hash(key) % GROEPEN.length];
+// Tijdelijk: 'test-proefgroep' is de proefgroep die op het beginscherm bij de groepstijden te kiezen is.
+export const groepsnaam = key => key === 'test-proefgroep' ? 'De Proefgroep' : GROEPEN[hash(key) % GROEPEN.length];
 
 // Ladder: ronde 1 vier keuzes; daarna rechtdoor of schuin naar de rij ernaast; finale: eigen rij of de rij ernaast.
 const NB2 = { 1: 2, 2: 1, 3: 4, 4: 3 }, NB3 = { 1: 2, 2: 3, 3: 2, 4: 3 }, NBF = { 1: 2, 2: 1, 3: 4, 4: 3 };

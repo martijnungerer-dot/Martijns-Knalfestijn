@@ -167,8 +167,9 @@ const randomGroup=()=>GROUPS[rnd(GROUPS.length)];
 // Iedereen in hetzelfde tijdslot op dezelfde dag krijgt dezelfde groep en groepsnaam: de naam volgt vast uit datum + tijdslot.
 const DAGNR={maandag:1,dinsdag:2,woensdag:3,donderdag:4};
 function slotDate(sl){const now=new Date(),d=new Date(now);const diff=(DAGNR[sl.d]-now.getDay()+7)%7;d.setDate(now.getDate()+diff);return d.toISOString().slice(0,10);}
-const groupKey=sl=>slotDate(sl)+'-'+String(sl.h).padStart(2,'0');
-function groupNameFor(sl){const key=groupKey(sl);let h=0;for(const c of key)h=(h*31+c.charCodeAt(0))>>>0;return GROUPS[h%GROUPS.length];}
+// Tijdelijk: de proefgroep is geen tijdslot maar één vaste groep om het spel uit te proberen.
+const groupKey=sl=>sl.d==='proef'?'test-proefgroep':slotDate(sl)+'-'+String(sl.h).padStart(2,'0');
+function groupNameFor(sl){if(sl.d==='proef')return 'De Proefgroep';const key=groupKey(sl);let h=0;for(const c of key)h=(h*31+c.charCodeAt(0))>>>0;return GROUPS[h%GROUPS.length];}
 // Herken het tijdslot dat nu loopt (vanaf 20 minuten ervoor tot vijf voor het einde)
 function currentSlot(){const now=new Date(),names=['zondag','maandag','dinsdag','woensdag','donderdag','vrijdag','zaterdag'],d=names[now.getDay()];const mins=now.getHours()*60+now.getMinutes();
   const hrs=SLOTS_LATER()[d]||[];for(const h of hrs){if(mins>=h*60-20&&mins<h*60+55)return{d,h};}return null;}
@@ -179,8 +180,10 @@ function SLOTS_LATER(){return SLOTS;}
 const span=h=>String(h).padStart(2,'0')+':05–'+String(h).padStart(2,'0')+':55';
 function renderSlots(){$('st-days').innerHTML='';Object.entries(SLOTS).forEach(([d,hours])=>{const row=document.createElement('div');row.className='day';row.innerHTML='<b></b><div class="slots"></div>';row.querySelector('b').textContent=d[0].toUpperCase()+d.slice(1);
   hours.forEach(h=>{const b=document.createElement('button');b.type='button';b.textContent=hh(h);b.setAttribute('aria-label',d+' '+hh(h));b.setAttribute('aria-pressed',String(!!slot&&slot.d===d&&slot.h===h));
-    b.addEventListener('click',()=>{slot={d,h};autoSlot=false;renderSlots();setTimeBtn();setTimeout(closeCloud,250);});row.querySelector('.slots').appendChild(b);});$('st-days').appendChild(row);});}
-function setTimeBtn(){const b=$('st-time');$('st-groep').hidden=!slot;if(slot)$('st-groepnaam').textContent=groupNameFor(slot);$('st-auto').textContent='';if(!slot){b.innerHTML='Kies je moment <span>▾</span>';b.classList.remove('set');return;}b.innerHTML='';b.append(slot.d[0].toUpperCase()+slot.d.slice(1)+' '+span(slot.h)+' ');const sp=document.createElement('span');sp.textContent='wijzig';b.appendChild(sp);b.classList.add('set');}
+    b.addEventListener('click',()=>{slot={d,h};autoSlot=false;renderSlots();setTimeBtn();setTimeout(closeCloud,250);});row.querySelector('.slots').appendChild(b);});$('st-days').appendChild(row);});
+  {const row=document.createElement('div');row.className='day';row.innerHTML='<b>Uitproberen</b><div class="slots"><button type="button">Proefgroep</button></div>';const b=row.querySelector('button');b.setAttribute('aria-pressed',String(slot?.d==='proef'));
+    b.addEventListener('click',()=>{slot={d:'proef',h:0};autoSlot=false;renderSlots();setTimeBtn();setTimeout(closeCloud,250);});$('st-days').appendChild(row);}}
+function setTimeBtn(){const b=$('st-time');$('st-groep').hidden=!slot;if(slot)$('st-groepnaam').textContent=groupNameFor(slot);$('st-auto').textContent='';if(!slot){b.innerHTML='Kies je moment <span>▾</span>';b.classList.remove('set');return;}b.innerHTML='';b.append(slot.d==='proef'?'Proefgroep ':slot.d[0].toUpperCase()+slot.d.slice(1)+' '+span(slot.h)+' ');const sp=document.createElement('span');sp.textContent='wijzig';b.appendChild(sp);b.classList.add('set');}
 function openCloud(){$('st-cloud').hidden=false;$('st-time').setAttribute('aria-expanded','true');renderSlots();($('st-days').querySelector('[aria-pressed="true"]')||$('st-days').querySelector('button')).focus();}
 function closeCloud(){$('st-cloud').hidden=true;$('st-time').setAttribute('aria-expanded','false');}
 $('st-time').addEventListener('click',()=>$('st-cloud').hidden?openCloud():closeCloud());
