@@ -8,8 +8,6 @@ export const SLOT_PER_STAP = 20;        // … plus 20 s per stap zwaarder
 export const SLOT_MUNTEN_PP = 10;       // groepspot: per 10 munten per speler 20 s
 export const SLOT_KOOP_MAX = 3;         // hooguit 1 minuut gekocht
 export const MAX_TRAINING = 53 * 60;    // van Start tot het einde van de slotronde hooguit 53 minuten; de 2 minuten basis blijven altijd staan
-export const FRAGMENT = 15;            // seconden dat een fragment klinkt tijdens een vragenronde
-export const FRAGMENT_DEMO = 6;
 export const STAP_PUNTEN = [1, 1, 1, 2, 2, 2, 3, 3];
 export const MUNTEN_GOED = 1;           // één munt voor een vraag die in één keer goed is; een herkansing levert geen munt op
 export const MUNTEN_WINST = 3;
@@ -21,7 +19,7 @@ export const MAX_ZWAARTE = 1 + 2 + 4 + 4 + 4; // warming-up + zwaarste set per r
 export const ZWAARTE = ['Licht', 'Middelzwaar', 'Zwaar', 'Heel zwaar'];
 
 export const WARMUPS = [
-  { id: 'kb', label: 'Kettlebell-warming-up', mat: 'Kettlebell', int: 1, work: "Swings, halo's en goblet squats om op te bouwen" },
+  { id: 'kb', label: 'Kettlebell-warming-up', mat: 'Kettlebell', int: 1, work: 'Meerdere rondes: swings, push presses, squats en dynamic rows' },
   { id: 'wac', label: 'WAC', int: 1, work: 'De WAC, zoals je hem kent' },
   { id: 'mix', label: 'Joggen · huppelen · de beer', int: 1, work: 'Inlopen, huppelen en bear crawls' },
 ];

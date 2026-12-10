@@ -512,6 +512,4 @@ body{margin:0}
 .panel.stem .ptop .verder{height:38px;border-radius:999px;border:0;background:#fff;color:var(--nacht);font:inherit;font-weight:700;font-size:.9rem;cursor:pointer;justify-self:stretch;width:100%}
 .verder.aan{opacity:.75}
 .panel.stem .ptop .picks{margin-top:8px}
-.qnav button.frag{background:#fff;color:var(--nacht);box-shadow:inset 0 0 0 2px var(--nacht)}
-.qnav button.frag.aan{background:var(--geel);box-shadow:none}
 .qnav button:disabled{opacity:.8}
