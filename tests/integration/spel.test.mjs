@@ -458,3 +458,15 @@ test('alleen een echte training komt in de vergelijking met andere groepen', asy
   }
   assert.deepEqual(gemeld.map(r => [r.key, r.echt]), [['2026-12-10-10', true]]);
 });
+
+test('proefgroep: te kiezen bij de groepstijden, heeft een eigen naam en telt niet mee in de vergelijking', async () => {
+  const { KEY_RE } = await import('../../apps/server/kamer.mjs');
+  assert.ok(KEY_RE.test('test-proefgroep'));
+  const gemeld = [], klassement = { lijst: async () => [], meld: async r => { gemeld.push(r); } };
+  const t = kamerMet('test-proefgroep', { klassement }), nina = await t.koek('Nina');
+  assert.equal(t.kamer.state.naam, 'De Proefgroep');
+  await t.post('act', { soort: 'start', tempo: 'echt' }, nina);
+  t.now += minuten(70); await t.kamer.tick();
+  assert.equal(t.kamer.state.fase, 'klaar');
+  assert.deepEqual(gemeld, []);
+});
