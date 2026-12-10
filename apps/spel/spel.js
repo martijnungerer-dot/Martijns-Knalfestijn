@@ -403,9 +403,17 @@ async function blijfWakker() { try { if ('wakeLock' in navigator && !wakker) { w
 // ---------- Verbinding ----------
 function verbind() {
   if (bron) bron.close();
-  bron = new EventSource(`/api/groep/${KEY}/events`);
-  bron.addEventListener('state', e => { $('verbinding').hidden = true; ontvang(JSON.parse(e.data)); });
-  bron.onerror = () => { $('verbinding').hidden = false; };
+  const stroom = bron = new EventSource(`/api/groep/${KEY}/events`);
+  stroom.addEventListener('state', e => {
+    if (bron !== stroom) return;
+    $('verbinding').hidden = true; ontvang(JSON.parse(e.data));
+  });
+  stroom.onerror = () => {
+    if (bron !== stroom) return;
+    $('verbinding').hidden = false;
+    // EventSource herprobeert zelf zolang het niet definitief gesloten is (bijvoorbeeld na een HTTP 503).
+    if (stroom.readyState === 2) setTimeout(() => { if (KEY && bron === stroom) verbind(); }, 3000);
+  };
 }
 function verlaat() {
   if (bron) { bron.close(); bron = null; }
@@ -461,6 +469,12 @@ fit(); renderMap();
   let k = null; try { k = localStorage.getItem('knalfeest-groep'); } catch {}
   if (!k) return;
   KEY = k;
-  try { const v = await api('state'); if (v.ik && v.fase !== 'klaar') { $('start').hidden = true; verbind(); return; } } catch {}
-  KEY = null; try { localStorage.removeItem('knalfeest-groep'); } catch {}
+  try {
+    const v = await api('state');
+    // Alleen een geldige servertoestand mag het hervatten afwijzen; offline is niet hetzelfde als uit de groep.
+    if (v.status === 200 && (v.ik === null || v.fase === 'klaar')) { verlaat(); return; }
+  } catch {}
+  $('start').hidden = true;
+  $('verbinding').hidden = false;
+  verbind(); // EventSource blijft zelf proberen als de telefoon tijdelijk geen netwerk heeft.
 })();
