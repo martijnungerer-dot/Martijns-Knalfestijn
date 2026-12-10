@@ -100,7 +100,7 @@ export default {
     if (parts[0] !== 'api') return env.ASSETS.fetch(request);
     if (parts[1] === 'beheer' && parts[2] === 'muziek') {
       if (env.BEHEER_SLEUTEL && url.searchParams.get('sleutel') !== env.BEHEER_SLEUTEL) return json(403, { code: 'forbidden', message: 'Beheersleutel vereist.' });
-      lijstCache = null;
+      if (env.BEHEER_SLEUTEL) lijstCache = null; // zonder sleutel is dit overzicht openbaar: dan hooguit eens per minuut de bucket lezen
       return json(200, { bucket: !!env.MUZIEK, ...overzicht(await bestanden(env), bank.songs) });
     }
     if (parts[1] === 'profiel') {

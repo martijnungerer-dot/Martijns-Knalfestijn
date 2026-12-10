@@ -16,6 +16,7 @@ const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { cons
 const fout = (status, code, message) => ({ ok: false, status, code, message });
 const HOORBAAR = ['pak', 'warmup', 'set', 'finale'];
 const OEFENEN = ['warmup', 'set', 'finale'];
+const GEBONDEN = ['stem', 'antwoord', 'herkans', 'klaar', 'volgende', 'fragment', 'koop', 'kies'];
 const AV_KEYS = ['type', 'body', 'skin', 'hair', 'shirt', 'head', 'headColor', 'held'];
 
 // Alleen bekende eigenschappen van een poppetje, als korte tekst.
@@ -46,6 +47,7 @@ function zetFase(s, fase, t, sec, plan = sec) {
   if (s.faseDuur) s.klok += s.fasePlan * Math.min(1, Math.max(0, (t - s.faseStart) / (s.faseDuur * 1000)));
   s.fase = fase; s.faseStart = t; s.faseDuur = sec ?? null; s.fasePlan = sec ? plan : 0;
   s.verder = []; // wie in deze fase op "Volgende" tikte
+  s.beurt = (s.beurt ?? 0) + 1; // elke fase en elke vragenronde heeft een eigen nummer: een tik voor de vorige telt niet voor deze
   s.eindigt = sec ? t + sec * 1000 : null;
 }
 
@@ -68,6 +70,7 @@ function nieuweRonde(s, soort, liedjes, t) {
   const per = {};
   for (const p of s.spelers) per[p.id] = nieuwPer(liedjes.length);
   s.ronde = { soort, liedjes, per };
+  s.beurt = (s.beurt ?? 0) + 1;
   // Geen stilte tijdens de vragen: van elk nummer klinkt om de beurt een fragment. Daarna op verzoek, één tegelijk.
   s.fragRij = liedjes.map((_, i) => i).slice(1);
   startFragment(s, 0, t);
@@ -213,7 +216,10 @@ function einde(s, t) {
     case 'finale': {
       // Groepspot: per 5 munten per speler 20 seconden extra slotronde, hooguit 3 keer.
       const eenheid = I.SLOT_MUNTEN_PP * Math.max(1, s.spelers.length), pot = s.spelers.reduce((a, p) => a + p.munten, 0);
-      const n = Math.min(I.SLOT_KOOP_MAX, Math.floor(pot / eenheid));
+      // De hele training past binnen MAX_TRAINING: wat de groep erbij verdiende, telt zolang daar ruimte voor is. De basis blijft altijd staan.
+      const ruimte = s.tempo === 'echt' && s.begin != null ? Math.max(0, Math.floor((s.begin + I.MAX_TRAINING * 1000 - t) / 1000) - I.SLOT_BASIS) : Infinity;
+      s.slotKort = Math.max(0, s.slotBonus - ruimte); s.slotBonus -= s.slotKort;
+      const n = Math.min(I.SLOT_KOOP_MAX, Math.floor(pot / eenheid), Math.floor((ruimte - s.slotBonus) / I.SLOT_PER_STAP));
       let kosten = n * eenheid;
       for (const p of [...s.spelers].sort((a, b) => b.munten - a.munten)) { const d = Math.min(p.munten, kosten); p.munten -= d; kosten -= d; }
       s.pot = n * I.SLOT_PER_STAP; s.slotBonus += s.pot;
@@ -261,10 +267,13 @@ export function act(s, pid, a, now, online) {
   const p = speler(s, pid);
   if (!p) return fout(403, 'geen_speler', 'Doe eerst mee.');
   const klaar = extra => { s.rev++; return { ok: true, ...extra }; };
+  // Dubbel getikt of een trage verbinding: een handeling die bij een eerdere fase of vragenronde hoorde, vervalt stil.
+  if (GEBONDEN.includes(a?.soort) && a.beurt != null && a.beurt !== (s.beurt ?? 0)) return fout(409, 'voorbij', '');
   switch (a?.soort) {
     case 'start': {
       if (s.fase !== 'lobby') return fout(409, 'al_gestart', 'De training is al gestart.');
       s.tempo = ['demo', 'loop'].includes(a.tempo) ? a.tempo : 'echt';
+      s.begin = now;
       s.muziek.volgorde = shuffle([...BANK.keys()]);
       s.muziek.speler ??= pid; // koos niemand een telefoon voor de muziek, dan speelt de telefoon die start
       s.stem = { soort: 'warm', opties: I.WARMUPS.map(w => w.id), stemmen: {} };
@@ -409,7 +418,7 @@ export function view(s, now, pid) {
     eindigt: s.eindigt, faseStart: s.faseStart, faseDuur: s.faseDuur, fasePlan: s.fasePlan, klok: s.klok,
     spelers: s.spelers.map(p => ({ id: p.id, naam: p.naam, av: p.av, punten: p.punten, winst: p.winst, munten: p.munten, dans: !!p.dans, ...(p.id === ik ? { items: p.items } : {}) })),
     kaart: { ...s.kaart, finales: I.FINALES }, cur: s.cur, gelopen: s.gelopen, keuzes: s.keuzes,
-    slot: I.SLOT_BASIS + s.slotBonus, pot: s.pot, leider: s.leider, dubbel: s.dubbel, laatste: s.laatste, blok: s.blok,
+    beurt: s.beurt ?? 0, slot: I.SLOT_BASIS + s.slotBonus, slotKort: s.slotKort ?? 0, pot: s.pot, leider: s.leider, dubbel: s.dubbel, laatste: s.laatste, blok: s.blok,
     anderen: s.anderen, signaal: s.signaal ?? null, verder: s.verder ?? [], ...(s.tempo === 'loop' ? { stappen: s.hist?.length ?? 0 } : {}),
     frag: s.frag && s.ronde ? { li: s.frag.li, eind: s.frag.eind } : null, fragRij: s.ronde ? s.fragRij ?? [] : [],
     muziek: { speler: s.muziek.speler, ikSpeel: !!ik && s.muziek.speler === ik, start: s.muziek.start, fragment: s.muziek.fragment },

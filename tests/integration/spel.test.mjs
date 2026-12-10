@@ -349,3 +349,111 @@ test('server: meedoen, dubbele naam, handelen zonder deelname, herladen en een n
     assert.equal((await fetch(P, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ naam: '  ', av: {} }) })).status, 400);
   } finally { server.close(); }
 });
+
+// ---------- Uit de onafhankelijke review van 10 december ----------
+const minuten = n => n * 60_000;
+function kamerMet(key, opties = {}) {
+  const t = { now: 9_000_000, record: undefined };
+  const storage = { save: async r => { t.record = structuredClone(r); } };
+  const maak = () => new Kamer({ key, record: t.record && structuredClone(t.record), storage, now: () => t.now, ...opties });
+  t.kamer = maak(); t.herstart = () => { t.kamer = maak(); };
+  t.post = (pad, body, cookie) => t.kamer.fetch(new Request('http://x/' + pad, { method: 'POST', headers: { 'Content-Type': 'application/json', ...(cookie ? { cookie } : {}) }, body: JSON.stringify(body) }), pad);
+  t.koek = async (naam, cookie) => (await t.post('join', { naam }, cookie)).headers.get('set-cookie').split(';')[0];
+  t.stroom = async cookie => { const r = await t.kamer.fetch(new Request('http://x/events', { headers: { cookie } }), 'events'), lezer = r.body.getReader(); await lezer.read(); return lezer; };
+  t.rust = () => new Promise(r => setImmediate(r));
+  return t;
+}
+
+test('dubbel tikken: een tik die bij de vorige fase of vragenronde hoorde, telt niet voor de volgende', () => {
+  let now = 1_000_000; const s = groep(['Nina']), aan = new Set(['p0']);
+  spel.act(s, 'p0', { soort: 'start', tempo: 'echt' }, now);
+  now = totFase(s, 'muziek', now);
+  let beurt = spel.view(s, now, 'p0').beurt;
+  assert.ok(spel.act(s, 'p0', { soort: 'klaar', beurt }, now, aan).ok);
+  assert.equal(s.fase, 'stem');
+  const twee = spel.act(s, 'p0', { soort: 'klaar', beurt }, now, aan);
+  assert.equal(twee.ok, false); assert.equal(twee.message, '', 'de tweede tik vervalt zonder melding');
+  assert.equal(s.fase, 'stem', 'de stemming wordt niet overgeslagen');
+  assert.equal(spel.act(s, 'p0', { soort: 'antwoord', nr: 0, keuze: 0, beurt }, now).ok, false, 'een antwoord voor de vorige ronde telt niet');
+  // Slotronde: de tweede tik slaat het volgende nummer niet over.
+  now = totFase(s, 'slot', now);
+  beurt = spel.view(s, now, 'p0').beurt; const eerste = s.ronde.liedjes[0];
+  assert.ok(spel.act(s, 'p0', { soort: 'klaar', beurt }, now, aan).ok);
+  const tweede = s.ronde.liedjes[0]; assert.notEqual(tweede, eerste);
+  assert.equal(spel.act(s, 'p0', { soort: 'klaar', beurt }, now, aan).ok, false);
+  assert.equal(s.ronde.liedjes[0], tweede); assert.equal(s.ronde.per.p0.klaar, false);
+  // Een telefoon met een oudere versie stuurt geen beurt mee en werkt zoals voorheen.
+  assert.ok(spel.act(s, 'p0', { soort: 'klaar' }, now, aan).ok);
+});
+
+test('de hele training past binnen 53 minuten: de slotronde wordt zo nodig korter, maar nooit korter dan 2 minuten', () => {
+  const totFinaleEinde = (vlot = 0) => {
+    let now = 1_000_000; const begin = now, s = groep();
+    spel.act(s, 'p0', { soort: 'start', tempo: 'echt' }, now);
+    now = totFase(s, 'finale', now);
+    s.slotBonus += 600; s.begin += vlot; // veel verdiend; vlot = zoveel later begonnen, alsof de groep sneller door de rondes ging
+    const munten = s.spelers.reduce((a, p) => a + p.munten, 0);
+    now = s.eindigt; spel.advance(s, now);
+    assert.equal(s.fase, 'slot');
+    return { s, duur: (s.eindigt - begin - vlot) / 1000, munten, over: s.spelers.reduce((a, p) => a + p.munten, 0) };
+  };
+  const vol = totFinaleEinde();
+  assert.equal(vol.duur, I.MAX_TRAINING, 'alle tijdvakken vol benut: precies 53 minuten');
+  assert.ok(vol.s.faseDuur >= I.SLOT_BASIS && vol.s.slotKort > 0);
+  assert.equal(vol.s.pot, 0); assert.equal(vol.over, vol.munten, 'munten kopen geen tijd waar geen ruimte voor is');
+  assert.equal(spel.view(vol.s, vol.s.faseStart, 'p0').slot, vol.s.faseDuur, 'het scherm toont de werkelijke slotronde');
+  const laat = totFinaleEinde(-minuten(10));
+  assert.equal(laat.s.faseDuur, I.SLOT_BASIS, 'ook als het uur al om is: 2 minuten slotronde');
+  const vlot = totFinaleEinde(minuten(15));
+  assert.equal(vlot.s.slotKort, 0); assert.ok(vlot.s.faseDuur > I.SLOT_BASIS + 600, 'een vlotte groep krijgt alles wat ze verdiende');
+});
+
+test('een stem die na de deadline binnenkomt, telt niet meer mee', async () => {
+  const t = kamerMet('2026-12-10-11'), nina = await t.koek('Nina');
+  await t.post('act', { soort: 'start', tempo: 'echt' }, nina);
+  assert.equal(t.kamer.state.fase, 'wstem');
+  // Het verzoek begint vóór de deadline, maar de inhoud komt pas een seconde erna binnen.
+  const traag = { method: 'POST', url: 'http://x/act', headers: new Headers({ 'content-type': 'application/json', cookie: nina }), text: async () => { t.now += I.PLAN.wstem * 1000 + 1000; return JSON.stringify({ soort: 'stem', keuze: 'wac' }); } };
+  t.now += 100;
+  const r = await t.kamer.fetch(traag, 'act');
+  assert.equal(r.status, 409); assert.equal(t.kamer.state.fase, 'pak');
+});
+
+test('na afloop begint dezelfde telefoon op hetzelfde tijdslot een nieuwe training', async () => {
+  const t = kamerMet('2026-12-10-13'), nina = await t.koek('Nina');
+  await t.post('act', { soort: 'start', tempo: 'demo' }, nina);
+  t.now += minuten(30); await t.kamer.tick();
+  assert.equal(t.kamer.state.fase, 'klaar');
+  const opnieuw = await t.koek('Nina', nina);
+  assert.notEqual(opnieuw, nina, 'een nieuwe deelname, niet de oude uitslag');
+  assert.equal(t.kamer.state.fase, 'lobby'); assert.deepEqual(t.kamer.state.spelers.map(p => p.naam), ['Nina']);
+});
+
+test('na een herstart van de server wist een nieuwkomer de lopende training niet', async () => {
+  const t = kamerMet('2026-12-10-15'), nina = await t.koek('Nina');
+  await t.post('act', { soort: 'start', tempo: 'echt' }, nina);
+  await t.stroom(nina);
+  // Twintig minuten trainen: niemand tikt, de telefoon blijft verbonden en krijgt elke 15 seconden een ping.
+  for (let i = 0; i < 80; i++) { t.now += 15_000; await t.kamer.tick(); t.kamer.ping(); await t.rust(); }
+  t.herstart(); // alle verbindingen zijn weg; de telefoons melden zich pas over een paar seconden weer
+  t.now += 2000;
+  assert.equal((await t.post('join', { naam: 'Samir' })).status, 200);
+  assert.deepEqual(t.kamer.state.spelers.map(p => p.naam), ['Nina', 'Samir'], 'de laatkomer haakt aan');
+  assert.notEqual(t.kamer.state.fase, 'lobby');
+  // Echt verlaten: tien minuten niemand verbonden en niets gebeurd.
+  t.herstart(); t.now += minuten(11);
+  assert.equal((await t.post('join', { naam: 'Eva' })).status, 200);
+  assert.deepEqual(t.kamer.state.spelers.map(p => p.naam), ['Eva']);
+});
+
+test('alleen een echte training komt in de vergelijking met andere groepen', async () => {
+  const gemeld = [], klassement = { lijst: async () => [{ key: 'oud', naam: 'Oude proef', n: 4, pts: 9 }, { key: 'a', naam: 'Echte groep', n: 4, pts: 7, echt: true }], meld: async r => { gemeld.push(r); } };
+  for (const [key, tempo] of [['2026-12-10-16', 'demo'], ['test-abc', 'echt'], ['2026-12-10-10', 'echt']]) {
+    const t = kamerMet(key, { klassement }), nina = await t.koek('Nina');
+    assert.deepEqual(t.kamer.state.anderen.map(g => g.naam), ['Echte groep'], 'uitslagen van vóór deze regel tellen niet mee');
+    await t.post('act', { soort: 'start', tempo }, nina);
+    t.now += minuten(70); await t.kamer.tick();
+    assert.equal(t.kamer.state.fase, 'klaar');
+  }
+  assert.deepEqual(gemeld.map(r => [r.key, r.echt]), [['2026-12-10-10', true]]);
+});
