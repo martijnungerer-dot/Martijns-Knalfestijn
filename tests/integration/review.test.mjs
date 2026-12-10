@@ -36,13 +36,14 @@ test('herladen van een lopende training vraagt opnieuw om het scherm aan te houd
   const wakeCode = source.slice(source.indexOf('let wakker = null;'), source.indexOf('// ---------- Verbinding'));
   const restoreCode = source.slice(source.indexOf('// Na herladen:'));
   for (const [snapshot, expected] of [
-    [{ ik: 'p1', fase: 'finale' }, 1],
-    [{ ik: null, fase: 'finale' }, 0],
-    [{ ik: 'p1', fase: 'klaar' }, 0],
+    [{ status: 200, ik: 'p1', fase: 'finale' }, 1],
+    [{ status: 200, ik: null, fase: 'finale' }, 0],
+    [{ status: 200, ik: 'p1', fase: 'klaar' }, 0],
+    [{ status: 503 }, 1] // tijdelijke serverfout: de telefoon blijft bij de groep en probeert opnieuw,
   ]) {
     let locks = 0, connections = 0;
     const context = vm.createContext({
-      KEY: null, fit() {}, renderMap() {}, $: () => ({ hidden: false }),
+      KEY: null, fit() {}, renderMap() {}, verlaat() {}, $: () => ({ hidden: false }),
       localStorage: { getItem: () => 'test-reload', removeItem() {} },
       api: async () => snapshot, verbind: () => { connections++; },
       navigator: { wakeLock: { request: async type => {
