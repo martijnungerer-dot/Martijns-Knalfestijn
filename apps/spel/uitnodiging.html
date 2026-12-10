@@ -12,6 +12,7 @@
   #werkbalk span{flex:1;min-width:220px}
   #werkbalk button{font:700 15px Calibri,Carlito,Arial,sans-serif;border:0;border-radius:999px;padding:9px 16px;background:#F6A923;color:#1D1D1D;cursor:pointer}
   #werkbalk small{flex-basis:100%;color:#d8cdbf}
+  #werkbalk a{color:#F6A923;font-weight:700}
   #werkbalk button.stil{background:#3a3a3a;color:#fff}
   #werkbalk button[aria-pressed="true"]{background:#fff;color:#1D1D1D}
   #mail{padding:18px 0 40px}
@@ -23,6 +24,7 @@
 <!-- Deze balk hoort niet bij de mail. De knop kopieert alleen wat in #mail staat, met opmaak. -->
 <div id="werkbalk">
   <span>Onderwerp: <b id="onderwerp">Volgende week in de Gym: Martijns Knalfestijn</b></span>
+  <a id="versie" href="?proef">Naar de versie voor de proefgroep</a>
   <button type="button" id="bewerk" class="stil" aria-pressed="false">✎ Tekst bewerken</button>
   <button type="button" id="origineel" class="stil" hidden>Terug naar origineel</button>
   <button type="button" id="k-onderwerp">Kopieer onderwerp</button>
@@ -37,19 +39,30 @@
 
   <!-- Kop -->
   <tr><td bgcolor="#0D3C48" style="background:#0D3C48;padding:26px 30px 6px;">
-    <p style="margin:0 0 6px;font-family:Calibri,Arial,sans-serif;font-size:13px;letter-spacing:2px;font-weight:bold;color:#F6A923;">MAANDAG 14 T/M DONDERDAG 17 DECEMBER &middot; DE GYM</p>
-    <h1 style="margin:0;font-family:Calibri,Arial,sans-serif;font-size:38px;line-height:1.1;color:#FFFFFF;">Martijns Knalfestijn</h1>
-    <p style="margin:6px 0 0;font-family:Calibri,Arial,sans-serif;font-size:18px;color:#D6ECEF;">Samen trainen, en je telefoon is de trainer</p>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+      <td valign="middle" style="padding:0 18px 0 0;">
+        <p data-v="week" style="margin:0 0 6px;font-family:Calibri,Arial,sans-serif;font-size:13px;letter-spacing:2px;font-weight:bold;color:#F6A923;">MAANDAG 14 T/M DONDERDAG 17 DECEMBER &middot; DE GYM</p>
+        <p data-v="proef" style="margin:0 0 6px;font-family:Calibri,Arial,sans-serif;font-size:13px;letter-spacing:2px;font-weight:bold;color:#F6A923;">VRIJDAG 11 DECEMBER &middot; PROEFGROEP &middot; DE GYM</p>
+        <h1 style="margin:0;font-family:Calibri,Arial,sans-serif;font-size:38px;line-height:1.1;color:#FFFFFF;">Martijns Knalfestijn</h1>
+        <p style="margin:6px 0 0;font-family:Calibri,Arial,sans-serif;font-size:18px;color:#D6ECEF;">Samen trainen, en je telefoon is de trainer</p>
+      </td>
+      <td width="100" valign="middle" align="right" style="padding:0;">
+        <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td bgcolor="#FFFFFF" style="background:#FFFFFF;padding:6px;border-radius:8px;line-height:0;">
+          <img src="https://martijns-knalfestijn.martijnungerer.workers.dev/qr-telefoon.png" width="88" height="88" alt="QR-code naar het spel" style="display:block;width:88px;height:88px;border:0;">
+        </td></tr></table>
+      </td>
+    </tr></table>
   </td></tr>
   <tr><td bgcolor="#0D3C48" style="background:#0D3C48;padding:0;line-height:0;">
     <img src="https://martijns-knalfestijn.martijnungerer.workers.dev/mail-poppetjes.png" width="640" height="108" alt="Tien poppetjes uit het spel" style="display:block;width:640px;height:108px;border:0;">
   </td></tr>
 
   <!-- Inleiding -->
-  <tr><td bgcolor="#FFFFFF" style="background:#FFFFFF;padding:26px 30px 8px;font-family:Calibri,Arial,sans-serif;font-size:16px;line-height:1.5;">
+  <tr><td bgcolor="#FFFFFF" style="background:#FFFFFF;padding:24px 30px 8px;font-family:Calibri,Arial,sans-serif;font-size:16px;line-height:1.5;">
     <p style="margin:0 0 12px;">Hoi allemaal,</p>
-    <p style="margin:0 0 12px;">In de week voor de kerstvakantie ben ik er zelf niet. Geen paniek: ik heb een vervanger geregeld, en die zit in je broekzak.</p>
-    <p style="margin:0 0 12px;">Het <b>Knalfestijn</b> is een training van 50 minuten die je samen met je groep speelt. Je telefoon vertelt wat jullie doen, houdt de tijd bij en stelt tussendoor muziekvragen. Jullie kiezen zelf de oefeningen, verdienen punten en munten, en aan het eind staat er een podium.</p>
+    <p style="margin:0 0 12px;">Zoals jullie weten ben ik er volgende week zelf niet, maar om jullie toch de ervaring van een training met mij te geven heb ik deze app ontwikkeld. Net zoals ik zal deze je trainingskwaliteit en je muziekkennis intensief testen.</p>
+    <p data-v="proef" style="margin:0 0 12px;">Morgen proberen we hem samen uit met een proefgroep, voordat de rest volgende week aan de beurt is. Valt je iets op of is iets onduidelijk? Onderaan het scherm staat een feedbackbalk: tik op <b>Markeren</b> en schrijf op wat je ziet. Na afloop kun je alles bij &ldquo;Mijn feedback&rdquo; kopi&euml;ren en naar mij sturen.</p>
+    <p style="margin:0 0 12px;">Het <b>Knalfestijn</b> is een training/quiz van iets meer dan 50 minuten die je samen met je trainingsgroep doet/speelt. Je telefoon vertelt wat jullie doen, houdt de tijd bij en stelt tussendoor muziekvragen. Jullie kiezen zelf de oefeningen, verdienen punten en munten, en aan het eind staat er een podium.</p>
   </td></tr>
 
   <!-- Wanneer en waar -->
@@ -57,46 +70,63 @@
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#FFF3DC" style="background:#FFF3DC;">
     <tr><td style="padding:18px 20px;font-family:Calibri,Arial,sans-serif;font-size:16px;line-height:1.5;">
       <h2 style="margin:0 0 8px;font-family:Calibri,Arial,sans-serif;font-size:21px;color:#0D3C48;">Wanneer en waar</h2>
-      <p style="margin:0 0 10px;">Kom op <b>je gewone trainingstijd</b> naar <b>de Gym</b>. Komt die tijd echt niet uit? Sluit dan aan bij een andere groep.</p>
-      <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="font-family:Calibri,Arial,sans-serif;font-size:16px;line-height:1.5;">
-        <tr><td valign="top" style="padding:2px 16px 2px 0;white-space:nowrap;"><b>Ma 14 en wo 16 december</b></td><td valign="top" style="padding:2px 0;">11:00 &middot; 13:00 &middot; 15:00 &middot; 16:00</td></tr>
-        <tr><td valign="top" style="padding:2px 16px 2px 0;white-space:nowrap;"><b>Di 15 en do 17 december</b></td><td valign="top" style="padding:2px 0;">07:00 &middot; 10:00 &middot; 11:00 &middot; 13:00 &middot; 15:00 &middot; 16:00</td></tr>
-      </table>
-      <p style="margin:10px 0 0;">De training loopt van vijf over tot vijf voor het hele uur. Te laat? Loop gewoon binnen en haak aan. Je mist alleen de vragen die al geweest zijn.</p>
+      <p data-v="week" style="margin:0 0 10px;">Kom op <b>je gewone trainingstijd</b> naar <b>de Gym</b>. Komt die tijd echt niet uit? Sluit dan aan bij een andere groep.</p>
+      <p data-v="week" style="margin:0;">Je gebruikt je normale trainingsuur hiervoor. Te laat? Loop gewoon binnen en haak aan. Je mist alleen de vragen die al geweest zijn.</p>
+      <p data-v="proef" style="margin:0 0 10px;"><b>Morgen, vrijdag 11 december</b>, op de afgesproken tijd in <b>de Gym</b>. De training duurt iets meer dan 50 minuten.</p>
+      <p data-v="proef" style="margin:0;">Te laat? Loop gewoon binnen en haak aan. Je mist alleen de vragen die al geweest zijn.</p>
     </td></tr>
     </table>
   </td></tr>
 
   <!-- Het spel -->
-  <tr><td bgcolor="#FFFFFF" style="background:#FFFFFF;padding:18px 30px 4px;font-family:Calibri,Arial,sans-serif;font-size:16px;line-height:1.5;">
-    <h2 style="margin:0 0 10px;font-family:Calibri,Arial,sans-serif;font-size:21px;color:#0D3C48;">Zo werkt het spel</h2>
+  <tr><td bgcolor="#FFFFFF" style="background:#FFFFFF;padding:18px 30px 10px;font-family:Calibri,Arial,sans-serif;font-size:16px;line-height:1.5;">
+    <h2 style="margin:0;font-family:Calibri,Arial,sans-serif;font-size:21px;color:#0D3C48;">Zo werkt het spel</h2>
+  </td></tr>
+  <tr><td bgcolor="#FFFFFF" style="background:#FFFFFF;padding:0px 30px 0;font-family:Calibri,Arial,sans-serif;font-size:16px;line-height:1.5;">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="font-family:Calibri,Arial,sans-serif;font-size:16px;line-height:1.5;">
       <tr><td width="40" valign="top" style="padding:0 0 12px;"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td width="28" height="28" align="center" bgcolor="#F6A923" style="background:#F6A923;border-radius:14px;font-family:Calibri,Arial,sans-serif;font-size:15px;font-weight:bold;color:#1D1D1D;">1</td></tr></table></td>
           <td valign="top" style="padding:0 0 12px;"><b>Samen kiezen.</b> De groep stemt over de warming-up, drie sets van 5 minuten en een finale van 20 minuten. Bij elke keuze staat hoe zwaar hij is: van licht tot heel zwaar.</td></tr>
-      <tr><td width="40" valign="top" style="padding:0 0 12px;"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td width="28" height="28" align="center" bgcolor="#F6A923" style="background:#F6A923;border-radius:14px;font-family:Calibri,Arial,sans-serif;font-size:15px;font-weight:bold;color:#1D1D1D;">2</td></tr></table></td>
-          <td valign="top" style="padding:0 0 12px;"><b>Trainen.</b> Je telefoon laat groot zien wat je nu doet en hoe lang nog. Ken je een oefening niet? Tik op de naam en je krijgt uitleg.</td></tr>
     </table>
   </td></tr>
-  <tr><td bgcolor="#FFFFFF" style="background:#FFFFFF;padding:0 30px 14px;line-height:0;">
+  <tr><td bgcolor="#FFFFFF" style="background:#FFFFFF;padding:0 30px 6px;line-height:0;">
     <img src="https://martijns-knalfestijn.martijnungerer.workers.dev/mail-kiezen.jpg" width="580" height="264" alt="Het stemscherm: vier sets om uit te kiezen, met bij elke set hoe zwaar hij is" style="display:block;width:580px;height:264px;border:0;">
   </td></tr>
-  <tr><td bgcolor="#FFFFFF" style="background:#FFFFFF;padding:0 30px 4px;font-family:Calibri,Arial,sans-serif;font-size:16px;line-height:1.5;">
+  <tr><td bgcolor="#FFFFFF" style="background:#FFFFFF;padding:0 30px 14px;font-family:Calibri,Arial,sans-serif;font-size:13px;line-height:1.3;color:#667085;">Stap 1 op je telefoon: samen kiezen uit vier sets.</td></tr>
+  <tr><td bgcolor="#FFFFFF" style="background:#FFFFFF;padding:0px 30px 0;font-family:Calibri,Arial,sans-serif;font-size:16px;line-height:1.5;">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="font-family:Calibri,Arial,sans-serif;font-size:16px;line-height:1.5;">
-      <tr><td width="40" valign="top" style="padding:0 0 12px;"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td width="28" height="28" align="center" bgcolor="#F6A923" style="background:#F6A923;border-radius:14px;font-family:Calibri,Arial,sans-serif;font-size:15px;font-weight:bold;color:#1D1D1D;">3</td></tr></table></td>
-          <td valign="top" style="padding:0 0 12px;"><b>Luisteren loont.</b> Na elk blok krijg je vragen over de nummers die net klonken. Goede antwoorden leveren punten en munten op. Wie de ronde wint, krijgt een dubbele stem bij de volgende keuze.</td></tr>
+      <tr><td width="40" valign="top" style="padding:0 0 12px;"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td width="28" height="28" align="center" bgcolor="#F6A923" style="background:#F6A923;border-radius:14px;font-family:Calibri,Arial,sans-serif;font-size:15px;font-weight:bold;color:#1D1D1D;">2</td></tr></table></td>
+          <td valign="top" style="padding:0 0 12px;"><b>Trainen.</b> Je telefoon laat groot zien wat je nu doet en hoe lang nog. Ken je een oefening niet? Tik op de naam en je krijgt uitleg. Of vraag het aan je groepsgenoten, die zullen het vast wel weten.</td></tr>
     </table>
   </td></tr>
-  <tr><td bgcolor="#FFFFFF" style="background:#FFFFFF;padding:0 30px 14px;line-height:0;">
+  <tr><td bgcolor="#FFFFFF" style="background:#FFFFFF;padding:0 30px 6px;line-height:0;">
+    <img src="https://martijns-knalfestijn.martijnungerer.workers.dev/mail-trainen.jpg" width="580" height="264" alt="Het oefenscherm: de oefening van nu, de tijd die nog loopt en de poppetjes van de groep" style="display:block;width:580px;height:264px;border:0;">
+  </td></tr>
+  <tr><td bgcolor="#FFFFFF" style="background:#FFFFFF;padding:0 30px 14px;font-family:Calibri,Arial,sans-serif;font-size:13px;line-height:1.3;color:#667085;">Stap 2 op je telefoon: wat je nu doet en hoe lang nog.</td></tr>
+  <tr><td bgcolor="#FFFFFF" style="background:#FFFFFF;padding:0px 30px 0;font-family:Calibri,Arial,sans-serif;font-size:16px;line-height:1.5;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="font-family:Calibri,Arial,sans-serif;font-size:16px;line-height:1.5;">
+      <tr><td width="40" valign="top" style="padding:0 0 12px;"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td width="28" height="28" align="center" bgcolor="#F6A923" style="background:#F6A923;border-radius:14px;font-family:Calibri,Arial,sans-serif;font-size:15px;font-weight:bold;color:#1D1D1D;">3</td></tr></table></td>
+          <td valign="top" style="padding:0 0 12px;"><b>Luisteren loont.</b> Na elk blok krijg je vragen over de nummers die net klonken. Goede antwoorden leveren punten en munten op. Wie de muziekronde wint, krijgt een dubbele stem voor de keuze van de oefeningen in de volgende ronde.</td></tr>
+    </table>
+  </td></tr>
+  <tr><td bgcolor="#FFFFFF" style="background:#FFFFFF;padding:0 30px 6px;line-height:0;">
     <img src="https://martijns-knalfestijn.martijnungerer.workers.dev/mail-vragen.jpg" width="580" height="264" alt="De muziekronde: een vraag over het nummer dat net klonk, met drie antwoorden" style="display:block;width:580px;height:264px;border:0;">
   </td></tr>
-  <tr><td bgcolor="#FFFFFF" style="background:#FFFFFF;padding:0 30px 6px;font-family:Calibri,Arial,sans-serif;font-size:16px;line-height:1.5;">
+  <tr><td bgcolor="#FFFFFF" style="background:#FFFFFF;padding:0 30px 14px;font-family:Calibri,Arial,sans-serif;font-size:13px;line-height:1.3;color:#667085;">Stap 3 op je telefoon: een muziekvraag met drie antwoorden.</td></tr>
+  <tr><td bgcolor="#FFFFFF" style="background:#FFFFFF;padding:0px 30px 0;font-family:Calibri,Arial,sans-serif;font-size:16px;line-height:1.5;">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="font-family:Calibri,Arial,sans-serif;font-size:16px;line-height:1.5;">
       <tr><td width="40" valign="top" style="padding:0 0 12px;"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td width="28" height="28" align="center" bgcolor="#F6A923" style="background:#F6A923;border-radius:14px;font-family:Calibri,Arial,sans-serif;font-size:15px;font-weight:bold;color:#1D1D1D;">4</td></tr></table></td>
           <td valign="top" style="padding:0 0 12px;"><b>De winkel.</b> Met je munten koop je iets handigs of iets leuks: het volgende nummer kiezen, een nummer overslaan, een toeter&hellip;</td></tr>
-      <tr><td width="40" valign="top" style="padding:0 0 12px;"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td width="28" height="28" align="center" bgcolor="#F6A923" style="background:#F6A923;border-radius:14px;font-family:Calibri,Arial,sans-serif;font-size:15px;font-weight:bold;color:#1D1D1D;">5</td></tr></table></td>
-          <td valign="top" style="padding:0 0 12px;"><b>Finale en podium.</b> Na de finale volgt een slotronde met muziekvragen. Hoe zwaarder jullie kozen, hoe langer die duurt. Daarna zie je wie er op het podium staat.</td></tr>
     </table>
-    <p style="margin:0 0 8px;">Hoe hard je traint, telt niet mee voor de punten. Iedereen kan winnen.</p>
+  </td></tr>
+  <tr><td bgcolor="#FFFFFF" style="background:#FFFFFF;padding:0 30px 6px;line-height:0;">
+    <img src="https://martijns-knalfestijn.martijnungerer.workers.dev/mail-winkel.jpg" width="580" height="264" alt="De winkel: drie artikelen om uit te kiezen, met de prijs in munten en een regel uitleg" style="display:block;width:580px;height:264px;border:0;">
+  </td></tr>
+  <tr><td bgcolor="#FFFFFF" style="background:#FFFFFF;padding:0 30px 14px;font-family:Calibri,Arial,sans-serif;font-size:13px;line-height:1.3;color:#667085;">Stap 4 op je telefoon: de winkel, met drie artikelen om uit te kiezen.</td></tr>
+  <tr><td bgcolor="#FFFFFF" style="background:#FFFFFF;padding:0px 30px 0;font-family:Calibri,Arial,sans-serif;font-size:16px;line-height:1.5;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="font-family:Calibri,Arial,sans-serif;font-size:16px;line-height:1.5;">
+      <tr><td width="40" valign="top" style="padding:0 0 12px;"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td width="28" height="28" align="center" bgcolor="#F6A923" style="background:#F6A923;border-radius:14px;font-family:Calibri,Arial,sans-serif;font-size:15px;font-weight:bold;color:#1D1D1D;">5</td></tr></table></td>
+          <td valign="top" style="padding:0 0 12px;"><b>Finale en podium.</b> Na de finale volgt een slotronde met muziekvragen. Hoe zwaarder jullie kozen, des te langer de ronde duurt en dus hoe meer vragen je kan beantwoorden. Daarna zie je wie er op het podium staat.</td></tr>
+    </table>
   </td></tr>
 
   <!-- Voorbereiden -->
@@ -119,8 +149,8 @@
     <tr>
       <td valign="top" style="padding:0 18px 0 0;">
         <p style="margin:0 0 10px;"><b>Meenemen:</b> je sportkleding en een opgeladen telefoon.</p>
-        <p style="margin:0 0 10px;"><b>Meedoen:</b> scan de QR-code op de poster (of die hiernaast) en vul je naam in. Je komt vanzelf in de groep van dat uur. Houd je telefoon liggend.</p>
-        <p style="margin:0 0 10px;"><b>Muziek:</b> één telefoon speelt de muziek via de AquaSound. Draai de knop open om hem aan te zetten, koppel je telefoon via bluetooth met &ldquo;AquaSound&rdquo; en tik in het spel op &ldquo;Deze telefoon op de AquaSound&rdquo;. Doet hij niets? Kijk of de stekker erin zit.</p>
+        <p data-v="week" style="margin:0 0 10px;"><b>Meedoen:</b> scan de QR-code op de poster (of die hiernaast) en vul je naam in. Je komt vanzelf in de groep van dat uur. Houd je telefoon liggend.</p>
+        <p data-v="proef" style="margin:0 0 10px;"><b>Meedoen:</b> scan de QR-code hiernaast en vul je naam in. Tik daarna op de groepstijd en kies onderaan <b>Proefgroep</b>: zo komen we allemaal in dezelfde groep. Houd je telefoon liggend.</p>
         <p style="margin:0 0 10px;"><b>Starten:</b> staat iedereen klaar? Dan tikt iemand op Start.</p>
       </td>
       <td width="130" valign="top" align="center" style="padding:0;font-family:Calibri,Arial,sans-serif;font-size:13px;line-height:1.3;color:#667085;">
@@ -131,8 +161,21 @@
     </table>
   </td></tr>
 
+  <!-- Muziek -->
+  <tr><td bgcolor="#FFFFFF" style="background:#FFFFFF;padding:8px 30px 8px;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#D6ECEF" style="background:#D6ECEF;">
+    <tr><td width="6" bgcolor="#F6A923" style="background:#F6A923;width:6px;font-size:0;line-height:0;">&nbsp;</td>
+    <td style="padding:18px 20px;font-family:Calibri,Arial,sans-serif;font-size:16px;line-height:1.5;">
+      <h2 style="margin:0 0 8px;font-family:Calibri,Arial,sans-serif;font-size:21px;color:#0D3C48;">Muziek: &eacute;&eacute;n telefoon op de AquaSound</h2>
+      <p style="margin:0 0 10px;">E&eacute;n telefoon speelt de muziek voor de hele groep, via de AquaSound.</p>
+      <p style="margin:0 0 10px;"><b>Welke telefoon?</b> Een Android-telefoon is hiervoor een betere keuze dan een iPhone. Wordt het toch een iPhone? Haal hem dan eerst van de schermvergrendeling: Instellingen &rsaquo; Scherm en helderheid &rsaquo; Automatisch slot &rsaquo; Nooit.</p>
+      <p style="margin:0;"><b>Aansluiten:</b> draai de knop van de AquaSound open om hem aan te zetten, koppel de telefoon via bluetooth met &ldquo;AquaSound&rdquo; en tik in het spel op &ldquo;Deze telefoon op de AquaSound&rdquo;. Doet hij niets? Kijk of de stekker erin zit.</p>
+    </td></tr>
+    </table>
+  </td></tr>
+
   <!-- Afsluiting -->
-  <tr><td bgcolor="#FFFFFF" style="background:#FFFFFF;padding:8px 30px 28px;font-family:Calibri,Arial,sans-serif;font-size:16px;line-height:1.5;">
+  <tr><td bgcolor="#FFFFFF" style="background:#FFFFFF;padding:12px 30px 28px;font-family:Calibri,Arial,sans-serif;font-size:16px;line-height:1.5;">
     <p style="margin:0 0 12px;">Veel plezier, en maak er een knalfeest van!</p>
     <p style="margin:0;">Martijn</p>
   </td></tr>
@@ -156,7 +199,11 @@ async function kopieer(html, tekst, klaar) {
   }
 }
 // Bewerken: tik op "Tekst bewerken" en typ in de uitnodiging of het onderwerp. De eigen versie blijft op dit apparaat bewaard.
-const mail = document.getElementById('mail'), onderwerp = document.getElementById('onderwerp'), SLEUTEL = 'knalfeest-uitnodiging';
+// Twee versies van dezelfde mail: voor de echte week, en (tijdelijk, via ?proef) voor de proefgroep van vrijdag 11 december.
+// Stukken met data-v horen bij één versie; de andere worden weggehaald, zodat ze ook niet mee worden gekopieerd.
+const PROEF = /[?&]proef\b/.test(location.search), mail = document.getElementById('mail'), onderwerp = document.getElementById('onderwerp'), SLEUTEL = 'knalfeest-uitnodiging-2' + (PROEF ? '-proef' : '');
+for (const x of mail.querySelectorAll('[data-v]')) { if (x.dataset.v === (PROEF ? 'proef' : 'week')) x.removeAttribute('data-v'); else x.remove(); }
+if (PROEF) { onderwerp.textContent = 'Morgen proefdraaien: Martijns Knalfestijn'; const v = document.getElementById('versie'); v.href = location.pathname; v.textContent = 'Dit is de versie voor de proefgroep · naar de versie voor de echte week'; }
 const origineel = { onderwerp: onderwerp.textContent, html: mail.innerHTML };
 const eigen = aan => { document.getElementById('origineel').hidden = !aan; };
 try { const b = JSON.parse(localStorage.getItem(SLEUTEL) || 'null'); if (b && b.html) { mail.innerHTML = b.html; onderwerp.textContent = b.onderwerp || origineel.onderwerp; eigen(true); meld('Dit is je eigen bewerkte versie (bewaard op dit apparaat).'); } } catch {}
