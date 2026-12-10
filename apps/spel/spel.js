@@ -461,6 +461,6 @@ fit(); renderMap();
   let k = null; try { k = localStorage.getItem('knalfeest-groep'); } catch {}
   if (!k) return;
   KEY = k;
-  try { const v = await api('state'); if (v.ik && v.fase !== 'klaar') { $('start').hidden = true; verbind(); return; } } catch {}
+  try { const v = await api('state'); if (v.ik && v.fase !== 'klaar') { $('start').hidden = true; blijfWakker(); verbind(); return; } } catch {}
   KEY = null; try { localStorage.removeItem('knalfeest-groep'); } catch {}
 })();

@@ -1,5 +1,13 @@
 # Projectstatus — 8 december 2026
 
+## Onafhankelijke review — 10 december 2026 (voorstel op reviewbranch)
+
+Beoordeeld: de echte app op main, commit `dd59dcd99d7740255c45cf63fd6ff8a02981181a`, uitsluitend de spelregels/inhoud, kamer, Worker en telefooncode. Geen herbouw en geen wijzigingen aan main.
+
+Twee kleine correcties voorgesteld: cookiecontrole accepteert alleen een eigen opgeslagen token van een bestaande speler (geen geërfde objecteigenschappen zoals `toString`); herladen van een lopende training vraagt opnieuw om de schermvergrendeling tegen te houden. Regressietests controleren beide paden, inclusief identiteit na opslag/herstel en intrekken na `weg`.
+
+Daadwerkelijk gedraaid met Node 22.24.0: `npm test` op main 36/36; met deze correcties 38/38. De suite bevat ook oudere tests, die geen bewijs voor de nieuwe app zijn. Aanvullende lokale reproducties met nagebootste tijd bevestigen onder meer een dubbele `klaar` over een fasegrens, vervangen van een lopende training na verlies van alle verbindingen, en 53:00–55:20 vanaf Start tot het bedankje over alle 32 maandag-routes zonder vroeg afronden, antwoorden of aankopen. Audiofuncties en Worker-alarmen/R2 zijn aanvullend met testobjecten in Node onderzocht, niet op een echte iPhone, AquaSound of Cloudflare-runtime. De overige reviewbevindingen zijn niet door deze twee correcties opgelost.
+
 ## Werkend
 
 ### De echte app: samen spelen op meerdere telefoons (8 december)

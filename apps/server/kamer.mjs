@@ -48,7 +48,14 @@ export class Kamer {
   get state() { return this.record.state; }
 
   // Is dit cookie van een speler in deze groep? (voor het afspelen van muziek)
-  lid(request) { return !!this.record.tokens[cookie(request, cookieNaam(this.key))]; }
+  spelerId(request) {
+    const t = cookie(request, cookieNaam(this.key));
+    if (!t || !Object.hasOwn(this.record.tokens, t)) return undefined;
+    const id = this.record.tokens[t];
+    return this.state.spelers.some(p => p.id === id) ? id : undefined;
+  }
+
+  lid(request) { return !!this.spelerId(request); }
 
   async commit() {
     const s = this.state;
@@ -85,7 +92,7 @@ export class Kamer {
   async fetch(request, action) {
     await this.tick();
     const naam = cookieNaam(this.key), now = this.now();
-    let viewerId = this.record.tokens[cookie(request, naam)];
+    let viewerId = this.spelerId(request);
 
     if (request.method === 'GET' && action === 'state') return json(200, spel.view(this.state, now, viewerId));
     if (request.method === 'GET' && action === 'events') {
