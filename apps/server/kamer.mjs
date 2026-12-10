@@ -77,9 +77,10 @@ export class Kamer {
     catch { this.streams.delete(stream); }
   }
 
+  // Een echt bericht, geen commentaarregel: zo weet de telefoon dat de verbinding nog leeft (zie de bewaking in spel.js).
   ping() {
     for (const stream of this.streams) {
-      try { stream.controller.enqueue(enc.encode(': ping\n\n')); } catch { this.streams.delete(stream); }
+      try { stream.controller.enqueue(enc.encode('event: ping\ndata: 1\n\n')); } catch { this.streams.delete(stream); }
     }
     this.gezien();
   }

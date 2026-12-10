@@ -18,7 +18,7 @@ function groep(namen = ['Nina', 'Samir', 'Eva']) {
 }
 // Het juiste antwoord (plek op het scherm) op vraag nr voor deze speler.
 function juist(s, pid, now, nr) {
-  const q = spel.view(s, now, pid).ronde.vragen[nr], song = bank.songs.find(x => x.playlist_position === s.ronde.liedjes[nr >> 3]);
+  const q = spel.view(s, now, pid).ronde.vragen[nr], song = bank.songs.find(x => x.playlist_position === s.ronde.liedjes[0]);
   const bq = song.questions.find(x => x.question === q.tekst);
   return { nr, keuze: q.opties.indexOf(bq.options.find(o => o.id === bq.correct_option_id).text) };
 }
@@ -92,23 +92,42 @@ test('muziekronde: vrij bladeren, één herkansing voor 1 punt, extra herkansing
   assert.equal(s.spelers[0].punten, 4);
 });
 
-test('twee nummers in een blok geven twee reeksen vragen; een telefoon die weg is houdt de ronde niet op', () => {
+test('twee nummers in een blok: vragen per nummer, het volgende pas als iedereen klaar is; wie weg is houdt niets op', () => {
   let now = 7_000_000; const s = groep(['Nina', 'Samir']);
   spel.act(s, 'p0', { soort: 'boombox', aan: true }, now);
   spel.act(s, 'p0', { soort: 'start', tempo: 'echt' }, now);
   now = totFase(s, 'warmup', now);
   const eerste = s.muziek.huidig;
   assert.ok(spel.act(s, 'p0', { soort: 'liedklaar', n: eerste }, now).ok); // het eerste nummer is afgelopen
-  assert.notEqual(s.muziek.huidig, eerste);
-  assert.equal(spel.view(s, now, 'p0').muziek.n, s.muziek.huidig, 'alleen de boomboxtelefoon krijgt het nummer');
+  const laatste = s.muziek.huidig; assert.notEqual(laatste, eerste);
+  assert.equal(spel.view(s, now, 'p0').muziek.n, laatste, 'alleen de boomboxtelefoon krijgt het nummer');
   assert.equal(spel.view(s, now, 'p1').muziek.n, undefined);
-  now = totFase(s, 'muziek', now);
-  assert.deepEqual(s.ronde.liedjes, [s.muziek.huidig, eerste], 'het laatste nummer eerst');
-  for (let nr = 0; nr < 16; nr++) assert.ok(antwoord(s, 'p0', now, nr).goed);
-  assert.deepEqual(spel.view(s, now, 'p0').ronde.mijn, { klaar: true, punten: 30 });
-  assert.equal(s.fase, 'muziek');
-  assert.ok(spel.rondeCheck(s, now, new Set(['p0'])), 'Samir is niet verbonden: Nina klaar is genoeg');
-  assert.equal(s.fase, 'stem');
+  now = totFase(s, 'muziek', now); const eind = s.eindigt;
+  // Deel 1: acht vragen over het nummer dat nog klinkt. Het loopt gewoon door.
+  let v = spel.view(s, now, 'p0');
+  assert.deepEqual([s.ronde.liedjes, v.ronde.deel, v.ronde.delen, v.ronde.vragen.length], [[laatste], 1, 2, 8]);
+  assert.deepEqual([v.muziek.n, v.muziek.fragment, v.muziek.start], [laatste, false, s.muziek.start]);
+  for (let nr = 0; nr < 8; nr++) assert.ok(antwoord(s, 'p0', now, nr).goed);
+  assert.deepEqual(spel.view(s, now, 'p0').ronde.mijn, { klaar: true, punten: 15 });
+  assert.equal(antwoord(s, 'p1', now, 0).goed, true);
+  assert.equal(spel.rondeCheck(s, now, new Set(['p0', 'p1'])), false, 'Samir is nog bezig: het volgende nummer wacht');
+  assert.equal(s.ronde.liedjes[0], laatste);
+  // Deel 2: iedereen is klaar, dus het nummer daarvoor, vanaf het midden. De klok van de ronde loopt gewoon door.
+  now += 20_000; assert.ok(spel.act(s, 'p1', { soort: 'klaar', beurt: spel.view(s, now, 'p1').beurt }, now, new Set(['p0', 'p1'])).ok);
+  v = spel.view(s, now, 'p0');
+  assert.deepEqual([s.fase, s.eindigt, s.ronde.liedjes, v.ronde.deel, v.ronde.mijn.klaar], ['muziek', eind, [eerste], 2, false]);
+  assert.deepEqual([v.muziek.n, v.muziek.fragment, v.muziek.start], [eerste, true, now]);
+  assert.deepEqual([s.spelers[0].punten, s.spelers[1].punten], [15, 1], 'de punten van deel 1 staan er al');
+  for (let nr = 0; nr < 3; nr++) assert.ok(antwoord(s, 'p1', now, nr).goed);
+  assert.ok(spel.act(s, 'p0', { soort: 'klaar', beurt: v.beurt }, now, new Set(['p0'])).ok, 'Samir is niet verbonden: Nina klaar is genoeg');
+  // De winst gaat over alle nummers samen; tijdens het stemmen klinkt het laatste nummer van de vragen door.
+  assert.equal(s.fase, 'stem'); assert.equal(s.dubbel, 'p0');
+  assert.deepEqual([s.spelers[0].punten, s.spelers[1].punten], [15, 4]);
+  assert.deepEqual([spel.view(s, now, 'p0').muziek.n, spel.view(s, now, 'p0').muziek.fragment], [eerste, true]);
+  // Bij "Pak je spullen" start een nieuw nummer.
+  now = totFase(s, 'pak', now); v = spel.view(s, now, 'p0');
+  assert.equal(s.frag, null); assert.deepEqual([v.muziek.n, v.muziek.fragment], [s.muziek.huidig, false]);
+  assert.ok(![eerste, laatste].includes(s.muziek.huidig));
   // Overslaan tijdens het volgende blok: een extra nummer, dat meetelt in de vragen.
   now = totFase(s, 'set', now);
   s.spelers[0].items.skip = 1; const was = s.muziek.huidig;
@@ -226,33 +245,61 @@ test('doorloopversie: de klok stuurt niets, stappen vooruit en terug', () => {
   assert.ok(JSON.stringify(s).length < 400_000, 'de bewaarde stappen blijven klein genoeg om op te slaan');
 });
 
-test('fragmenten tijdens de vragen: om de beurt, één tegelijk, verzoeken in de rij', () => {
+test('muziek bij de vragen: het nummer loopt door, klinkt opnieuw als het uit is, en de tijd kapt de ronde af', () => {
   let now = 6_000_000; const s = groep(['Nina', 'Samir']);
   spel.act(s, 'p0', { soort: 'boombox', aan: true }, now);
   spel.act(s, 'p0', { soort: 'start', tempo: 'echt' }, now);
   now = totFase(s, 'warmup', now);
   spel.act(s, 'p0', { soort: 'liedklaar', n: s.muziek.huidig }, now); // tweede nummer in dit blok
   now = totFase(s, 'muziek', now);
-  const [l0, l1] = s.ronde.liedjes;
-  // De ronde begint met een fragment van het eerste nummer; het tweede staat in de rij.
+  const lied = s.muziek.huidig;
+  // Het nummer is uit terwijl de vragen open staan: het klinkt opnieuw vanaf het midden, er komt geen nieuw nummer bij.
+  assert.equal(spel.act(s, 'p1', { soort: 'liedklaar', n: lied }, now).ok, true); assert.equal(s.frag.heel, true, 'alleen de boomboxtelefoon telt');
+  now += 30_000; spel.act(s, 'p0', { soort: 'liedklaar', n: lied }, now);
   let v = spel.view(s, now, 'p0');
-  assert.deepEqual([v.frag.li, v.fragRij, v.muziek.n, v.muziek.fragment], [0, [1], l0, true]);
-  assert.equal(spel.view(s, now, 'p1').muziek.n, undefined, 'alleen de boomboxtelefoon krijgt het nummer');
-  assert.equal(spel.nextDeadline(s), v.frag.eind, 'de wekker staat op het einde van het fragment');
-  now = v.frag.eind; spel.advance(s, now);
-  v = spel.view(s, now, 'p0'); assert.deepEqual([v.frag.li, v.fragRij, v.muziek.n], [1, [], l1]);
-  // Verzoek om nummer 1 terwijl nummer 2 klinkt: komt in de rij, één keer.
-  assert.ok(spel.act(s, 'p1', { soort: 'fragment', li: 0 }, now).ok); spel.act(s, 'p0', { soort: 'fragment', li: 0 }, now);
-  assert.ok(spel.act(s, 'p1', { soort: 'fragment', li: 1 }, now).ok, 'klinkt al: geen fout, geen extra plek in de rij');
-  assert.deepEqual(s.fragRij, [0]);
-  assert.equal(spel.act(s, 'p1', { soort: 'fragment', li: 5 }, now).ok, false);
-  now = s.frag.eind; spel.advance(s, now); assert.equal(s.frag.li, 0);
-  now = s.frag.eind; spel.advance(s, now); assert.equal(s.frag, null, 'rij leeg: het wordt stil tot iemand erom vraagt');
-  assert.equal(s.fase, 'muziek', 'fragmenten veranderen de klok van de ronde niet');
-  spel.act(s, 'p1', { soort: 'fragment', li: 1 }, now); assert.equal(s.frag.li, 1, 'niets speelt: het verzoek start meteen');
-  // Tijdens winkel en oefenen speelt het hele nummer; bij het pakken stopt het fragment.
-  now = totFase(s, 'pak', now); assert.equal(s.frag, null);
-  v = spel.view(s, now, 'p0'); assert.deepEqual([v.muziek.n, v.muziek.fragment], [s.muziek.huidig, false]);
+  assert.deepEqual([s.muziek.huidig, s.muziek.blok.length, v.muziek.n, v.muziek.fragment, v.muziek.start], [lied, 2, lied, true, now]);
+  assert.equal(spel.act(s, 'p0', { soort: 'fragment', li: 0 }, now).ok, false, 'los een fragment aanvragen bestaat niet meer');
+  // Minder dan vijf seconden over: iedereen klaar sluit de ronde, er komt geen tweede nummer meer.
+  now = s.eindigt - 4000;
+  for (const p of s.spelers) spel.act(s, p.id, { soort: 'klaar', beurt: v.beurt }, now);
+  assert.equal(s.fase, 'stem');
+  // Loopt de tijd af terwijl iemand nog bezig is, dan stopt de ronde ook.
+  now = totFase(s, 'muziek', now); assert.equal(s.ronde.delen, 1);
+  assert.equal(spel.nextDeadline(s), s.eindigt, 'de wekker staat op het einde van de ronde');
+  now = s.eindigt; spel.advance(s, now); assert.equal(s.fase, 'stem');
+});
+
+test('winkel: is het nummer uit, dan klinkt het opnieuw en loopt het door in de vragen', () => {
+  let now = 6_500_000; const s = groep(['Nina']);
+  spel.act(s, 'p0', { soort: 'boombox', aan: true }, now);
+  spel.act(s, 'p0', { soort: 'start', tempo: 'echt' }, now);
+  now = totFase(s, 'winkel', now);
+  const lied = s.muziek.huidig, blok = s.muziek.blok.length;
+  let v = spel.view(s, now, 'p0'); assert.deepEqual([v.muziek.n, v.muziek.fragment], [lied, false]);
+  now += 5000; spel.act(s, 'p0', { soort: 'liedklaar', n: lied }, now); const start = now;
+  v = spel.view(s, now, 'p0'); assert.deepEqual([s.muziek.blok.length, v.muziek.n, v.muziek.fragment, v.muziek.start], [blok, lied, true, start]);
+  now = totFase(s, 'muziek', now);
+  v = spel.view(s, now, 'p0'); assert.deepEqual([s.ronde.liedjes, v.muziek.n, v.muziek.fragment, v.muziek.start], [[lied], lied, true, start], 'het begint niet nóg een keer opnieuw');
+});
+
+test('er is de hele training muziek: van Start tot en met de uitslag, ook als een nummer afloopt', () => {
+  let now = 6_800_000; const s = groep(['Nina', 'Samir']), fases = new Set();
+  spel.act(s, 'p0', { soort: 'boombox', aan: true }, now);
+  assert.equal(spel.view(s, now, 'p0').muziek.n, undefined, 'in de lobby nog niet');
+  spel.act(s, 'p0', { soort: 'start', tempo: 'echt' }, now);
+  const eerste = s.muziek.huidig; assert.ok(eerste != null, 'het eerste nummer begint bij Start');
+  while (s.fase !== 'klaar') {
+    const v = spel.view(s, now, 'p0'); fases.add(s.fase);
+    assert.ok(v.muziek.n != null, 'geen muziek in fase ' + s.fase);
+    if (s.fase === 'warmup') assert.equal(s.muziek.blok[0], eerste, 'het nummer van Start loopt door in de warming-up');
+    // Elke tien seconden is het nummer "uit": er moet meteen weer iets klinken, zonder dat de klok verandert.
+    if (now % 10_000 === 0) { const eind = s.eindigt; spel.act(s, 'p0', { soort: 'liedklaar', n: v.muziek.n }, now); assert.equal(s.eindigt, eind); assert.ok(spel.view(s, now, 'p0').muziek.n != null, 'stil na een afgelopen nummer in fase ' + s.fase); }
+    if (s.stem) for (const p of s.spelers) spel.act(s, p.id, { soort: 'stem', keuze: s.stem.opties[0] }, now);
+    now += 1000; spel.advance(s, now);
+  }
+  assert.deepEqual([...fases].sort(), ['dank', 'finale', 'muziek', 'pak', 'set', 'slot', 'stem', 'warmup', 'winkel', 'wstem']);
+  assert.ok(spel.view(s, now, 'p0').muziek.n != null, 'bij de uitslag klinkt het laatste nummer nog');
+  assert.equal(spel.view(s, now + 121_000, 'p0').muziek.n, undefined, 'wie de uitslag later opent, krijgt geen muziek meer');
 });
 
 test('kaart: springen leidt nooit rechtstreeks naar De springfabriek, kettlebell nooit naar de Kettlebellknaller', () => {

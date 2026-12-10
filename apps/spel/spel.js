@@ -59,37 +59,80 @@ function tik() {
   if (['wstem', 'stem', 'winkel'].includes(S.fase)) { $('p-clock').textContent = fmt(r); countdown($('panel'), r, t); }
   if (['muziek', 'slot'].includes(S.fase)) { $('pz-clock').textContent = fmt(r); countdown($('puzzle'), r, t); if (!$('panel').hidden) { $('p-clock').textContent = fmt(r); countdown($('panel'), r, t); } }
   if (['pak', 'warmup', 'set', 'finale'].includes(S.fase)) { $('w-clock').textContent = fmt(r); $('w-bar').style.width = Math.max(0, 100 - fractie() * 100) + '%'; wissel(); winkelStraks(); }
+  seinen();
 }
 setInterval(tik, 200);
 
-// Na elke set gaat de winkel open; de laatste 15 seconden van de set waarschuwt het scherm daarvoor.
+// Na elke set gaat de winkel open; de laatste 15 seconden van de set waarschuwt het scherm daarvoor, met een deuntje.
 let winkelGewaarschuwd = false;
 function winkelStraks() {
   const w = $('w-winkel'), toon = S.fase === 'set' && rest() <= 15;
   w.hidden = !toon;
-  if (toon) { w.textContent = '● Winkel open over ' + fmt(rest()) + ' · pak je telefoon'; if (!winkelGewaarschuwd) { winkelGewaarschuwd = true; piep(660); } }
+  if (toon) { w.textContent = '● Winkel open over ' + fmt(rest()) + ' · pak je telefoon'; if (!winkelGewaarschuwd) { winkelGewaarschuwd = true; sein(SEIN.winkel); } }
   else if (S.fase !== 'set') winkelGewaarschuwd = false;
 }
 
-// Wisselklok: wat de groep nu doet, hoe lang nog, en wat er daarna komt.
-let segNu = -1;
-function wissel() {
-  const nuEl = $('w-nu'), seg = S.blok?.seg || [];
-  if (S.fase === 'pak') { nuEl.hidden = false; nuEl.className = 'nu pak'; nuEl.innerHTML = '<b></b><i></i><small></small>'; nuEl.querySelector('b').textContent = 'Pak je spullen'; nuEl.querySelector('i').textContent = fmt(rest()); nuEl.querySelector('small').textContent = S.blok.mat ? 'Nodig: ' + S.blok.mat.toLowerCase() : 'Zoek een plek'; segNu = -1; return; }
-  if (!seg.length) { nuEl.hidden = true; return; }
+// Welk stuk van het oefenblok nu loopt: [nummer, seconden erin, [tekst, duur, rust]].
+function stuk() {
+  const seg = S.blok?.seg || [];
   let t = fractie() * S.fasePlan, i = 0;
   while (i < seg.length - 1 && t >= seg[i][1]) { t -= seg[i][1]; i++; }
-  const [tekst, sec, rust] = seg[i], hierna = seg.slice(i + 1).find(x => x[0] !== tekst && !(rust && x[2]));
+  return [i, t, seg[i]];
+}
+// Wisselklok: wat de groep nu doet, hoe lang nog, en wat er daarna komt.
+function wissel() {
+  const nuEl = $('w-nu'), seg = S.blok?.seg || [];
+  if (S.fase === 'pak') { nuEl.hidden = false; nuEl.className = 'nu pak'; nuEl.innerHTML = '<b></b><i></i><small></small>'; nuEl.querySelector('b').textContent = 'Pak je spullen'; nuEl.querySelector('i').textContent = fmt(rest()); nuEl.querySelector('small').textContent = S.blok.mat ? 'Nodig: ' + S.blok.mat.toLowerCase() : 'Zoek een plek'; return; }
+  if (!seg.length) { nuEl.hidden = true; return; }
+  const [i, t, [tekst, sec, rust]] = stuk(), hierna = seg.slice(i + 1).find(x => x[0] !== tekst && !(rust && x[2]));
   nuEl.hidden = false; nuEl.className = 'nu' + (rust ? ' rust' : '');
   nuEl.innerHTML = '<b></b><i></i><small></small>'; nuEl.querySelector('b').textContent = tekst; nuEl.querySelector('i').textContent = fmt(sec - t);
   nuEl.querySelector('small').textContent = hierna ? 'hierna: ' + hierna[0] : '';
-  if (i !== segNu) { if (segNu !== -1) piep(rust ? 440 : 880); segNu = i; }
 }
-// Een korte toon bij elke wissel, alleen op de telefoon die de muziek speelt; de andere telefoons trillen.
-function piep(freq) {
-  try { if (navigator.vibrate) navigator.vibrate(120); } catch {}
+
+// Geluidsseinen bij het oefenen. Ze klinken op de telefoon die de muziek speelt (dus over de AquaSound); bij een wissel en
+// bij de winkel trillen de andere telefoons. Elke toon: [hoogte, seconden later, lengte].
+const SEIN = {
+  start: [[880, 0, .7]],                                   // lange hoge toon: beginnen
+  rust: [[440, 0, .7]],                                    // lange lage toon: rust, of het blok is klaar
+  tel: [[660, 0, .12]],                                    // korte tik: nog 3, 2, 1
+  half: [[1175, 0, .12], [1175, .2, .12]],                 // twee korte hoge tikken: halverwege
+  winkel: [[660, 0, .16], [880, .2, .16], [1320, .4, .5]], // oplopend deuntje: de winkel gaat bijna open
+};
+let zachter = null;
+function sein(tonen, tril = true) {
+  if (tril) { try { if (navigator.vibrate) navigator.vibrate(120); } catch {} }
   if (!S?.muziek.ikSpeel) return;
-  try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime; o.frequency.value = freq; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.5, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + .45); o.connect(g).connect(actx.destination); o.start(t); o.stop(t + .5); } catch {}
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    let eind = 0;
+    for (const [freq, na, lang] of tonen) {
+      const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime + na;
+      o.type = 'square'; o.frequency.value = freq;
+      g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.4, t + .02); g.gain.setValueAtTime(.4, t + lang - .05); g.gain.exponentialRampToValueAtTime(.0001, t + lang);
+      o.connect(g).connect(actx.destination); o.start(t); o.stop(t + lang + .05); eind = Math.max(eind, na + lang);
+    }
+    // De muziek even zachter, zodat het sein erbovenuit komt (een iPhone laat dat niet toe; daar klinkt het sein over de muziek heen).
+    speler.volume = .3; clearTimeout(zachter); zachter = setTimeout(() => { speler.volume = 1; }, eind * 1000 + 150);
+  } catch {}
+}
+// Volgt de klok van het oefenblok en geeft de seinen: beginnen, halverwege, aftellen naar elke wissel, rust en einde.
+let seinStuk = '', seinTel = 0, seinHalf = false;
+function seinen() {
+  const oefen = ['warmup', 'set', 'finale'].includes(S.fase);
+  if (!oefen && S.fase !== 'pak') { if (seinStuk && !seinStuk.startsWith('pak')) sein(SEIN.rust); seinStuk = ''; return; }
+  const [i, t, seg] = oefen ? stuk() : [0, 0, null];
+  const duur = seg ? seg[1] : totaal(), over = seg ? duur - t : rest(), rust = !!seg?.[2];
+  const id = S.fase + '|' + S.faseStart + '|' + i;
+  if (id !== seinStuk) {
+    // Geen sein bij het eerste beeld na (her)laden; wel bij elke wissel die de telefoon zelf ziet gebeuren.
+    if (seinStuk && oefen) sein(rust ? SEIN.rust : SEIN.start);
+    seinStuk = id; seinTel = 0; seinHalf = over < duur / 2;
+  }
+  if (S.fasePlan && S.fasePlan / S.faseDuur > 1.5) return; // snelle proefronde: alleen de wissels
+  const n = Math.ceil(over);
+  if (n >= 1 && n <= 3 && n !== seinTel) { seinTel = n; sein(SEIN.tel, false); }
+  if (oefen && !rust && duur >= 40 && !seinHalf && over <= duur / 2) { seinHalf = true; sein(SEIN.half, false); }
 }
 
 // ---------- Fases ----------
@@ -196,7 +239,7 @@ function toonWie(v) {
   });
 }
 
-// Vragenronde: je bladert vrij door de vragen. Fout = rood, en je mag één keer opnieuw kiezen (1 punt).
+// Vragenronde over één nummer tegelijk: je bladert vrij door de acht vragen. Fout = rood, en je mag één keer opnieuw kiezen (1 punt).
 let vraagNr = 0, rondeVan = '';
 const eersteOpen = (vragen, vanaf = 0) => { for (let i = 0; i < vragen.length; i++) { const k = (vanaf + i) % vragen.length; if (vragen[k].stand === 'open') return k; } return -1; };
 function toonVraag(v) {
@@ -208,17 +251,17 @@ function toonVraag(v) {
   if (r.mijn.klaar) {
     $('puzzle').hidden = true;
     const goed = r.vragen.filter(q => q.stand === 'goed').length;
-    panel('♫ ' + (slot ? 'SLOTRONDE' : 'MUZIEKRONDE'), goed + ' van ' + r.vragen.length + ' in één keer goed', r.mijn.punten + (r.mijn.punten === 1 ? ' punt' : ' punten'), { close: false, kind: 'muziek' });
+    panel('♫ ' + (slot ? 'SLOTRONDE' : 'MUZIEKRONDE'), goed + ' van ' + r.vragen.length + ' in één keer goed', r.mijn.punten + (r.mijn.punten === 1 ? ' punt' : ' punten') + (r.deel < r.delen ? ' · is iedereen klaar, dan volgt het vorige nummer' : ''), { close: false, kind: 'muziek' });
     $('panel').dataset.uitslag = goed === r.vragen.length ? 'goed' : 'fout'; tik(); return;
   }
   hidePanel();
-  // Nieuwe ronde of nieuw nummer in de slotronde: begin bij de eerste open vraag.
+  // Nieuwe ronde of nieuw nummer: begin bij de eerste open vraag.
   const sig = r.soort + '|' + r.vragen.map(q => q.tekst).join('|');
   if (sig !== rondeVan) { rondeVan = sig; vraagNr = Math.max(0, eersteOpen(r.vragen)); }
   if (vraagNr >= r.vragen.length) vraagNr = 0;
   const q = r.vragen[vraagNr], items = v.spelers.find(p => p.id === v.ik)?.items || {};
   $('puzzle').classList.remove('fb-goed', 'fb-fout'); $('pz-mark').hidden = true; $('puzzle').dataset.kind = 'muziek';
-  $('pz-kind').textContent = `♫ ${(vraagNr % 8) + 1}/8` + (r.nummers > 1 ? ` · nr ${(vraagNr >> 3) + 1}/${r.nummers}` : '') + (v.frag ? (r.nummers > 1 ? ` · ♪ nr ${v.frag.li + 1} klinkt` : ' · ♪ klinkt') : '');
+  $('pz-kind').textContent = `♫ ${vraagNr + 1}/8` + (r.delen > 1 ? ` · nummer ${r.deel} van ${r.delen}` : '');
   // Stand per vraag: ● in één keer goed, ◐ herkanst, ✕ fout, ○ open
   let dots = $('pz-dots'); if (!dots) { dots = el('div', 'dots8'); dots.id = 'pz-dots'; $('pz-kind').after(dots); }
   dots.innerHTML = ''; r.vragen.forEach((x, i) => { const d = el('i', x.stand + (i === vraagNr ? ' nu' : '')); d.addEventListener('click', () => { vraagNr = i; getekend = ''; teken(); }); dots.appendChild(d); });
@@ -227,9 +270,7 @@ function toonVraag(v) {
   const knop = (tekst, label, fn, cls = '') => { const b = el('button', cls, tekst); b.type = 'button'; b.setAttribute('aria-label', label); b.addEventListener('click', fn); nav.appendChild(b); return b; };
   const ga = d => { vraagNr = (vraagNr + d + r.vragen.length) % r.vragen.length; getekend = ''; teken(); };
   knop('‹', 'Vorige vraag', () => ga(-1)); knop('›', 'Volgende vraag', () => ga(1));
-  { const li = vraagNr >> 3, speelt = v.frag && v.frag.li === li, wacht = v.fragRij.includes(li);
-    const fb = knop(speelt ? '🔊' : wacht ? '⏳' : '🔈', speelt ? 'Dit nummer klinkt nu' : wacht ? 'Dit nummer komt zo' : 'Laat dit nummer horen', () => doe('fragment', { li }), 'frag' + (speelt ? ' aan' : '')); fb.disabled = speelt || wacht; }
-  const kb = knop('Klaar', 'Ik ben klaar met deze ronde', () => { kb.disabled = true; doe('klaar').then(u => { if (!u.ok) kb.disabled = false; }); }, 'klaar');
+  const kb = knop('Klaar', 'Ik ben klaar met de vragen over dit nummer', () => { kb.disabled = true; doe('klaar').then(u => { if (!u.ok) kb.disabled = false; }); }, 'klaar');
   h.appendChild(nav);
   const ans = $('pz-ans'); ans.className = 'answers stack'; ans.innerHTML = '';
   const open = q.stand === 'open'; let bezig = false;
@@ -302,7 +343,7 @@ function teken() {
   if (Date.now() < wachtTot && ['muziek', 'slot'].includes(v.fase) && v.ronde?.mijn) { toonWie(v); return; }
   const r = v.ronde;
   if (r) toonWie(v);
-  const sig = JSON.stringify([v.fase, v.stem, r ? [r.soort, r.mijn?.klaar, r.vragen?.map(q => [q.tekst, q.stand, q.mis.length])] : 0, v.winkel, v.blok?.titel, v.fase === 'lobby' ? [v.spelers.map(p => p.naam), v.muziek.speler, mode] : 0, v.spelers.find(p => p.id === v.ik)?.items, v.dubbel, v.spelers.length, v.verder, v.muziek.speler, v.frag?.li, v.fragRij]);
+  const sig = JSON.stringify([v.fase, v.stem, r ? [r.soort, r.mijn?.klaar, r.vragen?.map(q => [q.tekst, q.stand, q.mis.length])] : 0, v.winkel, v.blok?.titel, v.fase === 'lobby' ? [v.spelers.map(p => p.naam), v.muziek.speler, mode] : 0, v.spelers.find(p => p.id === v.ik)?.items, v.dubbel, v.spelers.length, v.verder, v.muziek.speler, r?.deel]);
   if (sig === getekend) return; getekend = sig;
   $('p-verder')?.remove();
   if (!v.stem) { choosing = []; tapVote = null; }
@@ -360,7 +401,7 @@ function proefBalk(v) { if (window.proefBij) window.proefBij(v); }
 
 // ---------- Geluid: één telefoon speelt de muziek voor de groep ----------
 const speler = new Audio(); speler.preload = 'auto';
-let geluidVan = '', fragmentStop = null;
+let geluidVan = '';
 // Een kwart seconde stilte als geluidsbestand, om het afspelen op de telefoon vrij te geven.
 let stilteUrl = null;
 function stilte() {
@@ -384,29 +425,27 @@ function ontgrendelGeluid() {
 const geluidSig = m => m.n + '|' + (m.fragment ? 'f' + m.start : 'v');
 function geluid(v) {
   const m = v.muziek;
-  if (!m.ikSpeel || m.n == null) { if (geluidVan) { speler.pause(); geluidVan = ''; clearTimeout(fragmentStop); $('geluidknop').hidden = true; } return; }
+  if (!m.ikSpeel || m.n == null) { if (geluidVan) { speler.pause(); geluidVan = ''; $('geluidknop').hidden = true; } return; }
   const sig = geluidSig(m);
-  if (sig === geluidVan) return; geluidVan = sig; clearTimeout(fragmentStop);
+  if (sig === geluidVan) return; geluidVan = sig;
   speler.src = `/api/groep/${KEY}/audio/${m.n}`;
   // Laden kan even duren. Is de muziek intussen overgenomen of is er al een ander nummer, dan doet een oud bestand niets meer.
   speler.onloadedmetadata = () => {
     if (geluidVan !== sig) return;
-    try { speler.currentTime = m.fragment ? speler.duration * .4 : Math.min(Math.max(0, (nu() - m.start) / 1000), Math.max(0, speler.duration - 5)); } catch {}
+    // Bij de vragen begint een nummer in het midden; een heel nummer gaat verder waar de groep is.
+    try { speler.currentTime = Math.min((m.fragment ? speler.duration * .4 : 0) + Math.max(0, (nu() - m.start) / 1000), Math.max(0, speler.duration - 5)); } catch {}
     speel();
   };
-  speler.onended = () => { if (geluidVan === sig && !m.fragment) doe('liedklaar', { n: m.n }); };
+  speler.onended = () => { if (geluidVan === sig) doe('liedklaar', { n: m.n }); };
   speler.onerror = () => { if (geluidVan !== sig) return; toast('Geen geluid voor dit nummer'); if (!m.fragment) setTimeout(() => doe('liedklaar', { n: m.n }), 4000); };
 }
-// Hoort deze telefoon op dit moment het geladen nummer te spelen? Een fragment alleen tot zijn eindtijd.
+// Hoort deze telefoon op dit moment het geladen nummer te spelen?
 function moetSpelen() {
   const m = S?.muziek;
-  return !!m && m.ikSpeel && m.n != null && geluidVan === geluidSig(m) && !(m.fragment && m.eind != null && nu() >= m.eind - 300);
+  return !!m && m.ikSpeel && m.n != null && geluidVan === geluidSig(m);
 }
 function speel() {
-  clearTimeout(fragmentStop);
   if (!moetSpelen()) { speler.pause(); $('geluidknop').hidden = true; return; }
-  const m = S.muziek;
-  if (m.fragment) fragmentStop = setTimeout(() => speler.pause(), Math.max(300, (m.eind ?? nu() + 15000) - nu()));
   speler.play().then(() => { $('geluidknop').hidden = true; }).catch(() => { $('geluidknop').hidden = false; });
 }
 // Valt de muziek buiten de app om stil (een telefoontje, bluetooth weg), dan komt de knop terug om verder te spelen.
@@ -424,13 +463,16 @@ let wakker = null;
 async function blijfWakker() { try { if ('wakeLock' in navigator && !wakker) { wakker = await navigator.wakeLock.request('screen'); wakker.addEventListener('release', () => { wakker = null; }); } } catch {} }
 
 // ---------- Verbinding ----------
+let gehoord = 0;
 function verbind() {
   if (bron) bron.close();
   const stroom = bron = new EventSource(`/api/groep/${KEY}/events`);
+  gehoord = Date.now();
   stroom.addEventListener('state', e => {
     if (bron !== stroom) return;
-    $('verbinding').hidden = true; ontvang(JSON.parse(e.data));
+    gehoord = Date.now(); $('verbinding').hidden = true; ontvang(JSON.parse(e.data));
   });
+  stroom.addEventListener('ping', () => { if (bron === stroom) gehoord = Date.now(); });
   stroom.onerror = () => {
     if (bron !== stroom) return;
     $('verbinding').hidden = false;
@@ -438,6 +480,14 @@ function verbind() {
     if (stroom.readyState === 2) setTimeout(() => { if (KEY && bron === stroom) verbind(); }, 3000);
   };
 }
+// Bewaking: een verbinding kan stilvallen zonder foutmelding (server herstart, wifi wisselt, telefoon sliep even). De server
+// stuurt elke 15 seconden een teken van leven. Blijft dat uit, of is de klok van de fase al om zonder nieuws, dan verbindt de
+// telefoon opnieuw; de server stuurt dan meteen de actuele stand.
+setInterval(() => {
+  if (!KEY || !bron) return;
+  const stil = Date.now() - gehoord, teLaat = S && S.tempo !== 'loop' && S.eindigt && nu() > S.eindigt + 5000;
+  if (stil > 40000 || (teLaat && stil > 5000)) { $('verbinding').hidden = false; verbind(); }
+}, 5000);
 function verlaat() {
   if (bron) { bron.close(); bron = null; }
   S = null; KEY = null; startVraag = false; getekend = ''; blokGetekend = ''; vorigeFase = ''; klaarGetoond = false; kaartVan = ''; signaalNr = null; rondeVan = '';
@@ -477,7 +527,7 @@ $('st-name').addEventListener('input', () => { clearTimeout(profielT); profielT 
 $('st-name').addEventListener('change', haalProfiel);
 $('geluid').addEventListener('click', () => { if (S) wisselBoombox(); });
 $('fi-again').addEventListener('click', verlaat);
-$('info').addEventListener('click', () => { if (S && (S.stem || S.winkel || S.fase === 'lobby')) return; panel('SPELREGELS', 'Zo werkt het', 'Muziekronde: vragen over de nummers die net klonken. Blader vrij door de vragen. In één keer goed: 1, 2 of 3 punten en een munt. Fout? Dan mag je één keer opnieuw kiezen, voor 1 punt. Wie de meeste punten haalt, wint de ronde en krijgt de dubbele stem. Daarna stemt de groep over de volgende set; elke set heeft een vaste zwaarte. In de winkel kies je één van drie artikelen. Na de finale volgt de slotronde: 2 minuten, plus 20 seconden per stap zwaarder die jullie kozen. Munten die de groep over heeft, kopen daar tijd bij. Tik tijdens het oefenen op een woord voor uitleg.');
+$('info').addEventListener('click', () => { if (S && (S.stem || S.winkel || S.fase === 'lobby')) return; panel('SPELREGELS', 'Zo werkt het', 'Muziekronde: acht vragen over het nummer dat je hoort. Blader vrij door de vragen en tik op Klaar. Is iedereen klaar, dan volgt het nummer dat daarvoor klonk. In één keer goed: 1, 2 of 3 punten en een munt. Fout? Dan mag je één keer opnieuw kiezen, voor 1 punt. Wie de meeste punten haalt, wint de ronde en krijgt de dubbele stem. Daarna stemt de groep over de volgende set; elke set heeft een vaste zwaarte. In de winkel kies je één van drie artikelen. Na de finale volgt de slotronde: 2 minuten, plus 20 seconden per stap zwaarder die jullie kozen. Munten die de groep over heeft, kopen daar tijd bij. Tik tijdens het oefenen op een woord voor uitleg.');
   if (S && S.tempo !== 'echt' && !['lobby', 'klaar'].includes(S.fase)) { const b = el('button', 'pbtn', 'Stop deze proefronde'); b.type = 'button'; b.addEventListener('click', () => doe('stop')); $('p-opts').appendChild(b); } });
 $('p-close').addEventListener('click', () => { hidePanel(); getekend = ''; teken(); });
 $('u-dicht').addEventListener('click', () => { $('w-uitleg').hidden = true; });
