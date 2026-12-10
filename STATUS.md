@@ -1,5 +1,28 @@
 # Projectstatus — 8 december 2026
 
+## Onafhankelijke review — 10 december 2026 (Codex)
+
+Beoordeeld: de echte app op main, commit `dd59dcd99d7740255c45cf63fd6ff8a02981181a`, uitsluitend de spelregels/inhoud, kamer, Worker en telefooncode. Geen herbouw en geen wijzigingen aan main.
+
+Twee kleine correcties voorgesteld: cookiecontrole accepteert alleen een eigen opgeslagen token van een bestaande speler (geen geërfde objecteigenschappen zoals `toString`); herladen van een lopende training vraagt opnieuw om de schermvergrendeling tegen te houden. Regressietests controleren beide paden, inclusief identiteit na opslag/herstel en intrekken na `weg`.
+
+Daadwerkelijk gedraaid met Node 22.24.0: `npm test` op main 36/36; met deze correcties 38/38. De suite bevat ook oudere tests, die geen bewijs voor de nieuwe app zijn. Aanvullende lokale reproducties met nagebootste tijd bevestigen onder meer een dubbele `klaar` over een fasegrens, vervangen van een lopende training na verlies van alle verbindingen, en 53:00–55:20 vanaf Start tot het bedankje over alle 32 maandag-routes zonder vroeg afronden, antwoorden of aankopen. Audiofuncties en Worker-alarmen/R2 zijn aanvullend met testobjecten in Node onderzocht, niet op een echte iPhone, AquaSound of Cloudflare-runtime. De overige reviewbevindingen zijn niet door deze twee correcties opgelost.
+
+### Verwerkt na de review (10 december, Claude)
+
+De twee voorstellen van Codex (cookiecontrole, scherm aan na herladen, en opnieuw verbinden als laden tijdelijk mislukt) zijn overgenomen. Daarnaast opgelost, elk met een test in `tests/integration/spel.test.mjs`:
+
+- **Lopende training verdween bij een herstart of verbindingsverlies:** de kamer bewaart elke minuut dat er nog spelers verbonden zijn (`record.gezien`). Verlaten is pas: tien minuten niemand verbonden én niets gebeurd.
+- **Dubbel tikken sloeg een fase over:** elke fase en vragenronde heeft een nummer (`beurt`); de telefoon stuurt het mee en een tik voor de vorige vervalt stil. De knop Klaar gaat direct uit.
+- **Training langer dan 53 minuten:** van Start tot het einde van de slotronde hooguit 53 minuten (`MAX_TRAINING`). De slotronde is minstens 2 minuten; verdiende tijd en de muntenpot tellen zolang er ruimte is. Wordt er ingekort, dan meldt het scherm dat.
+- **Late stem:** na het lezen van een verzoek kijkt de kamer opnieuw op de klok.
+- **Na afloop opnieuw beginnen** kan nu ook met de telefoon die net meedeed.
+- **Muziek:** een traag geladen nummer start niet meer nadat de muziek is overgenomen; een fragment start niet meer na zijn eindtijd; valt de muziek buiten de app om stil, dan komt de knop terug en gaat het nummer verder waar de groep is. In de browser nagespeeld met een testgeluid, niet op een iPhone.
+- **Vergelijking met andere groepen:** alleen echte trainingen tellen (geen proefronde, doorloopversie of testgroep); uitslagen van vóór deze regel doen niet meer mee.
+- **Beheer:** `/api/beheer/muziek` is zonder `BEHEER_SLEUTEL` openbaar (in productie is er geen sleutel ingesteld). Het toont alleen welke nummers een bestand hebben; het leest de bucket dan hooguit eens per minuut. Wil Martijn het afsluiten, dan moet er een sleutel in Cloudflare komen.
+
+Niet opgelost, bewust: de schermklok telt de keuze van de warming-up en de eerste keer spullen pakken niet mee (dat is de afspraak "vóór de klok"). Nog steeds niet getest: echte iPhone, bluetooth, AquaSound, een echte herstart bij Cloudflare.
+
 ## Werkend
 
 ### De echte app: samen spelen op meerdere telefoons (8 december)

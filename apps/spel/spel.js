@@ -14,7 +14,7 @@ const PROEF = new URLSearchParams(location.search).has('proef'); // de snelle pr
 let tapVote = null;      // tikken op de kaart telt als stem zolang er gestemd wordt
 const nu = () => Date.now() + offset;
 const api = (pad, body) => fetch(`/api/groep/${KEY}/${pad}`, body === undefined ? { cache: 'no-store' } : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(async r => ({ status: r.status, ...(await r.json().catch(() => ({}))) }));
-const doe = (soort, extra = {}) => api('act', { soort, ...extra }).then(r => { if (!r.ok && r.message) toast(r.message); return r; }).catch(() => ({ ok: false }));
+const doe = (soort, extra = {}) => api('act', { soort, beurt: S?.beurt, ...extra }).then(r => { if (!r.ok && r.message) toast(r.message); return r; }).catch(() => ({ ok: false }));
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const naamVan = id => { const p = S.spelers.find(x => x.id === id); return !p ? '' : p.id === S.ik ? 'Jij' : p.naam; };
 
@@ -229,7 +229,7 @@ function toonVraag(v) {
   knop('‹', 'Vorige vraag', () => ga(-1)); knop('›', 'Volgende vraag', () => ga(1));
   { const li = vraagNr >> 3, speelt = v.frag && v.frag.li === li, wacht = v.fragRij.includes(li);
     const fb = knop(speelt ? '🔊' : wacht ? '⏳' : '🔈', speelt ? 'Dit nummer klinkt nu' : wacht ? 'Dit nummer komt zo' : 'Laat dit nummer horen', () => doe('fragment', { li }), 'frag' + (speelt ? ' aan' : '')); fb.disabled = speelt || wacht; }
-  knop('Klaar', 'Ik ben klaar met deze ronde', () => doe('klaar'), 'klaar');
+  const kb = knop('Klaar', 'Ik ben klaar met deze ronde', () => { kb.disabled = true; doe('klaar').then(u => { if (!u.ok) kb.disabled = false; }); }, 'klaar');
   h.appendChild(nav);
   const ans = $('pz-ans'); ans.className = 'answers stack'; ans.innerHTML = '';
   const open = q.stand === 'open'; let bezig = false;
@@ -336,6 +336,7 @@ function ontvang(v) {
   if (v.fase !== vorigeFase) {
     if (v.laatste && vorigeFase === 'muziek') toast('★ ' + naamVan(v.laatste.winnaar) + ' wint de ronde · ' + v.laatste.punten + ' punten');
     if (v.fase === 'slot' && v.pot) toast('● Munten ingezet: slotronde +' + fmt(v.pot));
+    if (v.fase === 'slot' && v.slotKort) setTimeout(() => toast('Het uur is bijna om: slotronde van ' + fmt(v.slot)), v.pot ? 2600 : 0);
     if (v.fase === 'pak' && v.blok) toast('→ ' + v.blok.titel + ' · ' + TIERS[v.blok.int - 1].name);
     vorigeFase = v.fase;
   }
@@ -380,22 +381,44 @@ function ontgrendelGeluid() {
   geluidVan = ''; speler.src = stilte(); speler.play().catch(() => {});
   try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch {}
 }
+const geluidSig = m => m.n + '|' + (m.fragment ? 'f' + m.start : 'v');
 function geluid(v) {
   const m = v.muziek;
-  if (!m.ikSpeel || m.n == null) { if (geluidVan) { speler.pause(); geluidVan = ''; } return; }
-  const sig = m.n + '|' + (m.fragment ? 'f' + m.start : 'v');
+  if (!m.ikSpeel || m.n == null) { if (geluidVan) { speler.pause(); geluidVan = ''; clearTimeout(fragmentStop); $('geluidknop').hidden = true; } return; }
+  const sig = geluidSig(m);
   if (sig === geluidVan) return; geluidVan = sig; clearTimeout(fragmentStop);
   speler.src = `/api/groep/${KEY}/audio/${m.n}`;
+  // Laden kan even duren. Is de muziek intussen overgenomen of is er al een ander nummer, dan doet een oud bestand niets meer.
   speler.onloadedmetadata = () => {
+    if (geluidVan !== sig) return;
     try { speler.currentTime = m.fragment ? speler.duration * .4 : Math.min(Math.max(0, (nu() - m.start) / 1000), Math.max(0, speler.duration - 5)); } catch {}
-    speler.play().then(() => { $('geluidknop').hidden = true; }).catch(() => { $('geluidknop').hidden = false; });
-    if (m.fragment) fragmentStop = setTimeout(() => speler.pause(), Math.max(1000, (m.eind ?? nu() + 15000) - nu()));
+    speel();
   };
-  speler.onended = () => { if (!m.fragment) doe('liedklaar', { n: m.n }); };
+  speler.onended = () => { if (geluidVan === sig && !m.fragment) doe('liedklaar', { n: m.n }); };
   speler.onerror = () => { if (geluidVan !== sig) return; toast('Geen geluid voor dit nummer'); if (!m.fragment) setTimeout(() => doe('liedklaar', { n: m.n }), 4000); };
 }
+// Hoort deze telefoon op dit moment het geladen nummer te spelen? Een fragment alleen tot zijn eindtijd.
+function moetSpelen() {
+  const m = S?.muziek;
+  return !!m && m.ikSpeel && m.n != null && geluidVan === geluidSig(m) && !(m.fragment && m.eind != null && nu() >= m.eind - 300);
+}
+function speel() {
+  clearTimeout(fragmentStop);
+  if (!moetSpelen()) { speler.pause(); $('geluidknop').hidden = true; return; }
+  const m = S.muziek;
+  if (m.fragment) fragmentStop = setTimeout(() => speler.pause(), Math.max(300, (m.eind ?? nu() + 15000) - nu()));
+  speler.play().then(() => { $('geluidknop').hidden = true; }).catch(() => { $('geluidknop').hidden = false; });
+}
+// Valt de muziek buiten de app om stil (een telefoontje, bluetooth weg), dan komt de knop terug om verder te spelen.
+speler.addEventListener('pause', () => { if (!speler.ended && moetSpelen()) $('geluidknop').hidden = false; });
 
-$('geluidknop').addEventListener('click', () => { speler.play().then(() => { $('geluidknop').hidden = true; }).catch(() => {}); try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch {} });
+$('geluidknop').addEventListener('click', () => {
+  try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch {}
+  const m = S?.muziek;
+  // Een heel nummer gaat verder waar de groep nu is, niet waar deze telefoon bleef steken.
+  if (m && !m.fragment && moetSpelen() && speler.duration) { try { speler.currentTime = Math.min(Math.max(0, (nu() - m.start) / 1000), Math.max(0, speler.duration - 5)); } catch {} }
+  speel();
+});
 // Scherm aan houden zolang de training loopt, zodat de telefoon verbonden blijft en de muziek doorspeelt.
 let wakker = null;
 async function blijfWakker() { try { if ('wakeLock' in navigator && !wakker) { wakker = await navigator.wakeLock.request('screen'); wakker.addEventListener('release', () => { wakker = null; }); } } catch {} }
@@ -403,9 +426,17 @@ async function blijfWakker() { try { if ('wakeLock' in navigator && !wakker) { w
 // ---------- Verbinding ----------
 function verbind() {
   if (bron) bron.close();
-  bron = new EventSource(`/api/groep/${KEY}/events`);
-  bron.addEventListener('state', e => { $('verbinding').hidden = true; ontvang(JSON.parse(e.data)); });
-  bron.onerror = () => { $('verbinding').hidden = false; };
+  const stroom = bron = new EventSource(`/api/groep/${KEY}/events`);
+  stroom.addEventListener('state', e => {
+    if (bron !== stroom) return;
+    $('verbinding').hidden = true; ontvang(JSON.parse(e.data));
+  });
+  stroom.onerror = () => {
+    if (bron !== stroom) return;
+    $('verbinding').hidden = false;
+    // EventSource herprobeert zelf zolang het niet definitief gesloten is (bijvoorbeeld na een HTTP 503).
+    if (stroom.readyState === 2) setTimeout(() => { if (KEY && bron === stroom) verbind(); }, 3000);
+  };
 }
 function verlaat() {
   if (bron) { bron.close(); bron = null; }
@@ -461,6 +492,12 @@ fit(); renderMap();
   let k = null; try { k = localStorage.getItem('knalfeest-groep'); } catch {}
   if (!k) return;
   KEY = k;
-  try { const v = await api('state'); if (v.ik && v.fase !== 'klaar') { $('start').hidden = true; verbind(); return; } } catch {}
-  KEY = null; try { localStorage.removeItem('knalfeest-groep'); } catch {}
+  try {
+    const v = await api('state');
+    // Alleen een geldige servertoestand mag het hervatten afwijzen; offline is niet hetzelfde als uit de groep.
+    if (v.status === 200 && (v.ik === null || v.fase === 'klaar')) { verlaat(); return; }
+  } catch {}
+  $('start').hidden = true;
+  $('verbinding').hidden = false;
+  blijfWakker(); verbind(); // EventSource blijft zelf proberen als de telefoon tijdelijk geen netwerk heeft.
 })();

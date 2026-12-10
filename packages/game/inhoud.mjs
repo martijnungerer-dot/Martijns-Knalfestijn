@@ -7,6 +7,7 @@ export const SLOT_BASIS = 120;          // slotronde: 2 minuten …
 export const SLOT_PER_STAP = 20;        // … plus 20 s per stap zwaarder
 export const SLOT_MUNTEN_PP = 10;       // groepspot: per 10 munten per speler 20 s
 export const SLOT_KOOP_MAX = 3;         // hooguit 1 minuut gekocht
+export const MAX_TRAINING = 53 * 60;    // van Start tot het einde van de slotronde hooguit 53 minuten; de 2 minuten basis blijven altijd staan
 export const FRAGMENT = 15;            // seconden dat een fragment klinkt tijdens een vragenronde
 export const FRAGMENT_DEMO = 6;
 export const STAP_PUNTEN = [1, 1, 1, 2, 2, 2, 3, 3];
