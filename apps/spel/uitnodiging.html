@@ -12,13 +12,19 @@
   #werkbalk span{flex:1;min-width:220px}
   #werkbalk button{font:700 15px Calibri,Carlito,Arial,sans-serif;border:0;border-radius:999px;padding:9px 16px;background:#F6A923;color:#1D1D1D;cursor:pointer}
   #werkbalk small{flex-basis:100%;color:#d8cdbf}
+  #werkbalk button.stil{background:#3a3a3a;color:#fff}
+  #werkbalk button[aria-pressed="true"]{background:#fff;color:#1D1D1D}
   #mail{padding:18px 0 40px}
+  .bewerk #mail{outline:3px dashed #F6A923;outline-offset:-3px;cursor:text}
+  .bewerk #onderwerp{display:inline-block;outline:2px dashed #F6A923;outline-offset:3px;cursor:text}
 </style>
 </head>
 <body>
 <!-- Deze balk hoort niet bij de mail. De knop kopieert alleen wat in #mail staat, met opmaak. -->
 <div id="werkbalk">
   <span>Onderwerp: <b id="onderwerp">Volgende week in de Gym: Martijns Knalfestijn</b></span>
+  <button type="button" id="bewerk" class="stil" aria-pressed="false">✎ Tekst bewerken</button>
+  <button type="button" id="origineel" class="stil" hidden>Terug naar origineel</button>
   <button type="button" id="k-onderwerp">Kopieer onderwerp</button>
   <button type="button" id="k-mail">Kopieer uitnodiging</button>
   <small id="k-meld" role="status">Kopieer de uitnodiging en plak hem in een nieuwe mail in Outlook (Ctrl+V). Stuur hem eerst naar jezelf om te zien hoe hij aankomt.</small>
@@ -149,6 +155,30 @@ async function kopieer(html, tekst, klaar) {
     meld('Kopiëren met de knop lukt hier niet. Selecteer de uitnodiging met de muis en druk op Ctrl+C.');
   }
 }
+// Bewerken: tik op "Tekst bewerken" en typ in de uitnodiging of het onderwerp. De eigen versie blijft op dit apparaat bewaard.
+const mail = document.getElementById('mail'), onderwerp = document.getElementById('onderwerp'), SLEUTEL = 'knalfeest-uitnodiging';
+const origineel = { onderwerp: onderwerp.textContent, html: mail.innerHTML };
+const eigen = aan => { document.getElementById('origineel').hidden = !aan; };
+try { const b = JSON.parse(localStorage.getItem(SLEUTEL) || 'null'); if (b && b.html) { mail.innerHTML = b.html; onderwerp.textContent = b.onderwerp || origineel.onderwerp; eigen(true); meld('Dit is je eigen bewerkte versie (bewaard op dit apparaat).'); } } catch {}
+const bewaar = () => { try { localStorage.setItem(SLEUTEL, JSON.stringify({ onderwerp: onderwerp.textContent.trim(), html: mail.innerHTML })); eigen(true); meld('Wijziging bewaard op dit apparaat.'); } catch { meld('Bewaren lukt hier niet; kopieer de uitnodiging voordat je de pagina sluit.'); } };
+document.getElementById('bewerk').addEventListener('click', e => {
+  const aan = e.currentTarget.getAttribute('aria-pressed') !== 'true';
+  e.currentTarget.setAttribute('aria-pressed', String(aan)); e.currentTarget.textContent = aan ? '✓ Klaar met bewerken' : '✎ Tekst bewerken';
+  document.body.classList.toggle('bewerk', aan);
+  for (const x of [mail, onderwerp]) { if (aan) x.setAttribute('contenteditable', 'true'); else x.removeAttribute('contenteditable'); }
+  meld(aan ? 'Klik in de tekst en typ. Alles wordt vanzelf bewaard op dit apparaat.' : 'Kopieer de uitnodiging en plak hem in een nieuwe mail in Outlook (Ctrl+V).');
+});
+for (const x of [mail, onderwerp]) {
+  x.addEventListener('input', bewaar);
+  // Plakken als kale tekst, zodat de opmaak van de mail heel blijft.
+  x.addEventListener('paste', e => { e.preventDefault(); document.execCommand('insertText', false, (e.clipboardData || window.clipboardData).getData('text/plain')); });
+}
+onderwerp.addEventListener('keydown', e => { if (e.key === 'Enter') e.preventDefault(); });
+document.getElementById('origineel').addEventListener('click', () => {
+  if (!confirm('Je eigen wijzigingen weggooien en terug naar de oorspronkelijke uitnodiging?')) return;
+  try { localStorage.removeItem(SLEUTEL); } catch {}
+  mail.innerHTML = origineel.html; onderwerp.textContent = origineel.onderwerp; eigen(false); meld('De oorspronkelijke uitnodiging staat er weer.');
+});
 document.getElementById('k-onderwerp').addEventListener('click', () => kopieer(null, document.getElementById('onderwerp').textContent, 'Onderwerp gekopieerd. Plak het in de onderwerpregel.'));
 document.getElementById('k-mail').addEventListener('click', () => { const m = document.getElementById('mail'); kopieer(m.innerHTML, m.innerText, 'Uitnodiging gekopieerd. Plak hem in een nieuwe mail in Outlook (Ctrl+V).'); });
 </script>

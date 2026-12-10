@@ -57,6 +57,8 @@ Bijgewerkt op 8 december (avond): 20 seconden "Pak je spullen" na elke stemming,
 
 **Lobby: Terug en bevestiging bij Start (9 december):** in de lobby staat "‹ Terug" (handeling `weg`: de speler verdwijnt uit de groep, zijn cookie vervalt, daarna kan hij opnieuw meedoen) en Start vraagt eerst "Start voor iedereen? Jullie zijn met N." Getest met een integratietest en met twee telefoons in de browser.
 
+**Uitnodiging bewerken (10 december):** op `/uitnodiging` zet "Tekst bewerken" de mail en het onderwerp open om in te typen; de eigen versie blijft in de browser van dat apparaat bewaard (niet op de server) en "Terug naar origineel" gooit haar weg. Kopiëren neemt de bewerkte versie mee. In de browser getest.
+
 **Uitnodiging en AquaSound (9 december):** `/uitnodiging` toont de opgemaakte mail (concept, inhoud nog met Martijn af te stemmen; de AquaSound staat erin met aanzetten en koppelen; waar hij hangt weet iedereen in de Gym, dat staat er op verzoek van Martijn niet in) met een knop die hem met opmaak kopieert voor Outlook. Niet getest in Outlook zelf. De app en de uitleg noemen de AquaSound in plaats van een boombox, met de aanzet-uitleg in de lobby.
 
 **Laat aanhaken (9 december):** een training gold als verlaten na 10 minuten zonder tik, waardoor een laatkomer tijdens een set of finale de lopende training kon wissen. Nu alleen nog als ook geen telefoon meer verbonden is. Getest met een nagemaakte klok.
