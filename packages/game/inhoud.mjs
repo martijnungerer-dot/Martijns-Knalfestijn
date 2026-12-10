@@ -56,17 +56,17 @@ export const FINALES = {
   F4: { int: 2, name: 'De vloer is van jou', icon: 'V', color: '#a6cf45', mat: 'Lichaamsgewicht', work: 'AMRAP · ladder · squat, push-up, reverse lunge, sit-up · 2 – 4 – 6 – 8 – 10 en terug' },
 };
 
-// De winkel toont elke speler drie artikelen die hij kan betalen; hij kiest er één. cat = soort, voor afwisseling.
+// De winkel toont elke speler drie artikelen die hij kan betalen; hij kiest er één. cat = soort, voor afwisseling; wat = de regel uitleg op de kaart.
 export const WINKEL = [
-  { id: 'toeter', naam: 'Toeter', prijs: 3, cat: 'lol' },
-  { id: 'hat', naam: 'Oranje pet', prijs: 5, cat: 'pet' },
-  { id: 'trakteer', naam: 'Trakteren', prijs: 5, cat: 'groep' },
-  { id: 'dans', naam: 'Dansje', prijs: 6, cat: 'lol' },
-  { id: 'herkans', naam: 'Extra herkansing', prijs: 6, cat: 'vraag' },
-  { id: 'skip', naam: 'Overslaan', prijs: 8, cat: 'muziek' },
-  { id: 'song', naam: 'Nummer kiezen', prijs: 12, cat: 'muziek' },
-  { id: 'slot', naam: 'Slottijd +0:20', prijs: 12, cat: 'groep' },
-  { id: 'stem', naam: 'Extra stem', prijs: 15, cat: 'groep' },
+  { id: 'toeter', naam: 'Toeter', prijs: 3, cat: 'lol', wat: 'Eén keer toeteren door de muziek heen.' },
+  { id: 'hat', naam: 'Oranje pet', prijs: 5, cat: 'pet', wat: 'Je poppetje krijgt een oranje pet.' },
+  { id: 'trakteer', naam: 'Trakteren', prijs: 5, cat: 'groep', wat: 'Geef 5 munten aan wie er het minst heeft.' },
+  { id: 'dans', naam: 'Dansje', prijs: 6, cat: 'lol', wat: 'Je poppetje danst bij de uitslag.' },
+  { id: 'herkans', naam: 'Extra herkansing', prijs: 6, cat: 'vraag', wat: 'Twee keer fout bij een vraag? Toch 1 punt.' },
+  { id: 'skip', naam: 'Overslaan', prijs: 8, cat: 'muziek', wat: 'Sla tijdens het trainen één nummer over.' },
+  { id: 'song', naam: 'Nummer kiezen', prijs: 12, cat: 'muziek', wat: 'Kies zelf het volgende nummer.' },
+  { id: 'slot', naam: 'Slottijd +0:20', prijs: 12, cat: 'groep', wat: 'De slotronde duurt 20 seconden langer.' },
+  { id: 'stem', naam: 'Extra stem', prijs: 15, cat: 'groep', wat: 'Bij de volgende keuze telt je stem extra.' },
 ];
 
 export const GROEPEN = ['De Vrolijke Vogels', 'De Brullende Beren', 'De Kettlekoningen', 'De Squatsquad', 'De Burpeebazen', 'De Moersleutelmeppers', 'De Roeiende Reigers', 'De Zweetdruppels', 'De Plankenkoorts', 'De Knalpotten', 'De Dansende Dumbbells', 'De Sjouwende Schildpadden'];
