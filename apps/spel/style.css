@@ -253,6 +253,7 @@ button{font:inherit;color:inherit}
 .panel.stem .opt>b{grid-column:1;grid-row:1 / 3;align-self:center;font-size:.75rem;min-width:4.5em}
 .panel.stem .opt>strong{grid-column:2;grid-row:1;font-size:1.2rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .panel.stem .opt>.dots{grid-column:2;grid-row:2}
+.panel[data-kind="winkel"] .opt>small{display:block;grid-column:2;grid-row:2;font-size:.85rem;line-height:1.25}
 .panel.stem .opt>.intlabel{grid-column:3;grid-row:1 / 3;align-self:center;font-size:.85rem}
 .panel.stem .opt>.intlabel:only-of-type{grid-column:3}
 .panel.stem .opt>.votes{display:none}

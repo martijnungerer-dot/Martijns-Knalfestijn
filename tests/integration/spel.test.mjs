@@ -150,6 +150,7 @@ test('winkel: drie betaalbare keuzes, één aankoop, trakteren, en de verrassing
     const keuzes = spel.view(s, now, p.id).winkel.items;
     assert.equal(keuzes.length, 3);
     assert.ok(keuzes.every(k => k.prijs <= p.munten), 'alleen wat je kunt betalen');
+    assert.ok(keuzes.every(k => k.wat), 'bij elk artikel staat wat het doet');
     assert.ok(keuzes.some(k => k.id === 'hat'), 'de oranje pet ligt er altijd');
     assert.equal(new Set(keuzes.map(k => k.id)).size, 3);
   }

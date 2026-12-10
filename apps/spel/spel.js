@@ -269,7 +269,7 @@ function toonWinkel(v) {
     w.aanbod.forEach(l => { const b = el('button'); b.type = 'button'; b.appendChild(el('b', '', l.titel)); b.appendChild(el('span', '', l.artiest)); b.addEventListener('click', () => doe('kies', { n: l.n }).then(r => { if (r.ok) toast('♫ ' + l.titel + ' komt eraan'); })); lijst.appendChild(b); });
     box.appendChild(lijst);
   } else w.items.forEach(it => {
-    const b = el('button', 'opt'); b.type = 'button'; b.innerHTML = `<b>${it.prijs} ●</b><strong></strong>`; b.querySelector('strong').textContent = it.naam;
+    const b = el('button', 'opt'); b.type = 'button'; b.innerHTML = `<b>${it.prijs} ●</b><strong></strong><small></small>`; b.querySelector('strong').textContent = it.naam; b.querySelector('small').textContent = it.wat;
     b.disabled = !ik || !!w.gekocht; if (w.gekocht === it.id) b.setAttribute('aria-pressed', 'true');
     b.addEventListener('click', () => doe('koop', { item: it.id }).then(r => { if (r.ok) toast(it.naam + ' gekocht'); }));
     box.appendChild(b);
