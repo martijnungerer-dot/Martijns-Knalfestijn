@@ -87,11 +87,18 @@ function scoreDeel(s) {
   }
   s.ronde = null;
 }
-// Muziekronde: iedereen is klaar met dit nummer, dus door naar de vragen over het nummer daarvoor.
+// Muziekronde: elk nummer krijgt een eerlijk deel van de tijd die er nog is. Is die om, dan volgen de vragen over het
+// nummer daarvoor, ook als nog niet iedereen klaar is: anders houdt één speler de hele groep bij het eerste nummer.
+function deelTijd(s, t) {
+  s.ronde.van = t;
+  s.ronde.tot = s.rondeRij?.length ? Math.round(t + (s.eindigt - t) / (1 + s.rondeRij.length)) : null;
+}
+// Muziekronde: iedereen is klaar met dit nummer of de tijd ervan is om, dus door naar de vragen over het nummer daarvoor.
 function volgendDeel(s, t) {
   const { deel, delen } = s.ronde;
   scoreDeel(s);
   nieuweRonde(s, 'muziek', s.rondeRij.shift(), t, { deel: deel + 1, delen });
+  deelTijd(s, t);
 }
 
 function scoreRonde(s, metWinnaar) {
@@ -182,11 +189,12 @@ function stap(s, t) {
     }
     // De vragen gaan over alle nummers die in dit blok klonken, het laatste eerst en één nummer tegelijk.
     // Het nummer dat nu klinkt loopt gewoon door tijdens zijn vragen.
-    const blok = [...new Set(s.muziek.blok)].reverse(), liedjes = blok.length ? blok : [s.muziek.huidig ?? s.muziek.volgorde[0]];
+    const blok = [...new Set(s.muziek.blok)].reverse().slice(0, I.MUZIEK_MAX_LIEDJES), liedjes = blok.length ? blok : [s.muziek.huidig ?? s.muziek.volgorde[0]];
     s.rondeRij = liedjes.slice(1); s.rondeTot = {};
     const opnieuw = s.frag?.n === liedjes[0] ? s.frag.start : null; // het nummer was in de winkel al uit en klinkt opnieuw
     nieuweRonde(s, 'muziek', liedjes[0], t, { delen: liedjes.length, heel: opnieuw == null && liedjes[0] === s.muziek.huidig, start: opnieuw ?? t });
     zetFase(s, 'muziek', t, duur(s, 'muziek'), I.PLAN.muziek);
+    deelTijd(s, t);
     return;
   }
 }
@@ -258,18 +266,23 @@ function einde(s, t) {
   s.rev++;
 }
 
+// Het eerstvolgende moment waarop de klok iets doet: het einde van de fase, of in een muziekronde het einde van de tijd
+// voor dit nummer. Doorloopversie: de klok stuurt niets.
+const deadline = s => s.tempo === 'loop' ? Infinity : Math.min(s.eindigt ?? Infinity, (s.fase === 'muziek' && s.ronde?.tot) || Infinity);
+
 // Verwerkt verstreken deadlines (ook met achterstand na een herstart). Geeft true terug als er iets veranderde.
 export function advance(s, now) {
   let veranderd = false;
   for (;;) {
-    const e = s.tempo === 'loop' ? Infinity : s.eindigt ?? Infinity; // doorloopversie: de klok stuurt niets
+    const e = deadline(s);
     if (now < e) break;
-    einde(s, e);
+    if (e < s.eindigt) { volgendDeel(s, e); s.rev++; } // de tijd van dit nummer is om: door naar het nummer daarvoor
+    else einde(s, e);
     veranderd = true;
   }
   return veranderd;
 }
-export const nextDeadline = s => { const t = s.tempo === 'loop' ? Infinity : s.eindigt ?? Infinity; return Number.isFinite(t) ? t : null; };
+export const nextDeadline = s => { const t = deadline(s); return Number.isFinite(t) ? t : null; };
 
 export function join(s, { id, naam, av }) {
   naam = String(naam ?? '').trim().replace(/\s+/g, ' ').slice(0, 16);
@@ -459,7 +472,7 @@ export function view(s, now, pid) {
     v.stem = { soort: s.stem.soort, opties: s.stem.opties.map(info), gestemd: Object.keys(s.stem.stemmen), mijn: ik ? s.stem.stemmen[ik] ?? null : null };
   }
   if (r) {
-    v.ronde = { soort: r.soort, deel: r.deel, delen: r.delen, wie: Object.fromEntries(s.spelers.filter(p => r.per[p.id]).map(p => [p.id, { klaar: r.per[p.id].klaar, punten: r.per[p.id].pt }])) };
+    v.ronde = { soort: r.soort, deel: r.deel, delen: r.delen, van: r.van ?? null, tot: r.tot ?? null, wie: Object.fromEntries(s.spelers.filter(p => r.per[p.id]).map(p => [p.id, { klaar: r.per[p.id].klaar, punten: r.per[p.id].pt }])) };
     if (mr) {
       v.ronde.mijn = { klaar: mr.klaar, punten: mr.pt };
       v.ronde.vragen = mr.v.map((q, nr) => {

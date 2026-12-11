@@ -136,6 +136,41 @@ test('twee nummers in een blok: vragen per nummer, het volgende pas als iedereen
   assert.equal(spel.act(s, 'p0', { soort: 'skip' }, now).ok, false);
 });
 
+test('meer nummers in een blok: elk nummer krijgt een eerlijk deel van de tijd, ook als niemand op Klaar tikt', () => {
+  let now = 7_000_000; const s = groep(['Nina', 'Samir', 'Eva']);
+  spel.act(s, 'p0', { soort: 'start', tempo: 'echt' }, now);
+  now = totFase(s, 'warmup', now);
+  const eerste = s.muziek.huidig;
+  assert.ok(spel.act(s, 'p0', { soort: 'liedklaar', n: eerste }, now).ok);
+  const laatste = s.muziek.huidig;
+  now = totFase(s, 'muziek', now); const begin = now, eind = s.eindigt;
+  // Twee nummers, 90 seconden: 45 seconden per nummer. Nina antwoordt, niemand tikt op Klaar.
+  let v = spel.view(s, now, 'p0');
+  assert.deepEqual([s.ronde.liedjes, v.ronde.delen, v.ronde.tot - begin, spel.nextDeadline(s) - begin], [[laatste], 2, 45_000, 45_000]);
+  assert.ok(antwoord(s, 'p0', now, 0).goed);
+  now = begin + 44_000; assert.equal(spel.advance(s, now), false); assert.equal(s.ronde.liedjes[0], laatste);
+  now = begin + 45_000; assert.equal(spel.advance(s, now), true);
+  v = spel.view(s, now, 'p0');
+  assert.deepEqual([s.fase, s.eindigt, s.ronde.liedjes, v.ronde.deel, v.ronde.tot], ['muziek', eind, [eerste], 2, null], 'het vorige nummer, de ronde eindigt op dezelfde tijd');
+  assert.deepEqual([v.muziek.n, v.muziek.fragment, v.muziek.start], [eerste, true, now], 'het klinkt vanaf het midden');
+  assert.equal(s.spelers[0].punten, 1, 'de punten van het eerste nummer staan er al');
+  assert.ok(antwoord(s, 'p1', now, 0).goed);
+  assert.equal(spel.nextDeadline(s), eind);
+  spel.advance(s, eind); assert.equal(s.fase, 'stem');
+  assert.deepEqual(s.spelers.map(p => p.punten), [1, 1, 0]);
+  // Vier nummers in een blok: vragen over de laatste drie, elk 30 seconden. Wie eerder klaar is, geeft de rest meer tijd.
+  now = totFase(s, 'set', eind);
+  for (let i = 0; i < 3; i++) assert.ok(spel.act(s, 'p0', { soort: 'liedklaar', n: s.muziek.huidig }, now).ok);
+  const blok = [...s.muziek.blok]; assert.equal(blok.length, 4);
+  now = totFase(s, 'winkel', now); now = totFase(s, 'muziek', now); const b2 = now;
+  assert.deepEqual([s.ronde.liedjes[0], s.ronde.delen, s.rondeRij, s.ronde.tot - b2], [blok[3], 3, [blok[2], blok[1]], 30_000]);
+  now = b2 + 10_000;
+  for (const p of s.spelers) assert.ok(spel.act(s, p.id, { soort: 'klaar', beurt: s.beurt }, now, new Set(['p0', 'p1', 'p2'])).ok);
+  assert.deepEqual([s.ronde.liedjes[0], s.ronde.deel, s.ronde.tot - now], [blok[2], 2, 40_000], 'de 80 seconden die over zijn, worden over twee nummers verdeeld');
+  // Na een herstart met achterstand loopt de klok alle nummers langs en sluit de ronde af.
+  spel.advance(s, s.eindigt + 60_000); assert.notEqual(s.fase, 'muziek');
+});
+
 test('stemmen: de dubbele stem beslist bij gelijke stand; een gekochte extra stem telt mee', () => {
   let now = 9_000_000; const s = groep(['Nina', 'Samir', 'Eva']);
   spel.act(s, 'p0', { soort: 'start', tempo: 'echt' }, now);

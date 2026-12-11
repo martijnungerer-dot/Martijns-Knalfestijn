@@ -9,6 +9,7 @@ export const SLOT_MUNTEN_PP = 10;       // groepspot: per 10 munten per speler 2
 export const SLOT_KOOP_MAX = 3;         // hooguit 1 minuut gekocht
 export const MAX_TRAINING = 53 * 60;    // van Start tot het einde van de slotronde hooguit 53 minuten; de 2 minuten basis blijven altijd staan
 export const STAP_PUNTEN = [1, 1, 1, 2, 2, 2, 3, 3];
+export const MUZIEK_MAX_LIEDJES = 3;     // muziekronde: vragen over hooguit de laatste drie nummers van het blok, de tijd eerlijk verdeeld
 export const MUNTEN_GOED = 1;           // één munt voor een vraag die in één keer goed is; een herkansing levert geen munt op
 export const MUNTEN_WINST = 3;
 export const STARTGELD = 10;           // iedereen begint met 10 munten

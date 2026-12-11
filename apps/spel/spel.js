@@ -57,7 +57,11 @@ function tik() {
   $('hourbar').style.width = Math.min(100, s / 3000 * 100) + '%';
   const r = rest(), t = totaal();
   if (['wstem', 'stem', 'winkel'].includes(S.fase)) { $('p-clock').textContent = fmt(r); countdown($('panel'), r, t); }
-  if (['muziek', 'slot'].includes(S.fase)) { $('pz-clock').textContent = fmt(r); countdown($('puzzle'), r, t); if (!$('panel').hidden) { $('p-clock').textContent = fmt(r); countdown($('panel'), r, t); } }
+  if (['muziek', 'slot'].includes(S.fase)) {
+    // Klinken er meer nummers in de ronde, dan telt de klok af naar het einde van de vragen over dit nummer.
+    const d = S.ronde?.van ? S.ronde.tot ?? S.eindigt : null, sch = S.fasePlan ? S.fasePlan / S.faseDuur : 1, rr = d ? Math.max(0, (d - nu()) / 1000) * sch : r, tt = d ? Math.max(1, (d - S.ronde.van) / 1000 * sch) : t;
+    $('pz-clock').textContent = fmt(rr); countdown($('puzzle'), rr, tt); if (!$('panel').hidden) { $('p-clock').textContent = fmt(rr); countdown($('panel'), rr, tt); }
+  }
   if (['pak', 'warmup', 'set', 'finale'].includes(S.fase)) { $('w-clock').textContent = fmt(r); $('w-bar').style.width = Math.max(0, 100 - fractie() * 100) + '%'; wissel(); beweeg(); winkelStraks(); }
   seinen();
 }
@@ -300,7 +304,7 @@ function toonVraag(v) {
   if (r.mijn.klaar) {
     $('puzzle').hidden = true;
     const goed = r.vragen.filter(q => q.stand === 'goed').length;
-    panel('♫ ' + (slot ? 'SLOTRONDE' : 'MUZIEKRONDE'), goed + ' van ' + r.vragen.length + ' in één keer goed', r.mijn.punten + (r.mijn.punten === 1 ? ' punt' : ' punten') + (r.deel < r.delen ? ' · is iedereen klaar, dan volgt het vorige nummer' : ''), { close: false, kind: 'muziek' });
+    panel('♫ ' + (slot ? 'SLOTRONDE' : 'MUZIEKRONDE'), goed + ' van ' + r.vragen.length + ' in één keer goed', r.mijn.punten + (r.mijn.punten === 1 ? ' punt' : ' punten') + (r.deel < r.delen ? ' · hierna volgt het vorige nummer' : ''), { close: false, kind: 'muziek' });
     $('panel').dataset.uitslag = goed === r.vragen.length ? 'goed' : 'fout'; tik(); return;
   }
   hidePanel();
@@ -596,6 +600,8 @@ function uitlegNu() {
 }
 $('w-nu').addEventListener('click', uitlegNu);
 $('w-crew').addEventListener('click', uitlegNu);
+// Niet inzoomen met twee vingers (oudere iPhones luisteren niet naar de instelling in de pagina).
+document.addEventListener('gesturestart', e => e.preventDefault());
 $('rotate-ok').addEventListener('click', () => $('rotate').classList.add('weg'));
 window.addEventListener('resize', fit);
 document.addEventListener('visibilitychange', () => { if (document.hidden || !KEY) return; blijfWakker(); if (!klaarGetoond && (!bron || bron.readyState === 2)) verbind(); });
