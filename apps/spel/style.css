@@ -514,7 +514,11 @@ body{margin:0}
 .qnav button{font:inherit;font-weight:700;border:0;border-radius:999px;background:var(--nacht);color:#fff;min-width:34px;height:34px;padding:0 10px;cursor:pointer;line-height:1}
 .qnav button.klaar{background:var(--succes)}
 .answers button.fout{background:#FBE3E1!important;border-left-color:var(--st-rood)!important;text-decoration:line-through;opacity:.75}
-.trede.dans svg,#fi-rank li.dans{animation:jog .45s ease-in-out infinite}
+/* Dansje bij de uitslag: het poppetje zwiert en springt duidelijk, met muzieknoten erboven; ook wie buiten het podium eindigt, krijgt een dansend poppetje. */
+.trede.dans svg,#fi-rank li.dans svg{animation:dans .8s ease-in-out infinite;transform-origin:50% 100%}
+.trede.dans::before{content:"♪ ♫";font-size:1.1rem;color:var(--st-oranje);animation:bob .8s ease-in-out infinite}
+#fi-rank li.dans svg{vertical-align:bottom;margin-right:6px}
+@keyframes dans{0%,100%{transform:translate(-8px,0) rotate(-16deg)}25%,75%{transform:translate(0,-14px) rotate(0)}50%{transform:translate(8px,0) rotate(16deg)}}
 .winkelstraks{background:var(--geel);color:var(--nacht);border-radius:999px;padding:6px 16px;font-weight:700;font-size:1rem;animation:bob 1s ease-in-out infinite}
 #geluid.uit{background:var(--st-rood);border-color:var(--st-rood);animation:bob 1s ease-in-out infinite}
 #geluid[aria-pressed="true"]{background:var(--st-oranje);border-color:var(--st-oranje);color:var(--nacht)}

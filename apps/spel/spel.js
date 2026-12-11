@@ -379,7 +379,7 @@ function toonUitslag(v) {
   $('fi-title').textContent = top.length > 1 ? 'Gedeelde winst: ' + top.map(p => p.name).join(' en ') : r[0].id === 'me' ? 'Jij wint!' : r[0].name + ' wint!';
   const pod = $('fi-podium'); pod.innerHTML = '';
   [1, 0, 2].forEach(k => { const p = r[k]; if (!p) return; const d = el('div', 'trede t' + (k + 1) + (p.dans ? ' dans' : '')); d.innerHTML = avatarSVG(p.av, k === 0 ? 58 : 46) + '<em></em><div><b>' + (k + 1) + '</b><span></span></div>'; d.querySelector('em').textContent = p.name + (p.id === 'me' ? ' (jij)' : ''); d.querySelector('span').textContent = p.points + ' pt'; pod.appendChild(d); });
-  $('fi-rank').innerHTML = ''; r.slice(3).forEach(p => $('fi-rank').appendChild(el('li', p.dans ? 'dans' : '', (p.dans ? '🕺 ' : '') + p.name + (p.id === 'me' ? ' (jij)' : '') + ' · ' + p.points + ' pt')));
+  $('fi-rank').innerHTML = ''; r.slice(3).forEach(p => { const li = el('li', p.dans ? 'dans' : ''); if (p.dans) li.innerHTML = avatarSVG(p.av, 34); li.appendChild(document.createTextNode(p.name + (p.id === 'me' ? ' (jij)' : '') + ' · ' + p.points + ' pt')); $('fi-rank').appendChild(li); });
   // Vergelijking met andere groepen (vanaf drie spelers): punten per speler en zwaarte als balk zonder cijfers
   const nl = x => x.toFixed(1).replace('.', ','), u = v.uitslag;
   const rows = [...(v.anderen || []).filter(g => g.n >= 3).sort((a, b) => b.pts - a.pts).slice(0, 4), { ...u, ons: true }].sort((a, b) => b.pts - a.pts);

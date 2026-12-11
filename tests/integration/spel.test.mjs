@@ -407,6 +407,28 @@ test('kaart: springen leidt nooit rechtstreeks naar De springfabriek, kettlebell
   }
 });
 
+test('geen dubbel werk: de groep krijgt geen finale met twee of meer oefeningen die ze die training al deed', () => {
+  // Loop elke route over de kaart, op elke dag: A-rij, B-rij, C-rij, en kijk welke twee finales de groep dan kan kiezen.
+  let routes = 0, geruild = 0;
+  for (let d = 1; d <= 28; d++) for (const a of [1, 2, 3, 4]) for (const b of I.NEXT['Q2' + a]) for (const c of I.NEXT['Q3' + b[1]]) {
+    const dag = '2026-12-' + String(d).padStart(2, '0'), s = spel.nieuw(dag + '-13', dag); let now = 1_000_000;
+    ['Nina', 'Samir'].forEach((naam, i) => spel.join(s, { id: 'p' + i, naam, av: {} }));
+    spel.act(s, 'p0', { soort: 'start', tempo: 'echt' }, now);
+    const voor = JSON.stringify(s.kaart.exits), wil = ['A' + a, b, c];
+    while (!(s.stem && s.stem.soort === 'finale')) {
+      if (s.stem) { const k = s.stem.opties.find(o => wil.includes(o)) ?? s.stem.opties[0]; for (const p of s.spelers) spel.act(s, p.id, { soort: 'stem', keuze: k }, now); }
+      now += 1000; spel.advance(s, now);
+    }
+    assert.deepEqual(s.gelopen.filter(id => I.soort(id) === 'set'), wil);
+    const labels = wil.map(id => s.kaart.sets[id].label), keuze = spel.view(s, now, 'p0').stem.opties;
+    assert.equal(keuze.length, 2); assert.deepEqual(Object.values(s.kaart.exits).sort(), ['F1', 'F2', 'F3', 'F4']);
+    for (const o of keuze) assert.ok(I.dubbel(o.f, labels) < 2, `${dag} ${labels.join(' → ')}: ${o.name} herhaalt ${I.dubbel(o.f, labels)} oefeningen`);
+    if (labels.some(l => /Schaatssprongen/.test(l))) assert.ok(!keuze.some(o => o.f === 'F3'), 'na schaatssprongen en plank shoulder taps geen springfabriek');
+    routes++; if (JSON.stringify(s.kaart.exits) !== voor) geruild++;
+  }
+  assert.equal(routes, 28 * 16); assert.ok(geruild > 0 && geruild < routes / 2, 'er wordt alleen geruild waar het nodig is: ' + geruild + ' van ' + routes);
+});
+
 test('muziekbestanden worden op titel aan de vragenbank gekoppeld', () => {
   const map = koppel(['Come Together (2019 Mix) - The Beatles.mp3', 'Jaden Bojsen - ERICA - Snap.mp3', 'Sweet Child O Mine.mp3', 'Thunderstruck - AC_DC.mp3', "Don't Stop Me Now - Queen.mp3", "Don't Stop The Music - Rihanna.mp3", 'Oos Joos - Bier en Zwere Sjek.mp3', 'notities.txt'], bank.songs);
   const titel = n => bank.songs.find(s => s.playlist_position === +n).title;

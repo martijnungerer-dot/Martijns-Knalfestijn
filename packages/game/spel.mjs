@@ -181,6 +181,23 @@ function biedAan(s, p) {
 }
 const signaal = (s, soort, extra = {}) => { s.signaal = { soort, ...extra, nr: (s.signaal?.nr ?? 0) + 1 }; };
 
+// Na de keuze van de derde set staat vast uit welke twee finales de groep straks kiest. Zitten twee of meer oefeningen van zo'n
+// finale al in de sets van deze training (bijvoorbeeld schaatssprongen en plank shoulder taps, en dan De springfabriek), dan
+// ruilt die finale op de kaart van plaats met een finale die dat niet heeft. Liefst een die ook niet eenzijdig is
+// (geen Kettlebellknaller na een kettlebellset, geen springfabriek na een springset); lukt dat niet, dan een andere.
+function ruilFinales(s, c) {
+  const labels = s.gelopen.filter(id => I.soort(id) === 'set').map(id => s.kaart.sets[id].label);
+  const t = s.kaart.sets[c].t, eenzijdig = f => (t === 'kb' && f === 'F2') || (t === 'spring' && f === 'F3');
+  const opties = I.NEXT['L' + c[1]], elders = Object.keys(s.kaart.exits).filter(e => !opties.includes(e));
+  for (const e of opties) {
+    if (I.dubbel(s.kaart.exits[e], labels) < 2) continue;
+    const vrij = elders.filter(x => I.dubbel(s.kaart.exits[x], labels) < 2).sort((a, b) => eenzijdig(s.kaart.exits[a]) - eenzijdig(s.kaart.exits[b]) || I.dubbel(s.kaart.exits[a], labels) - I.dubbel(s.kaart.exits[b], labels));
+    if (!vrij.length) continue;
+    const x = vrij[0]; [s.kaart.exits[e], s.kaart.exits[x]] = [s.kaart.exits[x], s.kaart.exits[e]];
+    elders.splice(elders.indexOf(x), 1);
+  }
+}
+
 // Loopt over de kaart tot de volgende stop: een winkel of een keuzepunt (muziekronde, daarna stemmen).
 function stap(s, t) {
   for (;;) {
@@ -244,6 +261,7 @@ function einde(s, t) {
         startBlok(s, t, 'finale', { titel: F.name, werk: F.work, hoe: F.hoe, int: F.int, keuze: 'Finale ' + F.name, finale: f, mat: F.mat, r: F.r });
       } else {
         const d = s.kaart.sets[pick];
+        if (pick[0] === 'C') ruilFinales(s, pick);
         startBlok(s, t, 'set', { titel: d.label.replace(' · ', ' + '), werk: d.work, hoe: d.hoe, int: d.int, keuze: d.label, k: d.k, mat: d.mat, r: d.r });
       }
       break;

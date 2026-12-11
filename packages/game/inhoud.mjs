@@ -49,11 +49,12 @@ export const SETS = {
   ],
 };
 
+// oef = de oefeningen van de finale, om te voorkomen dat een groep een finale krijgt met oefeningen die ze die training al deed.
 export const FINALES = {
-  F1: { r: 'f1', int: 4, name: 'Onder spanning', icon: 'O', color: '#c46a5a', mat: 'Stang', work: '6 rondes van 4 × 50 s · 5 × squat, press, curl, Romanian deadlift · 5 s omlaag, 5 s omhoog', hoe: 'Zes rondes van vier oefeningen: squat, press, curl en Romanian deadlift. Elke oefening duurt 50 seconden: 5 herhalingen, 5 tellen omlaag en 5 tellen omhoog.' },
-  F2: { int: 3, name: 'Kettlebellknaller', icon: 'K', color: '#f3c649', mat: 'Kettlebell', work: 'AMRAP · 5 swings · 5 cleans · 5 racked reverse lunges · 5 push press · alles links en rechts', hoe: 'Doe 5 swings, 5 cleans, 5 racked reverse lunges en 5 push presses, alles links en rechts. Begin daarna opnieuw, twintig minuten lang.' },
-  F3: { r: 'f3', int: 3, name: 'De springfabriek', icon: 'S', color: '#7fb5d8', mat: 'Lichaamsgewicht', work: '4 rondes · 40 s werk, 20 s rust · 1 min rust na elke ronde · wisselsprongen, plank shoulder taps, schaatssprongen, mountain climbers', hoe: 'Vier rondes van vier oefeningen: wisselsprongen, plank shoulder taps, schaatssprongen en mountain climbers. Steeds 40 seconden werken en 20 seconden rust. Na elke ronde een minuut rust.' },
-  F4: { int: 2, name: 'De vloer is van jou', icon: 'V', color: '#a6cf45', mat: 'Lichaamsgewicht', work: 'AMRAP · ladder · squat, push-up, reverse lunge, sit-up · 2 – 4 – 6 – 8 – 10 en terug', hoe: 'Doe 2 squats, 2 push-ups, 2 reverse lunges en 2 sit-ups. Daarna 4 van elk, dan 6, 8 en 10, en weer terug naar 2. Twintig minuten lang.' },
+  F1: { r: 'f1', int: 4, name: 'Onder spanning', oef: ['Squat', 'Press', 'Curl', 'Romanian deadlift'], icon: 'O', color: '#c46a5a', mat: 'Stang', work: '6 rondes van 4 × 50 s · 5 × squat, press, curl, Romanian deadlift · 5 s omlaag, 5 s omhoog', hoe: 'Zes rondes van vier oefeningen: squat, press, curl en Romanian deadlift. Elke oefening duurt 50 seconden: 5 herhalingen, 5 tellen omlaag en 5 tellen omhoog.' },
+  F2: { int: 3, name: 'Kettlebellknaller', oef: ['Swing', 'Clean', 'Racked reverse lunges', 'Push press'], icon: 'K', color: '#f3c649', mat: 'Kettlebell', work: 'AMRAP · 5 swings · 5 cleans · 5 racked reverse lunges · 5 push press · alles links en rechts', hoe: 'Doe 5 swings, 5 cleans, 5 racked reverse lunges en 5 push presses, alles links en rechts. Begin daarna opnieuw, twintig minuten lang.' },
+  F3: { r: 'f3', int: 3, name: 'De springfabriek', oef: ['Wisselsprongen', 'Plank shoulder taps', 'Schaatssprongen', 'Mountain climber'], icon: 'S', color: '#7fb5d8', mat: 'Lichaamsgewicht', work: '4 rondes · 40 s werk, 20 s rust · 1 min rust na elke ronde · wisselsprongen, plank shoulder taps, schaatssprongen, mountain climbers', hoe: 'Vier rondes van vier oefeningen: wisselsprongen, plank shoulder taps, schaatssprongen en mountain climbers. Steeds 40 seconden werken en 20 seconden rust. Na elke ronde een minuut rust.' },
+  F4: { int: 2, name: 'De vloer is van jou', oef: ['Squat', 'Push-up', 'Reverse lunge', 'Sit-up'], icon: 'V', color: '#a6cf45', mat: 'Lichaamsgewicht', work: 'AMRAP · ladder · squat, push-up, reverse lunge, sit-up · 2 – 4 – 6 – 8 – 10 en terug', hoe: 'Doe 2 squats, 2 push-ups, 2 reverse lunges en 2 sit-ups. Daarna 4 van elk, dan 6, 8 en 10, en weer terug naar 2. Twintig minuten lang.' },
 };
 
 // De winkel toont elke speler drie artikelen die hij kan betalen; hij kiest er één. cat = soort, voor afwisseling; wat = de regel uitleg op de kaart.
@@ -103,6 +104,10 @@ export function indeling(seed) {
   sh(SETS[1]).forEach((d, i) => { sets['A' + (i + 1)] = d; });
   return { sets, exits };
 }
+
+// Geen dubbel werk: hoeveel oefeningen van finale f zaten al in de sets die de groep deed (labels als "Swing · Push press").
+export const oefeningenVan = label => String(label).split(/ · | \+ /).map(x => x.trim().toLowerCase());
+export const dubbel = (f, labels) => { const al = new Set(labels.flatMap(oefeningenVan)); return FINALES[f].oef.filter(x => al.has(x.toLowerCase())).length; };
 
 // Wisselklok: de stukjes van een set of finale, als [tekst, seconden, rust?]. Leeg = geen vaste wissels (AMRAP, ladder).
 export function segmenten(r, label) {
