@@ -57,8 +57,12 @@ function tik() {
   $('hourbar').style.width = Math.min(100, s / 3000 * 100) + '%';
   const r = rest(), t = totaal();
   if (['wstem', 'stem', 'winkel'].includes(S.fase)) { $('p-clock').textContent = fmt(r); countdown($('panel'), r, t); }
-  if (['muziek', 'slot'].includes(S.fase)) { $('pz-clock').textContent = fmt(r); countdown($('puzzle'), r, t); if (!$('panel').hidden) { $('p-clock').textContent = fmt(r); countdown($('panel'), r, t); } }
-  if (['pak', 'warmup', 'set', 'finale'].includes(S.fase)) { $('w-clock').textContent = fmt(r); $('w-bar').style.width = Math.max(0, 100 - fractie() * 100) + '%'; wissel(); winkelStraks(); }
+  if (['muziek', 'slot'].includes(S.fase)) {
+    // Klinken er meer nummers in de ronde, dan telt de klok af naar het einde van de vragen over dit nummer.
+    const d = S.ronde?.van ? S.ronde.tot ?? S.eindigt : null, sch = S.fasePlan ? S.fasePlan / S.faseDuur : 1, rr = d ? Math.max(0, (d - nu()) / 1000) * sch : r, tt = d ? Math.max(1, (d - S.ronde.van) / 1000 * sch) : t;
+    $('pz-clock').textContent = fmt(rr); countdown($('puzzle'), rr, tt); if (!$('panel').hidden) { $('p-clock').textContent = fmt(rr); countdown($('panel'), rr, tt); }
+  }
+  if (['pak', 'warmup', 'set', 'finale'].includes(S.fase)) { $('w-clock').textContent = fmt(r); $('w-bar').style.width = Math.max(0, 100 - fractie() * 100) + '%'; wissel(); beweeg(); winkelStraks(); }
   seinen();
 }
 setInterval(tik, 200);
@@ -80,7 +84,7 @@ function stuk() {
   return [i, t, seg[i]];
 }
 // De hoeveelste ronde stuk i is: [nummer, totaal, woord]. Staat de telling al in de tekst ("Minuut 2 van 5",
-// "Ronde 1 van 3 · Squat"), dan geldt die; anders tellen de werkstukken. Tijdens rust telt de ronde die net was. Geen vaste rondes: null.
+// "Ronde 1 van 6 · Squat"), dan geldt die; anders tellen de werkstukken. Tijdens rust telt de ronde die net was. Geen vaste rondes: null.
 function ronde(i) {
   const seg = S.blok?.seg || [];
   let j = i; while (j > 0 && seg[j][2]) j--;
@@ -145,10 +149,10 @@ function sein(tonen, tril = true) {
   } catch {}
 }
 // Volgt de klok van het oefenblok en geeft de seinen: beginnen, halverwege, aftellen naar elke wissel, rust en einde.
-let seinStuk = '', seinTel = 0, seinHalf = false;
+let seinStuk = '', seinTel = 0, seinHalf = false, seinKlaar = false;
 function seinen() {
   const oefen = ['warmup', 'set', 'finale'].includes(S.fase);
-  if (!oefen && S.fase !== 'pak') { if (seinStuk && !seinStuk.startsWith('pak')) { sein(SEIN.rust); zeg('Klaar'); } seinStuk = ''; return; }
+  if (!oefen && S.fase !== 'pak') { if (seinStuk && !seinStuk.startsWith('pak')) { sein(SEIN.rust); if (!seinKlaar) zeg('Klaar'); } seinStuk = ''; seinKlaar = false; return; }
   const [i, t, seg] = oefen ? stuk() : [0, 0, null];
   const duur = seg ? seg[1] : totaal(), over = seg ? duur - t : rest(), rust = !!seg?.[2];
   const id = S.fase + '|' + S.faseStart + '|' + i, snel = S.fasePlan && S.fasePlan / S.faseDuur > 1.5;
@@ -157,7 +161,9 @@ function seinen() {
     if (seinStuk && oefen) {
       sein(rust ? SEIN.rust : SEIN.start);
       const r = seg && ronde(i);
-      if (!snel) zeg(!seg ? 'Start' : rust || / van /.test(seg[0]) || !r ? seg[0] : (r[0] === r[1] ? 'Laatste ronde' : 'Ronde ' + r[0] + ' van ' + r[1]) + '. ' + seg[0]);
+      // De rust na het laatste werkstuk is geen wissel meer: de groep is klaar.
+      seinKlaar = rust && i === S.blok.seg.length - 1;
+      if (!snel) zeg(seinKlaar ? 'Klaar' : !seg ? 'Start' : rust || / van /.test(seg[0]) || !r ? seg[0] : (r[0] === r[1] ? 'Laatste ronde' : 'Ronde ' + r[0] + ' van ' + r[1]) + '. ' + seg[0]);
     }
     // Bij "Pak je spullen" hoort de groep wat er komt en hoe het gaat (alleen als de telefoon het begin meemaakt).
     if (!oefen && !snel && duur - over < 3) zeg('Pak je spullen' + (S.blok.mat ? ': ' + S.blok.mat.toLowerCase() : '') + '. ' + S.blok.titel + '. ' + (S.blok.hoe || ''), 0);
@@ -232,11 +238,23 @@ function toonStem(v) {
 
 // "Volgende": tikt iedereen die verbonden is erop, dan gaat het spel meteen door naar de volgende stap.
 function verderKnop(v, cls) {
-  const ik = v.verder.includes(v.ik), b = el('button', cls + ' verder' + (ik ? ' aan' : ''), (ik ? '✓ Wacht op de rest · ' : 'Volgende › ') + v.verder.length + '/' + v.spelers.length);
+  const ik = v.verder.includes(v.ik), b = el('button', cls + ' verder' + (ik ? ' aan' : ''), (ik ? '✓ Wacht op de rest · ' : (['warmup', 'set', 'finale'].includes(v.fase) ? 'Klaar › ' : 'Volgende › ')) + v.verder.length + '/' + v.spelers.length);
   b.type = 'button'; b.disabled = ik; b.addEventListener('click', () => { b.disabled = true; doe('volgende'); });
   return b;
 }
 function verderInVlak(v) { const oud = $('p-verder'); if (oud) oud.remove(); const b = verderKnop(v, 'pbtn'); b.id = 'p-verder'; $('p-voted').after(b); }
+
+// De poppetjes op het oefenscherm doen allemaal hetzelfde, precies tegelijk: de oefening van het stuk dat nu loopt.
+// Bij rust en wissel staan ze stil. Heeft het blok geen vaste wissels (of noemt het stuk geen oefening, zoals
+// "Minuut 2 van 5"), dan doen ze samen om de beurt de oefeningen van het blok, elk 6 seconden.
+let crewMove = null;
+function beweeg() {
+  const b = S.blok, alle = movesFor((b.titel + ' ' + b.werk).replace(/emom|amrap|tabata|ladder|continu/gi, ''));
+  const s = S.fase !== 'pak' && b.seg?.length ? stuk()[2] : null;
+  const m = S.fase === 'pak' ? alle[0] : s?.[2] ? '' : (s && movesFor(s[0], [])[0]) || alle[Math.floor((nu() - S.faseStart) / 6000) % alle.length];
+  if (m === crewMove) return; crewMove = m;
+  for (const f of $('w-crew').children) { f.className = 'fig' + (m ? ' a-' + m : ''); f.querySelector('.kb')?.remove(); if (m === 'swing') f.querySelector('.body').after(el('i', 'kb')); }
+}
 
 let blokGetekend = '';
 function toonBlok(v) {
@@ -246,14 +264,15 @@ function toonBlok(v) {
     blokGetekend = sig;
     termen($('w-title'), b.titel); termen($('w-work'), b.hoe || b.werk); $('w-uitleg').hidden = true;
     $('w-extra').textContent = TIERS[b.int - 1].name;
-    const moves = movesFor(b.titel + ' ' + b.werk + ' ' + v.fase), crew = $('w-crew'); crew.innerHTML = '';
-    v.spelers.forEach((p, i) => { const m = moves[i % moves.length], f = el('div', 'fig a-' + m); f.innerHTML = '<div class="body">' + avatarSVG(p.av, 80) + '</div>' + (m === 'swing' ? '<i class="kb"></i>' : '') + '<small></small>'; f.querySelector('small').textContent = p.id === v.ik ? 'Jij' : p.naam; f.querySelector('.body').style.animationDelay = (-i * .17) + 's'; crew.appendChild(f); });
+    const crew = $('w-crew'); crew.innerHTML = ''; crewMove = null;
+    v.spelers.forEach(p => { const f = el('div', 'fig'); f.innerHTML = '<div class="body">' + avatarSVG(p.av, 80) + '</div><small></small>'; f.querySelector('small').textContent = p.id === v.ik ? 'Jij' : p.naam; crew.appendChild(f); });
     if (b.k) markDone(b.k); if (b.finale) markDone(b.finale);
   }
   const items = v.spelers.find(p => p.id === v.ik)?.items || {}, box = $('w-btns'); box.innerHTML = '';
+  { const k = el('button', 'wbtn', 'ⓘ Uitleg'); k.type = 'button'; k.onclick = uitlegNu; box.appendChild(k); }
   if (items.skip > 0) { const k = el('button', 'wbtn', '⏭ Overslaan (' + items.skip + ')'); k.type = 'button'; k.onclick = () => doe('skip'); box.appendChild(k); }
   if (!v.muziek.speler) { const k = el('button', 'wbtn', '🔈 Speel de muziek op deze telefoon'); k.type = 'button'; k.onclick = wisselBoombox; box.appendChild(k); }
-  if (v.fase === 'pak' || v.tempo !== 'echt') box.appendChild(verderKnop(v, 'wbtn'));
+  box.appendChild(verderKnop(v, 'wbtn')); // ook tijdens het oefenen: tikt iedereen op Klaar, dan gaat de groep door
   if (items.toeter > 0) { const k = el('button', 'wbtn', '📣 Toeter'); k.type = 'button'; k.onclick = () => doe('toeter'); box.appendChild(k); }
   $('workout').classList.toggle('pakken', v.fase === 'pak');
   $('workout').hidden = false; tik();
@@ -285,7 +304,7 @@ function toonVraag(v) {
   if (r.mijn.klaar) {
     $('puzzle').hidden = true;
     const goed = r.vragen.filter(q => q.stand === 'goed').length;
-    panel('♫ ' + (slot ? 'SLOTRONDE' : 'MUZIEKRONDE'), goed + ' van ' + r.vragen.length + ' in één keer goed', r.mijn.punten + (r.mijn.punten === 1 ? ' punt' : ' punten') + (r.deel < r.delen ? ' · is iedereen klaar, dan volgt het vorige nummer' : ''), { close: false, kind: 'muziek' });
+    panel('♫ ' + (slot ? 'SLOTRONDE' : 'MUZIEKRONDE'), goed + ' van ' + r.vragen.length + ' in één keer goed', r.mijn.punten + (r.mijn.punten === 1 ? ' punt' : ' punten') + (r.deel < r.delen ? ' · hierna volgt het vorige nummer' : ''), { close: false, kind: 'muziek' });
     $('panel').dataset.uitslag = goed === r.vragen.length ? 'goed' : 'fout'; tik(); return;
   }
   hidePanel();
@@ -360,7 +379,7 @@ function toonUitslag(v) {
   $('fi-title').textContent = top.length > 1 ? 'Gedeelde winst: ' + top.map(p => p.name).join(' en ') : r[0].id === 'me' ? 'Jij wint!' : r[0].name + ' wint!';
   const pod = $('fi-podium'); pod.innerHTML = '';
   [1, 0, 2].forEach(k => { const p = r[k]; if (!p) return; const d = el('div', 'trede t' + (k + 1) + (p.dans ? ' dans' : '')); d.innerHTML = avatarSVG(p.av, k === 0 ? 58 : 46) + '<em></em><div><b>' + (k + 1) + '</b><span></span></div>'; d.querySelector('em').textContent = p.name + (p.id === 'me' ? ' (jij)' : ''); d.querySelector('span').textContent = p.points + ' pt'; pod.appendChild(d); });
-  $('fi-rank').innerHTML = ''; r.slice(3).forEach(p => $('fi-rank').appendChild(el('li', p.dans ? 'dans' : '', (p.dans ? '🕺 ' : '') + p.name + (p.id === 'me' ? ' (jij)' : '') + ' · ' + p.points + ' pt')));
+  $('fi-rank').innerHTML = ''; r.slice(3).forEach(p => { const li = el('li', p.dans ? 'dans' : ''); if (p.dans) li.innerHTML = avatarSVG(p.av, 34); li.appendChild(document.createTextNode(p.name + (p.id === 'me' ? ' (jij)' : '') + ' · ' + p.points + ' pt')); $('fi-rank').appendChild(li); });
   // Vergelijking met andere groepen (vanaf drie spelers): punten per speler en zwaarte als balk zonder cijfers
   const nl = x => x.toFixed(1).replace('.', ','), u = v.uitslag;
   const rows = [...(v.anderen || []).filter(g => g.n >= 3).sort((a, b) => b.pts - a.pts).slice(0, 4), { ...u, ons: true }].sort((a, b) => b.pts - a.pts);
@@ -572,6 +591,17 @@ $('info').addEventListener('click', () => { if (S && (S.stem || S.winkel || S.fa
   if (S && S.tempo !== 'echt' && !['lobby', 'klaar'].includes(S.fase)) { const b = el('button', 'pbtn', 'Stop deze proefronde'); b.type = 'button'; b.addEventListener('click', () => doe('stop')); $('p-opts').appendChild(b); } });
 $('p-close').addEventListener('click', () => { hidePanel(); getekend = ''; teken(); });
 $('u-dicht').addEventListener('click', () => { $('w-uitleg').hidden = true; });
+// Uitleg bij wat de groep nu doet: de oefening van dit moment (tijdens rust de volgende), met eronder hoe het blok gaat.
+uitlegBlok = () => S && S.blok;
+function uitlegNu() {
+  const seg = S?.blok?.seg || [], oefen = ['warmup', 'set', 'finale'].includes(S?.fase);
+  const [i] = oefen && seg.length ? stuk() : [0], nu = oefen && seg.slice(i).find(x => !x[2]);
+  toonUitleg(nu ? oefeningenIn(nu[0])[0] : undefined);
+}
+$('w-nu').addEventListener('click', uitlegNu);
+$('w-crew').addEventListener('click', uitlegNu);
+// Niet inzoomen met twee vingers (oudere iPhones luisteren niet naar de instelling in de pagina).
+document.addEventListener('gesturestart', e => e.preventDefault());
 $('rotate-ok').addEventListener('click', () => $('rotate').classList.add('weg'));
 window.addEventListener('resize', fit);
 document.addEventListener('visibilitychange', () => { if (document.hidden || !KEY) return; blijfWakker(); if (!klaarGetoond && (!bron || bron.readyState === 2)) verbind(); });

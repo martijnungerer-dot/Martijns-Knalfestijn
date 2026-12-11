@@ -87,11 +87,18 @@ function scoreDeel(s) {
   }
   s.ronde = null;
 }
-// Muziekronde: iedereen is klaar met dit nummer, dus door naar de vragen over het nummer daarvoor.
+// Muziekronde: elk nummer krijgt een eerlijk deel van de tijd die er nog is. Is die om, dan volgen de vragen over het
+// nummer daarvoor, ook als nog niet iedereen klaar is: anders houdt één speler de hele groep bij het eerste nummer.
+function deelTijd(s, t) {
+  s.ronde.van = t;
+  s.ronde.tot = s.rondeRij?.length ? Math.round(t + (s.eindigt - t) / (1 + s.rondeRij.length)) : null;
+}
+// Muziekronde: iedereen is klaar met dit nummer of de tijd ervan is om, dus door naar de vragen over het nummer daarvoor.
 function volgendDeel(s, t) {
   const { deel, delen } = s.ronde;
   scoreDeel(s);
   nieuweRonde(s, 'muziek', s.rondeRij.shift(), t, { deel: deel + 1, delen });
+  deelTijd(s, t);
 }
 
 function scoreRonde(s, metWinnaar) {
@@ -108,13 +115,22 @@ function scoreRonde(s, metWinnaar) {
 // Iedereen die verbonden is, is klaar met dit nummer: dan volgt meteen het volgende nummer (muziekronde: het nummer dat
 // daarvoor klonk; slotronde: een nieuw nummer). Zijn de nummers op of is de tijd bijna om, dan stopt de ronde.
 // Geldt in elke fase met een klok: heeft iedereen die verbonden is op "Volgende" getikt, dan gaat het spel meteen door.
+// De winkel sluit ook zodra iedereen die verbonden is zijn keuze heeft gemaakt.
 export function rondeCheck(s, now, online) {
   if (!s.eindigt || s.fase === 'dank') return false;
   const ronde = s.ronde && ['muziek', 'slot'].includes(s.fase);
   let wie = ronde ? s.spelers.filter(p => s.ronde.per[p.id]) : s.spelers;
   if (online) { const aan = wie.filter(p => online.has(p.id)); if (aan.length) wie = aan; }
   if (!wie.length) return false;
-  if (!ronde) { if (!wie.every(p => (s.verder ?? []).includes(p.id))) return false; einde(s, now); return true; }
+  if (!ronde) {
+    // In de winkel is ook klaar wie zijn aankoop deed (en, bij "nummer kiezen", zijn nummer koos) of niets kan kopen.
+    const w = s.tempo !== 'loop' && s.fase === 'winkel' && s.winkel; // niet in de doorloopversie: daar stuurt alleen Verder
+    // Een oefenblok eindigt alleen eerder als meer dan de helft van de hele groep op "Klaar" tikte: telefoons die tijdens
+    // het oefenen in slaap vallen of wegvallen, mogen het blok niet voor iedereen beëindigen.
+    if (OEFENEN.includes(s.fase) && s.spelers.filter(p => (s.verder ?? []).includes(p.id)).length <= s.spelers.length / 2) return false;
+    const door = p => (s.verder ?? []).includes(p.id) || (w && (w.gekocht[p.id] ? !w.aanbod[p.id] : !w.keuzes[p.id]?.length));
+    if (!wie.every(door)) return false; einde(s, now); return true;
+  }
   if (!wie.every(p => s.ronde.per[p.id].klaar)) return false;
   const tijd = (s.eindigt - now) / 1000 >= 5;
   if (s.fase === 'slot' && tijd) { if (s.tempo === 'loop') bewaar(s); scoreRonde(s, false); startSlotLied(s, now); s.rev++; }
@@ -165,6 +181,23 @@ function biedAan(s, p) {
 }
 const signaal = (s, soort, extra = {}) => { s.signaal = { soort, ...extra, nr: (s.signaal?.nr ?? 0) + 1 }; };
 
+// Na de keuze van de derde set staat vast uit welke twee finales de groep straks kiest. Zitten twee of meer oefeningen van zo'n
+// finale al in de sets van deze training (bijvoorbeeld schaatssprongen en plank shoulder taps, en dan De springfabriek), dan
+// ruilt die finale op de kaart van plaats met een finale die dat niet heeft. Liefst een die ook niet eenzijdig is
+// (geen Kettlebellknaller na een kettlebellset, geen springfabriek na een springset); lukt dat niet, dan een andere.
+function ruilFinales(s, c) {
+  const labels = s.gelopen.filter(id => I.soort(id) === 'set').map(id => s.kaart.sets[id].label);
+  const t = s.kaart.sets[c].t, eenzijdig = f => (t === 'kb' && f === 'F2') || (t === 'spring' && f === 'F3');
+  const opties = I.NEXT['L' + c[1]], elders = Object.keys(s.kaart.exits).filter(e => !opties.includes(e));
+  for (const e of opties) {
+    if (I.dubbel(s.kaart.exits[e], labels) < 2) continue;
+    const vrij = elders.filter(x => I.dubbel(s.kaart.exits[x], labels) < 2).sort((a, b) => eenzijdig(s.kaart.exits[a]) - eenzijdig(s.kaart.exits[b]) || I.dubbel(s.kaart.exits[a], labels) - I.dubbel(s.kaart.exits[b], labels));
+    if (!vrij.length) continue;
+    const x = vrij[0]; [s.kaart.exits[e], s.kaart.exits[x]] = [s.kaart.exits[x], s.kaart.exits[e]];
+    elders.splice(elders.indexOf(x), 1);
+  }
+}
+
 // Loopt over de kaart tot de volgende stop: een winkel of een keuzepunt (muziekronde, daarna stemmen).
 function stap(s, t) {
   for (;;) {
@@ -176,11 +209,12 @@ function stap(s, t) {
     }
     // De vragen gaan over alle nummers die in dit blok klonken, het laatste eerst en één nummer tegelijk.
     // Het nummer dat nu klinkt loopt gewoon door tijdens zijn vragen.
-    const blok = [...new Set(s.muziek.blok)].reverse(), liedjes = blok.length ? blok : [s.muziek.huidig ?? s.muziek.volgorde[0]];
+    const blok = [...new Set(s.muziek.blok)].reverse().slice(0, I.MUZIEK_MAX_LIEDJES), liedjes = blok.length ? blok : [s.muziek.huidig ?? s.muziek.volgorde[0]];
     s.rondeRij = liedjes.slice(1); s.rondeTot = {};
     const opnieuw = s.frag?.n === liedjes[0] ? s.frag.start : null; // het nummer was in de winkel al uit en klinkt opnieuw
     nieuweRonde(s, 'muziek', liedjes[0], t, { delen: liedjes.length, heel: opnieuw == null && liedjes[0] === s.muziek.huidig, start: opnieuw ?? t });
     zetFase(s, 'muziek', t, duur(s, 'muziek'), I.PLAN.muziek);
+    deelTijd(s, t);
     return;
   }
 }
@@ -203,7 +237,7 @@ function einde(s, t) {
   switch (s.fase) {
     case 'wstem': {
       const keuze = tel(s), w = I.WARMUPS.find(x => x.id === keuze); s.stem = null; s.gestart = t;
-      startBlok(s, t, 'warmup', { titel: w.label, werk: w.work, hoe: w.hoe, int: w.int, keuze: w.label, mat: w.mat ?? '' });
+      startBlok(s, t, 'warmup', { titel: w.label, werk: w.work, hoe: w.hoe, int: w.int, keuze: w.label, mat: w.mat ?? '', r: w.r });
       break;
     }
     case 'winkel':
@@ -227,6 +261,7 @@ function einde(s, t) {
         startBlok(s, t, 'finale', { titel: F.name, werk: F.work, hoe: F.hoe, int: F.int, keuze: 'Finale ' + F.name, finale: f, mat: F.mat, r: F.r });
       } else {
         const d = s.kaart.sets[pick];
+        if (pick[0] === 'C') ruilFinales(s, pick);
         startBlok(s, t, 'set', { titel: d.label.replace(' · ', ' + '), werk: d.work, hoe: d.hoe, int: d.int, keuze: d.label, k: d.k, mat: d.mat, r: d.r });
       }
       break;
@@ -252,18 +287,23 @@ function einde(s, t) {
   s.rev++;
 }
 
+// Het eerstvolgende moment waarop de klok iets doet: het einde van de fase, of in een muziekronde het einde van de tijd
+// voor dit nummer. Doorloopversie: de klok stuurt niets.
+const deadline = s => s.tempo === 'loop' ? Infinity : Math.min(s.eindigt ?? Infinity, (s.fase === 'muziek' && s.ronde?.tot) || Infinity);
+
 // Verwerkt verstreken deadlines (ook met achterstand na een herstart). Geeft true terug als er iets veranderde.
 export function advance(s, now) {
   let veranderd = false;
   for (;;) {
-    const e = s.tempo === 'loop' ? Infinity : s.eindigt ?? Infinity; // doorloopversie: de klok stuurt niets
+    const e = deadline(s);
     if (now < e) break;
-    einde(s, e);
+    if (e < s.eindigt) { volgendDeel(s, e); s.rev++; } // de tijd van dit nummer is om: door naar het nummer daarvoor
+    else einde(s, e);
     veranderd = true;
   }
   return veranderd;
 }
-export const nextDeadline = s => { const t = s.tempo === 'loop' ? Infinity : s.eindigt ?? Infinity; return Number.isFinite(t) ? t : null; };
+export const nextDeadline = s => { const t = deadline(s); return Number.isFinite(t) ? t : null; };
 
 export function join(s, { id, naam, av }) {
   naam = String(naam ?? '').trim().replace(/\s+/g, ' ').slice(0, 16);
@@ -359,7 +399,6 @@ export function act(s, pid, a, now, online) {
     case 'klaar': case 'volgende': {
       // In een vragenronde: ik ben klaar. In elke andere fase met een klok: wat mij betreft door naar de volgende stap.
       if (!s.eindigt || s.fase === 'dank') return fout(409, 'geen_klok', 'Er valt nu niets over te slaan.');
-      if (s.tempo === 'echt' && OEFENEN.includes(s.fase)) return fout(409, 'oefenen', 'Een oefenblok maak je af.');
       const r = s.ronde?.per[pid];
       if (r) r.klaar = true; else if (!(s.verder ??= []).includes(pid)) s.verder.push(pid);
       s.rev++;
@@ -392,13 +431,15 @@ export function act(s, pid, a, now, online) {
         case 'toeter': p.toeter = true; p.items.toeter++; break;
         default: p.items[item.id]++; // skip, herkans, stem
       }
-      return klaar();
+      s.rev++; rondeCheck(s, now, online); // heeft iedereen gekozen, dan gaat het spel meteen door
+      return { ok: true };
     }
     case 'kies': {
       const lijst = s.winkel?.aanbod[pid];
       if (!lijst?.includes(a.n)) return fout(409, 'kies', 'Dat nummer kun je nu niet kiezen.');
       s.muziek.wachtrij.push(a.n); delete s.winkel.aanbod[pid];
-      return klaar();
+      s.rev++; rondeCheck(s, now, online);
+      return { ok: true };
     }
     case 'skip': {
       if (!HOORBAAR.includes(s.fase)) return fout(409, 'geen_muziek', 'Dat kan alleen tijdens het oefenen.');
@@ -451,7 +492,7 @@ export function view(s, now, pid) {
     v.stem = { soort: s.stem.soort, opties: s.stem.opties.map(info), gestemd: Object.keys(s.stem.stemmen), mijn: ik ? s.stem.stemmen[ik] ?? null : null };
   }
   if (r) {
-    v.ronde = { soort: r.soort, deel: r.deel, delen: r.delen, wie: Object.fromEntries(s.spelers.filter(p => r.per[p.id]).map(p => [p.id, { klaar: r.per[p.id].klaar, punten: r.per[p.id].pt }])) };
+    v.ronde = { soort: r.soort, deel: r.deel, delen: r.delen, van: r.van ?? null, tot: r.tot ?? null, wie: Object.fromEntries(s.spelers.filter(p => r.per[p.id]).map(p => [p.id, { klaar: r.per[p.id].klaar, punten: r.per[p.id].pt }])) };
     if (mr) {
       v.ronde.mijn = { klaar: mr.klaar, punten: mr.pt };
       v.ronde.vragen = mr.v.map((q, nr) => {

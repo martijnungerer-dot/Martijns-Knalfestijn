@@ -432,7 +432,15 @@ button{font:inherit;color:inherit}
 .term:hover,.term:focus-visible{color:var(--geel)}
 .uitleg{position:absolute;inset:10px;z-index:5;background:var(--nacht);border-radius:22px;display:grid;grid-template-columns:140px 1fr;align-items:center;gap:16px;padding:16px 22px;text-align:left;box-shadow:0 8px 30px #0006}
 .uitleg[hidden]{display:none}
-.uitleg h3{margin:0 0 6px;font-size:1.4rem;color:var(--geel)}.uitleg p{margin:0 0 12px;font-size:1.05rem;line-height:1.4}
+.uitleg{overflow:auto}
+/* Sluiten staat links onder het poppetje, zodat de knop ook bij een lange uitleg in beeld blijft. */
+.uitleg>.fig{grid-column:1;grid-row:1;align-self:end}.uitleg>div:not(.fig){grid-column:2;grid-row:1 / span 2}.uitleg>#u-dicht{grid-column:1;grid-row:2;justify-self:center;align-self:start}
+.uitleg h3{margin:0 0 4px;font-size:1.6rem;color:var(--geel)}.uitleg p{margin:0 0 10px;font-size:1.2rem;line-height:1.35}
+.u-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}.u-tabs:empty{display:none}
+.u-tabs button{font:inherit;font-weight:700;font-size:.95rem;color:#fff;background:#ffffff26;border:0;border-radius:999px;padding:6px 12px;cursor:pointer}
+.u-tabs button[aria-pressed="true"]{background:var(--geel);color:var(--nacht)}
+.u-hoe{background:#ffffff1a;border-radius:14px;padding:8px 12px;margin:0 0 10px}.u-hoe b{display:block;font-size:.85rem;letter-spacing:.04em;text-transform:uppercase;opacity:.8}.u-hoe p{margin:2px 0 0;font-size:1.1rem}
+.workout .nu,.workout .crew{cursor:pointer}
 .uitleg .fig{justify-self:center}
 .workout{position:absolute}
 .workout h2{font-size:1.35rem;line-height:1.2}.workout .work{font-size:.95rem}
@@ -470,6 +478,8 @@ button{font:inherit;color:inherit}
 @media (prefers-reduced-motion:reduce){.fig .body,.fig .kb{animation:none!important}}
 /* ---------- Echte app: toevoegingen ---------- */
 html,body{height:100%}
+/* Het spel heeft een vaste indeling: inzoomen (knijpen of dubbel tikken) schuift knoppen buiten beeld. Vegen over de kaart blijft werken. */
+html{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{margin:0}
 #pause,.notes,.pauzelabel{display:none!important}
 .st-fout{color:var(--st-rood);font-weight:700;margin:0}
@@ -504,7 +514,11 @@ body{margin:0}
 .qnav button{font:inherit;font-weight:700;border:0;border-radius:999px;background:var(--nacht);color:#fff;min-width:34px;height:34px;padding:0 10px;cursor:pointer;line-height:1}
 .qnav button.klaar{background:var(--succes)}
 .answers button.fout{background:#FBE3E1!important;border-left-color:var(--st-rood)!important;text-decoration:line-through;opacity:.75}
-.trede.dans svg,#fi-rank li.dans{animation:jog .45s ease-in-out infinite}
+/* Dansje bij de uitslag: het poppetje zwiert en springt duidelijk, met muzieknoten erboven; ook wie buiten het podium eindigt, krijgt een dansend poppetje. */
+.trede.dans svg,#fi-rank li.dans svg{animation:dans .8s ease-in-out infinite;transform-origin:50% 100%}
+.trede.dans::before{content:"♪ ♫";font-size:1.1rem;color:var(--st-oranje);animation:bob .8s ease-in-out infinite}
+#fi-rank li.dans svg{vertical-align:bottom;margin-right:6px}
+@keyframes dans{0%,100%{transform:translate(-8px,0) rotate(-16deg)}25%,75%{transform:translate(0,-14px) rotate(0)}50%{transform:translate(8px,0) rotate(16deg)}}
 .winkelstraks{background:var(--geel);color:var(--nacht);border-radius:999px;padding:6px 16px;font-weight:700;font-size:1rem;animation:bob 1s ease-in-out infinite}
 #geluid.uit{background:var(--st-rood);border-color:var(--st-rood);animation:bob 1s ease-in-out infinite}
 #geluid[aria-pressed="true"]{background:var(--st-oranje);border-color:var(--st-oranje);color:var(--nacht)}

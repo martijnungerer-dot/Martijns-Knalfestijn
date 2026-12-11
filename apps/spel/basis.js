@@ -9,7 +9,7 @@ const TIERS=[{id:1,name:'Licht',w:1},{id:2,name:'Middelzwaar',w:2},{id:3,name:'Z
 const W=2520,H=580,LANE={T:175,M:305,B:435};
 const C={grass:'#5dbb4f',grassD:'#3f9a3a',lime:'#a6cf45',limeD:'#8fbd38',sand:'#ecc77a',earth:'#b06a36',earthD:'#87491f',road:'#F9D58A',roadE:'#D9962A',ink:'#1D1D1D',paper:'#fff9e9',gold:'#f3c649',red:'#d9533c',stone:'#9aa7a6',stoneD:'#6f7d7c',tree:'#2f8a45',treeL:'#46a85a'};
 const F={
-  F1:{int:4,name:'Onder spanning',icon:'O',color:'#c46a5a',y:110,mat:'Stang',work:'3 rondes van 4 × 100 s · 10 × squat, press, curl, Romanian deadlift · 5 s omlaag, 5 s omhoog'},
+  F1:{int:4,name:'Onder spanning',icon:'O',color:'#c46a5a',y:110,mat:'Stang',work:'6 rondes van 4 × 50 s · 5 × squat, press, curl, Romanian deadlift · 5 s omlaag, 5 s omhoog'},
   F2:{int:3,name:'Kettlebellknaller',icon:'K',color:'#f3c649',y:240,mat:'Kettlebell',work:'AMRAP · 5 swings · 5 cleans · 5 racked reverse lunges · 5 push press · alles links en rechts'},
   F3:{int:3,name:'De springfabriek',icon:'S',color:'#7fb5d8',y:370,mat:'Lichaamsgewicht',work:'4 rondes · 40 s werk, 20 s rust · 1 min rust na elke ronde · wisselsprongen, plank shoulder taps, schaatssprongen, mountain climbers'},
   F4:{int:2,name:'De vloer is van jou',icon:'V',color:'#a6cf45',y:500,mat:'Lichaamsgewicht',work:'AMRAP · ladder · squat, push-up, reverse lunge, sit-up · 2 – 4 – 6 – 8 – 10 en terug'},
@@ -109,6 +109,8 @@ const UITLEG={
  'Tabata':'Korte stukjes voluit: 20 seconden werken, 10 seconden rust, steeds om en om.',
  'Ladder':'De aantallen veranderen per rondje. Je werkt het rijtje af en begint daarna opnieuw.',
  'Continu':'Zonder pauze doorwerken. Alleen de wissel tussen de twee oefeningen is je rust.',
+ 'Squat':'Voeten op schouderbreedte. Zak door je knieën alsof je gaat zitten, rug recht, en kom weer omhoog.',
+ 'Push-up':'Handen onder je schouders, lichaam recht als een plank. Zak tot je borst bijna de grond raakt en duw jezelf omhoog.',
  'Bent-over row':'Buig vanuit je heupen voorover met een rechte rug. Trek de stang naar je navel en laat rustig zakken.',
  'Push press':'Zak een klein stukje door je knieën en duw het gewicht in één beweging boven je hoofd.',
  'Overhead press':'Druk de stang vanaf je schouders recht omhoog tot je armen gestrekt zijn. Zonder hulp van je benen.',
@@ -137,10 +139,23 @@ const termKey=t=>Object.keys(UITLEG).find(k=>k.toLowerCase()===t.toLowerCase());
 // Woorden met uitleg worden aantikbaar; de tekst zelf blijft kaal
 function termen(el,text){el.innerHTML='';text.split(TERMRE).forEach(part=>{const k=termKey(part);if(!k){el.appendChild(document.createTextNode(part));return;}
   const b=document.createElement('button');b.type='button';b.className='term';b.textContent=part;b.addEventListener('click',()=>toonUitleg(k));el.appendChild(b);});}
-function toonUitleg(k){$('u-naam').textContent=k;$('u-tekst').textContent=UITLEG[k];const m=movesFor(k)[0];const f=$('u-fig');f.className='fig a-'+m;f.innerHTML='<div class="body">'+avatarSVG(me().av,90)+'</div>'+(m==='swing'?'<i class="kb"></i>':'');$('w-uitleg').hidden=false;}
+const METHODES=['EMOM','AMRAP','Tabata','Ladder','Continu'];
+// De oefeningen met uitleg die in een tekst voorkomen, in volgorde.
+const oefeningenIn=t=>[...new Set(String(t).split(TERMRE).map(termKey).filter(k=>k&&!METHODES.includes(k)))];
+let uitlegBlok=()=>null; // het oefenblok dat nu loopt; spel.js vult dit in
+// Groot uitlegvlak over het oefenscherm: de oefening met een bewegend poppetje, de andere oefeningen van het blok als knoppen,
+// en eronder hoe het blok gaat. Zonder k: de eerste oefening van het blok (of alleen hoe het blok gaat).
+function toonUitleg(k){
+  const b=uitlegBlok(),namen=b?oefeningenIn(b.titel+' · '+b.werk):[];
+  if(!k)k=namen[0];if(!k&&!b)return;
+  $('u-naam').textContent=k||b.titel;$('u-tekst').textContent=k?UITLEG[k]:'';
+  const tabs=$('u-tabs');tabs.innerHTML='';
+  if(namen.length>1)namen.forEach(n=>{const t=document.createElement('button');t.type='button';t.textContent=n;t.setAttribute('aria-pressed',String(n===k));t.addEventListener('click',()=>toonUitleg(n));tabs.appendChild(t);});
+  $('u-hoe').hidden=!(b&&b.hoe);$('u-hoetekst').textContent=b&&b.hoe||'';
+  const m=movesFor(k||b.titel)[0];const f=$('u-fig');f.className='fig a-'+m;f.innerHTML='<div class="body">'+avatarSVG(me().av,110)+'</div>'+(m==='swing'?'<i class="kb"></i>':'');$('w-uitleg').hidden=false;}
 $('u-dicht').addEventListener('click',()=>$('w-uitleg').hidden=true);
-const MOVES=[[/emom|amrap|tabata|ladder|continu/,'jog'],[/press|curl|snatch|clean/,'press'],[/wisselsprong|schaats/,'jump'],[/taps/,'plank'],[/de beer|lopen/,'jog'],[/squat|lunge|thruster|goblet|wall ?ball/,'squat'],[/push(?! ?press)|opdruk|dip/,'pushup'],[/roei|row/,'row'],[/fiets|bike|airbike/,'bike'],[/spring|jump|burpee|jack|touw|box/,'jump'],[/kettlebell|swing|wac|clean|snatch/,'swing'],[/plank|hollow|core/,'plank'],[/deadlift|rdl|hinge/,'swing'],[/sit-up|situp|crunch/,'situp'],[/step-up|stepup/,'jog'],[/carry|farmer|wandel|crawl/,'jog'],[/jog|huppel|beer|loop|ren|sprint|shuttle/,'jog'],[/cooling|stretch|rek|mobil/,'stretch']];
-function movesFor(t){t=t.toLowerCase();const hit=[];MOVES.forEach(([re,m])=>{const i=t.search(re);if(i>=0)hit.push([i,m]);});hit.sort((a,b)=>a[0]-b[0]);const out=[...new Set(hit.map(h=>h[1]))];return out.length?out:['jog'];}
+const MOVES=[[/emom|amrap|tabata|ladder|continu/,'jog'],[/press|curl|snatch|clean/,'press'],[/wisselsprong|schaats/,'jump'],[/taps|mountain/,'plank'],[/de beer|lopen/,'jog'],[/squat|lunge|thruster|goblet|wall ?ball/,'squat'],[/push(?! ?press)|opdruk|dip/,'pushup'],[/roei|row/,'row'],[/fiets|bike|airbike/,'bike'],[/spring|jump|burpee|jack|touw|box/,'jump'],[/kettlebell(?! lopen)|swing|wac|clean|snatch/,'swing'],[/plank|hollow|core/,'plank'],[/deadlift|rdl|hinge/,'swing'],[/sit-up|situp|crunch/,'situp'],[/step-up|stepup/,'jog'],[/carry|farmer|wandel|crawl/,'jog'],[/jog|huppel|beer|loop|ren|sprint|shuttle/,'jog'],[/cooling|stretch|rek|mobil/,'stretch']];
+function movesFor(t,geen=['jog']){t=t.toLowerCase();const hit=[];MOVES.forEach(([re,m])=>{const i=t.search(re);if(i>=0)hit.push([i,m]);});hit.sort((a,b)=>a[0]-b[0]);const out=[...new Set(hit.map(h=>h[1]))];return out.length?out:geen;}
 
 // Wat je eerder deed, onthoudt alleen deze telefoon
 let gedaan=new Set();try{gedaan=new Set(JSON.parse(localStorage.getItem('knalfeest-gedaan')||'[]'));}catch{}
