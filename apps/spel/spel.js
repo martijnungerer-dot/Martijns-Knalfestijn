@@ -54,7 +54,7 @@ function tik() {
   if (!S) return;
   const s = Math.round(S.klok + fractie() * S.fasePlan);
   $('hour').textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
-  $('hourbar').style.width = Math.min(100, s / 3000 * 100) + '%';
+  $('hourbar').style.width = Math.min(100, s / 2520 * 100) + '%';
   const r = rest(), t = totaal();
   if (['wstem', 'stem', 'winkel'].includes(S.fase)) { $('p-clock').textContent = fmt(r); countdown($('panel'), r, t); }
   if (['muziek', 'slot'].includes(S.fase)) {

@@ -166,9 +166,16 @@ function startBlok(s, t, soort, blok) {
   zetFase(s, 'pak', t, duur(s, 'pak'), soort === 'warmup' ? 0 : I.PLAN.pak);
 }
 
+// Slotronde: een nieuw nummer met zijn vragen. Elk nummer duurt hooguit SLOT_PER_LIED; daarna volgt het volgende, ook als
+// niet iedereen op Klaar tikte. Blijft er daarna te weinig tijd over voor nog een nummer, dan loopt dit nummer door tot het einde.
 function startSlotLied(s, t) {
   volgendLied(s, t); s.muziek.fragment = true;
   nieuweRonde(s, 'slot', s.muziek.huidig, t);
+  if (s.fase === 'slot') slotTijd(s, t);
+}
+function slotTijd(s, t) {
+  const schaal = s.fasePlan ? s.faseDuur / s.fasePlan : 1, tot = Math.round(t + I.SLOT_PER_LIED * schaal * 1000);
+  s.ronde.van = t; s.ronde.tot = s.eindigt - tot >= I.SLOT_REST * schaal * 1000 ? tot : null;
 }
 
 // Drie artikelen die deze speler kan betalen. De oranje pet staat er altijd bij zolang hij hem niet kocht; verder zoveel mogelijk afwisseling.
@@ -279,6 +286,7 @@ function einde(s, t) {
       const plan = I.SLOT_BASIS + s.slotBonus, sec = s.tempo === 'demo' ? Math.round(plan * I.DEMO.muziek / I.PLAN.muziek) : plan;
       startSlotLied(s, t);
       zetFase(s, 'slot', t, sec, plan);
+      slotTijd(s, t);
       break;
     }
     case 'slot': if (s.ronde) scoreRonde(s, false); s.muziek.huidig = null; zetFase(s, 'dank', t, duur(s, 'dank'), 0); break; // het laatste nummer klinkt door bij het bedankje en de uitslag
@@ -289,7 +297,7 @@ function einde(s, t) {
 
 // Het eerstvolgende moment waarop de klok iets doet: het einde van de fase, of in een muziekronde het einde van de tijd
 // voor dit nummer. Doorloopversie: de klok stuurt niets.
-const deadline = s => s.tempo === 'loop' ? Infinity : Math.min(s.eindigt ?? Infinity, (s.fase === 'muziek' && s.ronde?.tot) || Infinity);
+const deadline = s => s.tempo === 'loop' ? Infinity : Math.min(s.eindigt ?? Infinity, (['muziek', 'slot'].includes(s.fase) && s.ronde?.tot) || Infinity);
 
 // Verwerkt verstreken deadlines (ook met achterstand na een herstart). Geeft true terug als er iets veranderde.
 export function advance(s, now) {
@@ -297,7 +305,7 @@ export function advance(s, now) {
   for (;;) {
     const e = deadline(s);
     if (now < e) break;
-    if (e < s.eindigt) { volgendDeel(s, e); s.rev++; } // de tijd van dit nummer is om: door naar het nummer daarvoor
+    if (e < s.eindigt) { if (s.fase === 'slot') { scoreRonde(s, false); startSlotLied(s, e); } else volgendDeel(s, e); s.rev++; } // de tijd van dit nummer is om: door naar het volgende
     else einde(s, e);
     veranderd = true;
   }

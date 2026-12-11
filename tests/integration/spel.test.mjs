@@ -51,7 +51,7 @@ test('een hele training: fases, punten, slotronde en klok', () => {
     assert.ok(a.punten > b.punten && b.punten > 0);
     const slot = spel.view(s, now, 'p0').slot;
     assert.ok(slot >= 120 && slot <= 120 + 240 + 60 + 60, 'slotronde tussen 2 en 8 minuten');
-    assert.ok(Math.abs(s.klok - (47 * 60 + 4 * 20 + 30 + slot)) < 2, `klok ${s.klok} klopt met 48:50 plus de slotronde`);
+    assert.ok(Math.abs(s.klok - (37 * 60 + 4 * 20 + 30 + slot)) < 2, `klok ${s.klok} klopt met 38:50 plus de slotronde`);
     assert.equal(s.keuzes.length, 5);
   }
 });
@@ -169,6 +169,25 @@ test('meer nummers in een blok: elk nummer krijgt een eerlijk deel van de tijd, 
   assert.deepEqual([s.ronde.liedjes[0], s.ronde.deel, s.ronde.tot - now], [blok[2], 2, 40_000], 'de 80 seconden die over zijn, worden over twee nummers verdeeld');
   // Na een herstart met achterstand loopt de klok alle nummers langs en sluit de ronde af.
   spel.advance(s, s.eindigt + 60_000); assert.notEqual(s.fase, 'muziek');
+});
+
+test('slotronde: elk nummer duurt hooguit 45 seconden, ook als niemand op Klaar tikt; het laatste nummer loopt door tot het einde', () => {
+  let now = 9_000_000; const s = groep(['Nina', 'Samir']);
+  spel.act(s, 'p0', { soort: 'start', tempo: 'echt' }, now);
+  now = totFase(s, 'finale', now); now = s.eindigt; spel.advance(s, now);
+  assert.equal(s.fase, 'slot'); const begin = now, eind = s.eindigt, duur = (eind - begin) / 1000, liedjes = [s.ronde.liedjes[0]];
+  assert.ok(duur >= 120);
+  assert.equal(spel.view(s, now, 'p0').ronde.tot - begin, 45_000); assert.equal(spel.nextDeadline(s) - begin, 45_000);
+  assert.ok(antwoord(s, 'p0', now, 0).goed);
+  // Niemand tikt op Klaar: de klok loopt de nummers langs.
+  while (s.fase === 'slot') {
+    const tot = spel.nextDeadline(s); spel.advance(s, tot - 1); assert.equal(s.ronde.liedjes[0], liedjes.at(-1));
+    now = tot; spel.advance(s, now);
+    if (s.fase === 'slot') { liedjes.push(s.ronde.liedjes[0]); assert.ok(s.ronde.van === now && s.eindigt === eind); assert.ok(eind - now >= 20_000, 'een nieuw nummer begint alleen met minstens 20 seconden over'); }
+  }
+  assert.equal(now, eind, 'de slotronde eindigt op haar eigen tijd');
+  assert.equal(new Set(liedjes).size, liedjes.length); assert.equal(liedjes.length, Math.floor((duur - 20) / 45) + 1, liedjes.length + ' nummers in ' + duur + ' seconden');
+  assert.equal(s.spelers[0].punten >= 1, true, 'de punten van het eerste nummer zijn bijgeschreven');
 });
 
 test('stemmen: de dubbele stem beslist bij gelijke stand; een gekochte extra stem telt mee', () => {
@@ -442,7 +461,7 @@ test('laat aanhaken tijdens een lang oefenblok wist de training niet; een verlat
   const nina = (await post('join', { naam: 'Nina' })).headers.get('set-cookie').split(';')[0];
   assert.ok(nina.startsWith(cookieNaam(key) + '='));
   await post('act', { soort: 'start', tempo: 'echt' }, nina);
-  // Nina's telefoon blijft verbonden; twintig minuten lang tikt niemand (finale).
+  // Nina's telefoon blijft verbonden; tien minuten lang tikt niemand (finale).
   const stroom = await kamer.fetch(new Request('http://x/events', { headers: { cookie: nina } }), 'events'), lezer = stroom.body.getReader(); await lezer.read();
   now += 20 * 60_000;
   assert.equal((await post('join', { naam: 'Samir' })).status, 200);
@@ -548,7 +567,7 @@ test('dubbel tikken: een tik die bij de vorige fase of vragenronde hoorde, telt 
   assert.ok(spel.act(s, 'p0', { soort: 'klaar' }, now, aan).ok);
 });
 
-test('de hele training past binnen 53 minuten: de slotronde wordt zo nodig korter, maar nooit korter dan 2 minuten', () => {
+test('de hele training past binnen 43 minuten: de slotronde wordt zo nodig korter, maar nooit korter dan 2 minuten', () => {
   const totFinaleEinde = (vlot = 0) => {
     let now = 1_000_000; const begin = now, s = groep();
     spel.act(s, 'p0', { soort: 'start', tempo: 'echt' }, now);
@@ -560,7 +579,7 @@ test('de hele training past binnen 53 minuten: de slotronde wordt zo nodig korte
     return { s, duur: (s.eindigt - begin - vlot) / 1000, munten, over: s.spelers.reduce((a, p) => a + p.munten, 0) };
   };
   const vol = totFinaleEinde();
-  assert.equal(vol.duur, I.MAX_TRAINING, 'alle tijdvakken vol benut: precies 53 minuten');
+  assert.equal(vol.duur, I.MAX_TRAINING, 'alle tijdvakken vol benut: precies 43 minuten');
   assert.ok(vol.s.faseDuur >= I.SLOT_BASIS && vol.s.slotKort > 0);
   assert.equal(vol.s.pot, 0); assert.equal(vol.over, vol.munten, 'munten kopen geen tijd waar geen ruimte voor is');
   assert.equal(spel.view(vol.s, vol.s.faseStart, 'p0').slot, vol.s.faseDuur, 'het scherm toont de werkelijke slotronde');
@@ -595,7 +614,7 @@ test('na een herstart van de server wist een nieuwkomer de lopende training niet
   const t = kamerMet('2026-12-10-15'), nina = await t.koek('Nina');
   await t.post('act', { soort: 'start', tempo: 'echt' }, nina);
   await t.stroom(nina);
-  // Twintig minuten trainen: niemand tikt, de telefoon blijft verbonden en krijgt elke 15 seconden een ping.
+  // Tien minuten trainen: niemand tikt, de telefoon blijft verbonden en krijgt elke 15 seconden een ping.
   for (let i = 0; i < 80; i++) { t.now += 15_000; await t.kamer.tick(); t.kamer.ping(); await t.rust(); }
   t.herstart(); // alle verbindingen zijn weg; de telefoons melden zich pas over een paar seconden weer
   t.now += 2000;
