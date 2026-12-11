@@ -125,6 +125,9 @@ export function rondeCheck(s, now, online) {
   if (!ronde) {
     // In de winkel is ook klaar wie zijn aankoop deed (en, bij "nummer kiezen", zijn nummer koos) of niets kan kopen.
     const w = s.tempo !== 'loop' && s.fase === 'winkel' && s.winkel; // niet in de doorloopversie: daar stuurt alleen Verder
+    // Een oefenblok eindigt alleen eerder als meer dan de helft van de hele groep op "Klaar" tikte: telefoons die tijdens
+    // het oefenen in slaap vallen of wegvallen, mogen het blok niet voor iedereen beëindigen.
+    if (OEFENEN.includes(s.fase) && s.spelers.filter(p => (s.verder ?? []).includes(p.id)).length <= s.spelers.length / 2) return false;
     const door = p => (s.verder ?? []).includes(p.id) || (w && (w.gekocht[p.id] ? !w.aanbod[p.id] : !w.keuzes[p.id]?.length));
     if (!wie.every(door)) return false; einde(s, now); return true;
   }
@@ -378,7 +381,6 @@ export function act(s, pid, a, now, online) {
     case 'klaar': case 'volgende': {
       // In een vragenronde: ik ben klaar. In elke andere fase met een klok: wat mij betreft door naar de volgende stap.
       if (!s.eindigt || s.fase === 'dank') return fout(409, 'geen_klok', 'Er valt nu niets over te slaan.');
-      if (s.tempo === 'echt' && OEFENEN.includes(s.fase)) return fout(409, 'oefenen', 'Een oefenblok maak je af.');
       const r = s.ronde?.per[pid];
       if (r) r.klaar = true; else if (!(s.verder ??= []).includes(pid)) s.verder.push(pid);
       s.rev++;

@@ -258,16 +258,33 @@ test('volgende: tikt iedereen die verbonden is erop, dan gaat het spel meteen do
   spel.act(s, 'p0', { soort: 'volgende' }, now + 3000);
   assert.ok(spel.rondeCheck(s, now + 3000, new Set(['p0']))); assert.equal(s.fase, 'warmup');
   assert.ok(s.klok < 5, 'de klok telt alleen de tijd die echt is gebruikt');
-  // Een oefenblok maak je af: in een echte training kan de groep het niet overslaan.
-  assert.equal(spel.act(s, 'p0', { soort: 'volgende' }, now + 4000).code, 'oefenen');
-  assert.equal(s.fase, 'warmup'); assert.deepEqual(s.verder, []);
-  now = totFase(s, 'muziek', now + 4000);
+  // Een oefenblok eindigt eerder als iedereen op Klaar tikt. Eén tik is niet genoeg, ook niet als de ander niet verbonden is:
+  // een telefoon die tijdens het oefenen in slaap valt, mag het blok niet voor de groep beëindigen.
+  assert.ok(spel.act(s, 'p0', { soort: 'volgende' }, now + 4000, new Set(['p0'])).ok);
+  assert.equal(spel.rondeCheck(s, now + 4000, new Set(['p0'])), false); assert.equal(s.fase, 'warmup');
+  assert.ok(spel.act(s, 'p1', { soort: 'volgende' }, now + 5000, new Set(['p0', 'p1'])).ok);
+  assert.equal(s.fase, 'muziek', 'iedereen klaar: door naar de vragen');
+  assert.ok(s.klok < 10, 'de training wordt korter: alleen de gebruikte tijd telt');
+  now += 5000;
   spel.act(s, 'p0', { soort: 'volgende' }, now); spel.act(s, 'p1', { soort: 'klaar' }, now);
   assert.equal(s.fase, 'stem', 'in een vragenronde werkt Volgende als Klaar');
   // In de snelle proefronde mag een oefenblok wel worden overgeslagen.
   const d = groep(['Nina']); spel.act(d, 'p0', { soort: 'start', tempo: 'demo' }, now);
   now = totFase(d, 'warmup', now);
   assert.ok(spel.act(d, 'p0', { soort: 'volgende' }, now).ok); assert.equal(d.fase, 'muziek');
+});
+
+test('klaar tijdens het oefenen: meer dan de helft van de groep moet tikken, en iedereen die verbonden is', () => {
+  let now = 5_000_000; const s = groep(['Nina', 'Samir', 'Eva', 'Joost']);
+  spel.act(s, 'p0', { soort: 'start', tempo: 'echt' }, now);
+  now = totFase(s, 'set', now);
+  const aan = new Set(['p0', 'p1']); // de telefoons van Eva en Joost slapen
+  spel.act(s, 'p0', { soort: 'volgende' }, now, aan); spel.act(s, 'p1', { soort: 'volgende' }, now, aan);
+  assert.equal(s.fase, 'set', 'twee van de vier is niet meer dan de helft');
+  spel.act(s, 'p2', { soort: 'volgende' }, now, new Set(['p0', 'p1', 'p2', 'p3']));
+  assert.equal(s.fase, 'set', 'Joost is verbonden en nog bezig');
+  assert.equal(spel.rondeCheck(s, now, new Set(['p0', 'p1', 'p2'])), true, 'Joost valt weg: drie van de vier is genoeg');
+  assert.equal(s.fase, 'winkel');
 });
 
 test('doorloopversie: de klok stuurt niets, stappen vooruit en terug', () => {

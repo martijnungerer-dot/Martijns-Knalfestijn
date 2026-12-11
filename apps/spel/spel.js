@@ -238,7 +238,7 @@ function toonStem(v) {
 
 // "Volgende": tikt iedereen die verbonden is erop, dan gaat het spel meteen door naar de volgende stap.
 function verderKnop(v, cls) {
-  const ik = v.verder.includes(v.ik), b = el('button', cls + ' verder' + (ik ? ' aan' : ''), (ik ? '✓ Wacht op de rest · ' : 'Volgende › ') + v.verder.length + '/' + v.spelers.length);
+  const ik = v.verder.includes(v.ik), b = el('button', cls + ' verder' + (ik ? ' aan' : ''), (ik ? '✓ Wacht op de rest · ' : (['warmup', 'set', 'finale'].includes(v.fase) ? 'Klaar › ' : 'Volgende › ')) + v.verder.length + '/' + v.spelers.length);
   b.type = 'button'; b.disabled = ik; b.addEventListener('click', () => { b.disabled = true; doe('volgende'); });
   return b;
 }
@@ -272,7 +272,7 @@ function toonBlok(v) {
   { const k = el('button', 'wbtn', 'ⓘ Uitleg'); k.type = 'button'; k.onclick = uitlegNu; box.appendChild(k); }
   if (items.skip > 0) { const k = el('button', 'wbtn', '⏭ Overslaan (' + items.skip + ')'); k.type = 'button'; k.onclick = () => doe('skip'); box.appendChild(k); }
   if (!v.muziek.speler) { const k = el('button', 'wbtn', '🔈 Speel de muziek op deze telefoon'); k.type = 'button'; k.onclick = wisselBoombox; box.appendChild(k); }
-  if (v.fase === 'pak' || v.tempo !== 'echt') box.appendChild(verderKnop(v, 'wbtn'));
+  box.appendChild(verderKnop(v, 'wbtn')); // ook tijdens het oefenen: tikt iedereen op Klaar, dan gaat de groep door
   if (items.toeter > 0) { const k = el('button', 'wbtn', '📣 Toeter'); k.type = 'button'; k.onclick = () => doe('toeter'); box.appendChild(k); }
   $('workout').classList.toggle('pakken', v.fase === 'pak');
   $('workout').hidden = false; tik();
