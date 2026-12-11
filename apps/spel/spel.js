@@ -58,7 +58,7 @@ function tik() {
   const r = rest(), t = totaal();
   if (['wstem', 'stem', 'winkel'].includes(S.fase)) { $('p-clock').textContent = fmt(r); countdown($('panel'), r, t); }
   if (['muziek', 'slot'].includes(S.fase)) { $('pz-clock').textContent = fmt(r); countdown($('puzzle'), r, t); if (!$('panel').hidden) { $('p-clock').textContent = fmt(r); countdown($('panel'), r, t); } }
-  if (['pak', 'warmup', 'set', 'finale'].includes(S.fase)) { $('w-clock').textContent = fmt(r); $('w-bar').style.width = Math.max(0, 100 - fractie() * 100) + '%'; wissel(); winkelStraks(); }
+  if (['pak', 'warmup', 'set', 'finale'].includes(S.fase)) { $('w-clock').textContent = fmt(r); $('w-bar').style.width = Math.max(0, 100 - fractie() * 100) + '%'; wissel(); beweeg(); winkelStraks(); }
   seinen();
 }
 setInterval(tik, 200);
@@ -240,6 +240,18 @@ function verderKnop(v, cls) {
 }
 function verderInVlak(v) { const oud = $('p-verder'); if (oud) oud.remove(); const b = verderKnop(v, 'pbtn'); b.id = 'p-verder'; $('p-voted').after(b); }
 
+// De poppetjes op het oefenscherm doen allemaal hetzelfde, precies tegelijk: de oefening van het stuk dat nu loopt.
+// Bij rust en wissel staan ze stil. Heeft het blok geen vaste wissels (of noemt het stuk geen oefening, zoals
+// "Minuut 2 van 5"), dan doen ze samen om de beurt de oefeningen van het blok, elk 6 seconden.
+let crewMove = null;
+function beweeg() {
+  const b = S.blok, alle = movesFor((b.titel + ' ' + b.werk).replace(/emom|amrap|tabata|ladder|continu/gi, ''));
+  const s = S.fase !== 'pak' && b.seg?.length ? stuk()[2] : null;
+  const m = S.fase === 'pak' ? alle[0] : s?.[2] ? '' : (s && movesFor(s[0], [])[0]) || alle[Math.floor((nu() - S.faseStart) / 6000) % alle.length];
+  if (m === crewMove) return; crewMove = m;
+  for (const f of $('w-crew').children) { f.className = 'fig' + (m ? ' a-' + m : ''); f.querySelector('.kb')?.remove(); if (m === 'swing') f.querySelector('.body').after(el('i', 'kb')); }
+}
+
 let blokGetekend = '';
 function toonBlok(v) {
   verberg('puzzle', 'dank', 'finish'); hidePanel();
@@ -248,8 +260,8 @@ function toonBlok(v) {
     blokGetekend = sig;
     termen($('w-title'), b.titel); termen($('w-work'), b.hoe || b.werk); $('w-uitleg').hidden = true;
     $('w-extra').textContent = TIERS[b.int - 1].name;
-    const moves = movesFor(b.titel + ' ' + b.werk + ' ' + v.fase), crew = $('w-crew'); crew.innerHTML = '';
-    v.spelers.forEach((p, i) => { const m = moves[i % moves.length], f = el('div', 'fig a-' + m); f.innerHTML = '<div class="body">' + avatarSVG(p.av, 80) + '</div>' + (m === 'swing' ? '<i class="kb"></i>' : '') + '<small></small>'; f.querySelector('small').textContent = p.id === v.ik ? 'Jij' : p.naam; f.querySelector('.body').style.animationDelay = (-i * .17) + 's'; crew.appendChild(f); });
+    const crew = $('w-crew'); crew.innerHTML = ''; crewMove = null;
+    v.spelers.forEach(p => { const f = el('div', 'fig'); f.innerHTML = '<div class="body">' + avatarSVG(p.av, 80) + '</div><small></small>'; f.querySelector('small').textContent = p.id === v.ik ? 'Jij' : p.naam; crew.appendChild(f); });
     if (b.k) markDone(b.k); if (b.finale) markDone(b.finale);
   }
   const items = v.spelers.find(p => p.id === v.ik)?.items || {}, box = $('w-btns'); box.innerHTML = '';

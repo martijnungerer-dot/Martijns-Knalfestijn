@@ -108,13 +108,19 @@ function scoreRonde(s, metWinnaar) {
 // Iedereen die verbonden is, is klaar met dit nummer: dan volgt meteen het volgende nummer (muziekronde: het nummer dat
 // daarvoor klonk; slotronde: een nieuw nummer). Zijn de nummers op of is de tijd bijna om, dan stopt de ronde.
 // Geldt in elke fase met een klok: heeft iedereen die verbonden is op "Volgende" getikt, dan gaat het spel meteen door.
+// De winkel sluit ook zodra iedereen die verbonden is zijn keuze heeft gemaakt.
 export function rondeCheck(s, now, online) {
   if (!s.eindigt || s.fase === 'dank') return false;
   const ronde = s.ronde && ['muziek', 'slot'].includes(s.fase);
   let wie = ronde ? s.spelers.filter(p => s.ronde.per[p.id]) : s.spelers;
   if (online) { const aan = wie.filter(p => online.has(p.id)); if (aan.length) wie = aan; }
   if (!wie.length) return false;
-  if (!ronde) { if (!wie.every(p => (s.verder ?? []).includes(p.id))) return false; einde(s, now); return true; }
+  if (!ronde) {
+    // In de winkel is ook klaar wie zijn aankoop deed (en, bij "nummer kiezen", zijn nummer koos) of niets kan kopen.
+    const w = s.tempo !== 'loop' && s.fase === 'winkel' && s.winkel; // niet in de doorloopversie: daar stuurt alleen Verder
+    const door = p => (s.verder ?? []).includes(p.id) || (w && (w.gekocht[p.id] ? !w.aanbod[p.id] : !w.keuzes[p.id]?.length));
+    if (!wie.every(door)) return false; einde(s, now); return true;
+  }
   if (!wie.every(p => s.ronde.per[p.id].klaar)) return false;
   const tijd = (s.eindigt - now) / 1000 >= 5;
   if (s.fase === 'slot' && tijd) { if (s.tempo === 'loop') bewaar(s); scoreRonde(s, false); startSlotLied(s, now); s.rev++; }
@@ -392,13 +398,15 @@ export function act(s, pid, a, now, online) {
         case 'toeter': p.toeter = true; p.items.toeter++; break;
         default: p.items[item.id]++; // skip, herkans, stem
       }
-      return klaar();
+      s.rev++; rondeCheck(s, now, online); // heeft iedereen gekozen, dan gaat het spel meteen door
+      return { ok: true };
     }
     case 'kies': {
       const lijst = s.winkel?.aanbod[pid];
       if (!lijst?.includes(a.n)) return fout(409, 'kies', 'Dat nummer kun je nu niet kiezen.');
       s.muziek.wachtrij.push(a.n); delete s.winkel.aanbod[pid];
-      return klaar();
+      s.rev++; rondeCheck(s, now, online);
+      return { ok: true };
     }
     case 'skip': {
       if (!HOORBAAR.includes(s.fase)) return fout(409, 'geen_muziek', 'Dat kan alleen tijdens het oefenen.');

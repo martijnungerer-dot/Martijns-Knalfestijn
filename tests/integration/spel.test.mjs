@@ -183,10 +183,28 @@ test('winkel: drie betaalbare keuzes, één aankoop, trakteren, en de verrassing
   assert.ok(spel.act(s, 'p2', { soort: 'koop', item: 'hat' }, now).ok);
   assert.equal(spel.view(s, now, 'p0').slot, slotVoor + I.PET_BONUS, 'iedereen een oranje pet: een minuut slotronde erbij');
   assert.equal(spel.view(s, now, 'p0').signaal.soort, 'pet');
-  // Volgende winkel: de pet ligt er niet meer; trakteren geeft 5 munten aan wie het minst heeft.
-  s.winkel.gekocht = {}; s.spelers[0].munten = 20; s.spelers[2].munten = 1; s.winkel.keuzes.p0 = ['trakteer', 'slot', 'toeter'];
+  assert.equal(s.fase, 'muziek', 'iedereen heeft gekozen: de winkel sluit meteen en de vragen beginnen');
+  assert.equal(s.winkel, null);
+});
+
+test('winkel: trakteren geeft 5 munten aan wie het minst heeft; de winkel blijft open tot iedereen koos, op Volgende tikte of zijn nummer koos', () => {
+  let now = 3_000_000; const s = groep(['Nina', 'Samir', 'Eva']);
+  spel.act(s, 'p0', { soort: 'start', tempo: 'echt' }, now);
+  now = totFase(s, 'winkel', now);
+  s.spelers[0].munten = 20; s.spelers[2].munten = 1; s.winkel.keuzes.p0 = ['trakteer', 'slot', 'toeter']; s.winkel.keuzes.p1 = ['song', 'hat', 'toeter']; s.spelers[1].munten = 20;
   assert.ok(spel.act(s, 'p0', { soort: 'koop', item: 'trakteer' }, now).ok);
   assert.deepEqual([s.spelers[0].munten, s.spelers[2].munten], [15, 6]);
+  assert.equal(s.fase, 'winkel', 'Samir en Eva kozen nog niet');
+  assert.ok(spel.act(s, 'p2', { soort: 'volgende' }, now).ok, 'Eva wil niets kopen');
+  assert.ok(spel.act(s, 'p1', { soort: 'koop', item: 'song' }, now).ok);
+  assert.equal(s.fase, 'winkel', 'Samir kiest nog zijn nummer');
+  assert.ok(spel.act(s, 'p1', { soort: 'kies', n: spel.view(s, now, 'p1').winkel.aanbod[0].n }, now).ok);
+  assert.equal(s.fase, 'muziek', 'iedereen is klaar: door naar de vragen');
+  // Wie niet verbonden is, houdt de winkel niet op.
+  const s2 = groep(['Nina', 'Samir']); spel.act(s2, 'p0', { soort: 'start', tempo: 'echt' }, now);
+  const t2 = totFase(s2, 'winkel', now);
+  assert.ok(spel.act(s2, 'p0', { soort: 'koop', item: 'hat' }, t2, new Set(['p0'])).ok);
+  assert.equal(s2.fase, 'muziek');
 });
 
 test('volgende: tikt iedereen die verbonden is erop, dan gaat het spel meteen door; de starter speelt de muziek als niemand koos', () => {
