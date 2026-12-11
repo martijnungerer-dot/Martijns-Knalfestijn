@@ -302,6 +302,15 @@ test('er is de hele training muziek: van Start tot en met de uitslag, ook als ee
   assert.equal(spel.view(s, now + 121_000, 'p0').muziek.n, undefined, 'wie de uitslag later opent, krijgt geen muziek meer');
 });
 
+test('elk oefenblok heeft een zin in gewone taal, en die gaat mee naar de telefoon', () => {
+  for (const x of [...I.WARMUPS, ...Object.values(I.SETS).flat(), ...Object.values(I.FINALES)]) assert.ok(x.hoe && x.hoe.length > 20, (x.label || x.name) + ' mist uitleg');
+  let now = 1_000_000; const s = groep();
+  assert.ok(spel.act(s, 'p0', { soort: 'start', tempo: 'echt' }, now).ok);
+  while (s.fase !== 'pak') { now = s.eindigt; spel.advance(s, now); }
+  const b = spel.view(s, now, 'p0').blok;
+  assert.equal(b.hoe, I.WARMUPS.find(w => w.label === b.titel).hoe);
+});
+
 test('kaart: springen leidt nooit rechtstreeks naar De springfabriek, kettlebell nooit naar de Kettlebellknaller', () => {
   for (let d = 1; d <= 28; d++) {
     const k = I.indeling('2026-12-' + String(d).padStart(2, '0'));
