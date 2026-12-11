@@ -1,13 +1,15 @@
 // Vaste inhoud van het Knalfeest: tijden, sets, finales, warming-ups, winkel en de kaart.
 // Gebruikt door de server (spelregels) en, via de toestand die de server stuurt, door de telefoons.
 
-export const PLAN = { wstem: 30, pak: 20, warmup: 240, muziek: 90, stem: 15, winkel: 30, set: 300, finale: 1200, dank: 6 };
+export const PLAN = { wstem: 30, pak: 20, warmup: 240, muziek: 90, stem: 15, winkel: 30, set: 300, finale: 600, dank: 6 };
 export const DEMO = { wstem: 12, pak: 6, warmup: 15, muziek: 40, stem: 12, winkel: 10, set: 20, finale: 25, dank: 4 };
 export const SLOT_BASIS = 120;          // slotronde: 2 minuten …
 export const SLOT_PER_STAP = 20;        // … plus 20 s per stap zwaarder
 export const SLOT_MUNTEN_PP = 10;       // groepspot: per 10 munten per speler 20 s
 export const SLOT_KOOP_MAX = 3;         // hooguit 1 minuut gekocht
-export const MAX_TRAINING = 53 * 60;    // van Start tot het einde van de slotronde hooguit 53 minuten; de 2 minuten basis blijven altijd staan
+export const MAX_TRAINING = 43 * 60;    // van Start tot het einde van de slotronde hooguit 43 minuten; de 2 minuten basis blijven altijd staan
+export const SLOT_PER_LIED = 45;        // slotronde: hooguit 45 s per nummer, daarna een nieuw nummer (als er nog minstens SLOT_REST over is)
+export const SLOT_REST = 20;
 export const STAP_PUNTEN = [1, 1, 1, 2, 2, 2, 3, 3];
 export const MUZIEK_MAX_LIEDJES = 3;     // muziekronde: vragen over hooguit de laatste drie nummers van het blok, de tijd eerlijk verdeeld
 export const MUNTEN_GOED = 1;           // één munt voor een vraag die in één keer goed is; een herkansing levert geen munt op
@@ -51,10 +53,10 @@ export const SETS = {
 
 // oef = de oefeningen van de finale, om te voorkomen dat een groep een finale krijgt met oefeningen die ze die training al deed.
 export const FINALES = {
-  F1: { r: 'f1', int: 4, name: 'Onder spanning', oef: ['Squat', 'Press', 'Curl', 'Romanian deadlift'], icon: 'O', color: '#c46a5a', mat: 'Stang', work: '6 rondes van 4 × 50 s · 5 × squat, press, curl, Romanian deadlift · 5 s omlaag, 5 s omhoog', hoe: 'Zes rondes van vier oefeningen: squat, press, curl en Romanian deadlift. Elke oefening duurt 50 seconden: 5 herhalingen, 5 tellen omlaag en 5 tellen omhoog.' },
-  F2: { int: 3, name: 'Kettlebellknaller', oef: ['Swing', 'Clean', 'Racked reverse lunges', 'Push press'], icon: 'K', color: '#f3c649', mat: 'Kettlebell', work: 'AMRAP · 5 swings · 5 cleans · 5 racked reverse lunges · 5 push press · alles links en rechts', hoe: 'Doe 5 swings, 5 cleans, 5 racked reverse lunges en 5 push presses, alles links en rechts. Begin daarna opnieuw, twintig minuten lang.' },
-  F3: { r: 'f3', int: 3, name: 'De springfabriek', oef: ['Wisselsprongen', 'Plank shoulder taps', 'Schaatssprongen', 'Mountain climber'], icon: 'S', color: '#7fb5d8', mat: 'Lichaamsgewicht', work: '4 rondes · 40 s werk, 20 s rust · 1 min rust na elke ronde · wisselsprongen, plank shoulder taps, schaatssprongen, mountain climbers', hoe: 'Vier rondes van vier oefeningen: wisselsprongen, plank shoulder taps, schaatssprongen en mountain climbers. Steeds 40 seconden werken en 20 seconden rust. Na elke ronde een minuut rust.' },
-  F4: { int: 2, name: 'De vloer is van jou', oef: ['Squat', 'Push-up', 'Reverse lunge', 'Sit-up'], icon: 'V', color: '#a6cf45', mat: 'Lichaamsgewicht', work: 'AMRAP · ladder · squat, push-up, reverse lunge, sit-up · 2 – 4 – 6 – 8 – 10 en terug', hoe: 'Doe 2 squats, 2 push-ups, 2 reverse lunges en 2 sit-ups. Daarna 4 van elk, dan 6, 8 en 10, en weer terug naar 2. Twintig minuten lang.' },
+  F1: { r: 'f1', int: 4, name: 'Onder spanning', oef: ['Squat', 'Press', 'Curl', 'Romanian deadlift'], icon: 'O', color: '#c46a5a', mat: 'Stang', work: '3 rondes van 4 × 50 s · 5 × squat, press, curl, Romanian deadlift · 5 s omlaag, 5 s omhoog', hoe: 'Drie rondes van vier oefeningen: squat, press, curl en Romanian deadlift. Elke oefening duurt 50 seconden: 5 herhalingen, 5 tellen omlaag en 5 tellen omhoog.' },
+  F2: { int: 3, name: 'Kettlebellknaller', oef: ['Swing', 'Clean', 'Racked reverse lunges', 'Push press'], icon: 'K', color: '#f3c649', mat: 'Kettlebell', work: 'AMRAP · 5 swings · 5 cleans · 5 racked reverse lunges · 5 push press · alles links en rechts', hoe: 'Doe 5 swings, 5 cleans, 5 racked reverse lunges en 5 push presses, alles links en rechts. Begin daarna opnieuw, tien minuten lang.' },
+  F3: { r: 'f3', int: 3, name: 'De springfabriek', oef: ['Wisselsprongen', 'Plank shoulder taps', 'Schaatssprongen', 'Mountain climber'], icon: 'S', color: '#7fb5d8', mat: 'Lichaamsgewicht', work: '2 rondes · 40 s werk, 20 s rust · 1 min rust na elke ronde · wisselsprongen, plank shoulder taps, schaatssprongen, mountain climbers', hoe: 'Twee rondes van vier oefeningen: wisselsprongen, plank shoulder taps, schaatssprongen en mountain climbers. Steeds 40 seconden werken en 20 seconden rust. Na elke ronde een minuut rust.' },
+  F4: { int: 2, name: 'De vloer is van jou', oef: ['Squat', 'Push-up', 'Reverse lunge', 'Sit-up'], icon: 'V', color: '#a6cf45', mat: 'Lichaamsgewicht', work: 'AMRAP · ladder · squat, push-up, reverse lunge, sit-up · 2 – 4 – 6 – 8 – 10 en terug', hoe: 'Doe 2 squats, 2 push-ups, 2 reverse lunges en 2 sit-ups. Daarna 4 van elk, dan 6, 8 en 10, en weer terug naar 2. Tien minuten lang.' },
 };
 
 // De winkel toont elke speler drie artikelen die hij kan betalen; hij kiest er één. cat = soort, voor afwisseling; wat = de regel uitleg op de kaart.
@@ -118,9 +120,9 @@ export function segmenten(r, label) {
   if (r === 'emom') for (let i = 1; i <= 5; i++) uit.push([`Minuut ${i} van 5`, 60]);
   if (r === 'tabata') for (let i = 0; i < 10; i++) uit.push([om(i), 20], ['Rust', 10, 1]);
   if (r === 'kbw') for (let ronde = 1; ronde <= 2; ronde++) for (const x of ['Swing', 'Push press', 'Squat', 'Dynamic row']) uit.push([`Ronde ${ronde} van 2 · ${x}`, 30]);
-  if (r === 'f1') for (let ronde = 1; ronde <= 6; ronde++) for (const x of ['Squat', 'Press', 'Curl', 'Romanian deadlift']) uit.push([`Ronde ${ronde} van 6 · ${x}`, 50]);
-  if (r === 'f3') for (let ronde = 1; ronde <= 4; ronde++) {
-    for (const x of ['Wisselsprongen', 'Plank shoulder taps', 'Schaatssprongen', 'Mountain climbers']) uit.push([`Ronde ${ronde} van 4 · ${x}`, 40], ['Rust', 20, 1]);
+  if (r === 'f1') for (let ronde = 1; ronde <= 3; ronde++) for (const x of ['Squat', 'Press', 'Curl', 'Romanian deadlift']) uit.push([`Ronde ${ronde} van 3 · ${x}`, 50]);
+  if (r === 'f3') for (let ronde = 1; ronde <= 2; ronde++) {
+    for (const x of ['Wisselsprongen', 'Plank shoulder taps', 'Schaatssprongen', 'Mountain climbers']) uit.push([`Ronde ${ronde} van 2 · ${x}`, 40], ['Rust', 20, 1]);
     uit.push(['Rust tussen de rondes', 60, 1]);
   }
   return uit;
