@@ -19,7 +19,7 @@ export const MAX_ZWAARTE = 1 + 2 + 4 + 4 + 4; // warming-up + zwaarste set per r
 export const ZWAARTE = ['Licht', 'Middelzwaar', 'Zwaar', 'Heel zwaar'];
 
 export const WARMUPS = [
-  { id: 'kb', label: 'Kettlebell-warming-up', mat: 'Kettlebell', int: 1, work: 'Meerdere rondes: swings, push presses, squats en dynamic rows', hoe: 'Rustig opwarmen met de kettlebell: rondjes van swings, push presses, squats en dynamic rows. Vier minuten.' },
+  { id: 'kb', label: 'Kettlebell-warming-up', mat: 'Kettlebell', int: 1, r: 'kbw', work: '2 rondes van 4 × 30 s · swing, push press, squat, dynamic row', hoe: 'Twee rondes van vier oefeningen: swing, push press, squat en dynamic row. Elke oefening duurt 30 seconden, rustig aan. De telefoon zegt wanneer je wisselt.' },
   { id: 'wac', label: 'WAC', int: 1, work: 'De WAC, zoals je hem kent', hoe: 'De WAC, zoals je hem kent. Vier minuten.' },
   { id: 'mix', label: 'Joggen · huppelen · de beer', int: 1, work: 'Inlopen, huppelen en bear crawls', hoe: 'Rustig opwarmen: inlopen, huppelen en bear crawls. Vier minuten.' },
 ];
@@ -111,6 +111,7 @@ export function segmenten(r, label) {
   if (r === 'om60') for (let i = 0; i < 5; i++) uit.push([om(i), 60]);
   if (r === 'emom') for (let i = 1; i <= 5; i++) uit.push([`Minuut ${i} van 5`, 60]);
   if (r === 'tabata') for (let i = 0; i < 10; i++) uit.push([om(i), 20], ['Rust', 10, 1]);
+  if (r === 'kbw') for (let ronde = 1; ronde <= 2; ronde++) for (const x of ['Swing', 'Push press', 'Squat', 'Dynamic row']) uit.push([`Ronde ${ronde} van 2 · ${x}`, 30]);
   if (r === 'f1') for (let ronde = 1; ronde <= 6; ronde++) for (const x of ['Squat', 'Press', 'Curl', 'Romanian deadlift']) uit.push([`Ronde ${ronde} van 6 · ${x}`, 50]);
   if (r === 'f3') for (let ronde = 1; ronde <= 4; ronde++) {
     for (const x of ['Wisselsprongen', 'Plank shoulder taps', 'Schaatssprongen', 'Mountain climbers']) uit.push([`Ronde ${ronde} van 4 · ${x}`, 40], ['Rust', 20, 1]);

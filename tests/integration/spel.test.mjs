@@ -311,6 +311,19 @@ test('elk oefenblok heeft een zin in gewone taal, en die gaat mee naar de telefo
   assert.equal(b.hoe, I.WARMUPS.find(w => w.label === b.titel).hoe);
 });
 
+test('kettlebell-warming-up: twee rondes van vier oefeningen, elk 30 seconden, samen precies de warming-up', () => {
+  let now = 1_000_000; const s = groep();
+  assert.ok(spel.act(s, 'p0', { soort: 'start', tempo: 'echt' }, now).ok);
+  for (const p of s.spelers) assert.ok(spel.act(s, p.id, { soort: 'stem', keuze: 'kb' }, now).ok);
+  now = totFase(s, 'warmup', now);
+  const b = spel.view(s, now, 'p0').blok;
+  assert.equal(b.titel, 'Kettlebell-warming-up');
+  assert.equal(b.seg.length, 8);
+  assert.ok(b.seg.every(x => x[1] === 30 && !x[2]));
+  assert.equal(b.seg.reduce((a, x) => a + x[1], 0), I.PLAN.warmup);
+  assert.deepEqual(b.seg.slice(0, 4).map(x => x[0]), ['Ronde 1 van 2 · Swing', 'Ronde 1 van 2 · Push press', 'Ronde 1 van 2 · Squat', 'Ronde 1 van 2 · Dynamic row']);
+});
+
 test('kaart: springen leidt nooit rechtstreeks naar De springfabriek, kettlebell nooit naar de Kettlebellknaller', () => {
   for (let d = 1; d <= 28; d++) {
     const k = I.indeling('2026-12-' + String(d).padStart(2, '0'));

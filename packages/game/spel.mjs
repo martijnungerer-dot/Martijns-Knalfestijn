@@ -203,7 +203,7 @@ function einde(s, t) {
   switch (s.fase) {
     case 'wstem': {
       const keuze = tel(s), w = I.WARMUPS.find(x => x.id === keuze); s.stem = null; s.gestart = t;
-      startBlok(s, t, 'warmup', { titel: w.label, werk: w.work, hoe: w.hoe, int: w.int, keuze: w.label, mat: w.mat ?? '' });
+      startBlok(s, t, 'warmup', { titel: w.label, werk: w.work, hoe: w.hoe, int: w.int, keuze: w.label, mat: w.mat ?? '', r: w.r });
       break;
     }
     case 'winkel':
