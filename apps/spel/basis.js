@@ -131,28 +131,43 @@ const UITLEG={
  'De beer':'Kruip op handen en voeten, knieën net van de grond.',
  'Schaatssprongen':'Spring zijwaarts van het ene been op het andere, zoals een schaatser.',
  'Plank shoulder taps':'Plankhouding op je handen. Tik om en om met je hand de andere schouder aan. Heupen stil.',
+ 'Press':'Duw de stang vanaf je schouders recht omhoog tot je armen gestrekt zijn. Laat rustig zakken.',
+ 'Clean':'Til de kettlebell in één vloeiende beweging van laag naar je schouder. Elleboog dicht bij je lichaam.',
+ 'Sit-up':'Lig op je rug met gebogen knieën. Kom omhoog tot je rechtop zit en ga rustig terug.',
  'Curl':'Buig je armen en breng de stang naar je schouders. Ellebogen blijven langs je lichaam.',
  'Kettlebell lopen op de borst':'Houd de kettlebell met twee handen tegen je borst en loop rustig heen en weer.',
  'Kettlebell lopen':'Kettlebell in je hand langs je lichaam, rechtop lopen. Wissel onderweg van hand.'};
-const TERMRE=new RegExp('('+Object.keys(UITLEG).sort((a,b)=>b.length-a.length).map(t=>t.replace(/[+]/g,'\\+')).join('|')+')','gi');
-const termKey=t=>Object.keys(UITLEG).find(k=>k.toLowerCase()===t.toLowerCase());
+// Een meervoud (squats, push presses) hoort bij het woord, zodat de knop niet midden in een woord ophoudt.
+const TERMRE=new RegExp('((?:'+Object.keys(UITLEG).sort((a,b)=>b.length-a.length).map(t=>t.replace(/[+]/g,'\\+')).join('|')+')(?:es|s)?)','gi');
+const termKey=t=>{const l=t.toLowerCase(),kan=[l,l.replace(/s$/,''),l.replace(/es$/,'')];return Object.keys(UITLEG).find(k=>kan.includes(k.toLowerCase()));};
 // Woorden met uitleg worden aantikbaar; de tekst zelf blijft kaal
 function termen(el,text){el.innerHTML='';text.split(TERMRE).forEach(part=>{const k=termKey(part);if(!k){el.appendChild(document.createTextNode(part));return;}
   const b=document.createElement('button');b.type='button';b.className='term';b.textContent=part;b.addEventListener('click',()=>toonUitleg(k));el.appendChild(b);});}
 const METHODES=['EMOM','AMRAP','Tabata','Ladder','Continu'];
 // De oefeningen met uitleg die in een tekst voorkomen, in volgorde.
-const oefeningenIn=t=>[...new Set(String(t).split(TERMRE).map(termKey).filter(k=>k&&!METHODES.includes(k)))];
+const oefeningenIn=t=>[...new Set(String(t).split(TERMRE).map(termKey).filter(k=>k&&!METHODES.includes(k)))].filter((k,i,a)=>!a.some(x=>x!==k&&x.includes(k)));
 let uitlegBlok=()=>null; // het oefenblok dat nu loopt; spel.js vult dit in
+// De methode van een blok, herkend aan de werktekst: [herken, knop, kop, uitleg in gewone taal].
+const VORM='#vorm';
+const VORMEN=[
+ [/om en om/i,'Om en om','Om en om: wisselen op de klok','Iedereen doet dezelfde oefening tot de telefoon "wissel" zegt. Dan doe je de andere oefening. Tellen hoeft niet: werk rustig door tot de wissel.'],
+ [/^emom/i,'EMOM','EMOM: elke minuut opnieuw','Elke minuut begin je opnieuw met je aantallen. Ben je eerder klaar, dan rust je tot de volgende minuut start.'],
+ [/^tabata/i,'Tabata','Tabata: kort en voluit','20 seconden zo hard als je kunt, dan 10 seconden rust. De telefoon geeft start en rust aan.'],
+ [/ladder/i,'Ladder','Ladder: het aantal verandert','Na elk rondje verandert het aantal. Je telt zelf en werkt in je eigen tempo.'],
+ [/^amrap/i,'AMRAP','AMRAP: zoveel rondjes als lukt','Doe de oefeningen achter elkaar en begin dan opnieuw. Je telt zelf en werkt in je eigen tempo, tot de tijd om is.'],
+ [/rondes/i,'Rondes','Rondes: wisselen op de klok','Je doet de oefeningen na elkaar. De telefoon zegt wanneer je wisselt en wanneer je rust.']];
+const vormVan=b=>VORMEN.find(v=>v[0].test(b.werk))||[null,'Zo gaat het','Zo gaat het',''];
 // Groot uitlegvlak over het oefenscherm: de oefening met een bewegend poppetje, de andere oefeningen van het blok als knoppen,
 // en eronder hoe het blok gaat. Zonder k: de eerste oefening van het blok (of alleen hoe het blok gaat).
 function toonUitleg(k){
-  const b=uitlegBlok(),namen=b?oefeningenIn(b.titel+' · '+b.werk):[];
-  if(!k)k=namen[0];if(!k&&!b)return;
-  $('u-naam').textContent=k||b.titel;$('u-tekst').textContent=k?UITLEG[k]:'';
+  const b=uitlegBlok(),namen=b?oefeningenIn(b.titel+' · '+b.werk):[],v=b&&vormVan(b);
+  if(!k)k=namen[0]||(b&&VORM);if(!k)return;
+  const vorm=k===VORM;
+  $('u-naam').textContent=vorm?v[2]:k;$('u-tekst').textContent=vorm?v[3]:UITLEG[k];
   const tabs=$('u-tabs');tabs.innerHTML='';
-  if(namen.length>1)namen.forEach(n=>{const t=document.createElement('button');t.type='button';t.textContent=n;t.setAttribute('aria-pressed',String(n===k));t.addEventListener('click',()=>toonUitleg(n));tabs.appendChild(t);});
+  if(b)[VORM,...namen].forEach(n=>{const t=document.createElement('button');t.type='button';t.textContent=n===VORM?v[1]:n;if(n===VORM)t.className='vorm';t.setAttribute('aria-pressed',String(n===k));t.addEventListener('click',()=>toonUitleg(n));tabs.appendChild(t);});
   $('u-hoe').hidden=!(b&&b.hoe);$('u-hoetekst').textContent=b&&b.hoe||'';
-  const m=movesFor(k||b.titel)[0];const f=$('u-fig');f.className='fig a-'+m;f.innerHTML='<div class="body">'+avatarSVG(me().av,110)+'</div>'+(m==='swing'?'<i class="kb"></i>':'');$('w-uitleg').hidden=false;}
+  const m=movesFor(vorm?namen[0]||b.titel:k)[0];const f=$('u-fig');f.className='fig a-'+m;f.innerHTML='<div class="body">'+avatarSVG(me().av,110)+'</div>'+(m==='swing'?'<i class="kb"></i>':'');$('w-uitleg').hidden=false;}
 $('u-dicht').addEventListener('click',()=>$('w-uitleg').hidden=true);
 const MOVES=[[/emom|amrap|tabata|ladder|continu/,'jog'],[/press|curl|snatch|clean/,'press'],[/wisselsprong|schaats/,'jump'],[/taps|mountain/,'plank'],[/de beer|lopen/,'jog'],[/squat|lunge|thruster|goblet|wall ?ball/,'squat'],[/push(?! ?press)|opdruk|dip/,'pushup'],[/roei|row/,'row'],[/fiets|bike|airbike/,'bike'],[/spring|jump|burpee|jack|touw|box/,'jump'],[/kettlebell(?! lopen)|swing|wac|clean|snatch/,'swing'],[/plank|hollow|core/,'plank'],[/deadlift|rdl|hinge/,'swing'],[/sit-up|situp|crunch/,'situp'],[/step-up|stepup/,'jog'],[/carry|farmer|wandel|crawl/,'jog'],[/jog|huppel|beer|loop|ren|sprint|shuttle/,'jog'],[/cooling|stretch|rek|mobil/,'stretch']];
 function movesFor(t,geen=['jog']){t=t.toLowerCase();const hit=[];MOVES.forEach(([re,m])=>{const i=t.search(re);if(i>=0)hit.push([i,m]);});hit.sort((a,b)=>a[0]-b[0]);const out=[...new Set(hit.map(h=>h[1]))];return out.length?out:geen;}

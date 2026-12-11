@@ -263,6 +263,7 @@ function toonBlok(v) {
   if (sig !== blokGetekend) {
     blokGetekend = sig;
     termen($('w-title'), b.titel); termen($('w-work'), b.hoe || b.werk); $('w-uitleg').hidden = true;
+    { const k = el('button', 'term vorm', vormVan(b)[1]); k.type = 'button'; k.onclick = () => toonUitleg(VORM); $('w-work').prepend(k, ' '); }
     $('w-extra').textContent = TIERS[b.int - 1].name;
     const crew = $('w-crew'); crew.innerHTML = ''; crewMove = null;
     v.spelers.forEach(p => { const f = el('div', 'fig'); f.innerHTML = '<div class="body">' + avatarSVG(p.av, 80) + '</div><small></small>'; f.querySelector('small').textContent = p.id === v.ik ? 'Jij' : p.naam; crew.appendChild(f); });
@@ -275,7 +276,13 @@ function toonBlok(v) {
   box.appendChild(verderKnop(v, 'wbtn')); // ook tijdens het oefenen: tikt iedereen op Klaar, dan gaat de groep door
   if (items.toeter > 0) { const k = el('button', 'wbtn', '📣 Toeter'); k.type = 'button'; k.onclick = () => doe('toeter'); box.appendChild(k); }
   $('workout').classList.toggle('pakken', v.fase === 'pak');
-  $('workout').hidden = false; tik();
+  $('workout').hidden = false; tik(); pasBlok();
+}
+// Past het oefenscherm niet (lange tekst, kleine telefoon), dan worden de letters van de tekst kleiner tot de knoppen in beeld zijn.
+function pasBlok() {
+  const t = $('w-work'), r = x => $(x).getBoundingClientRect(), past = () => r('w-title').top >= r('workout').top && r('w-btns').bottom <= r('workout').bottom;
+  t.style.fontSize = '';
+  for (let px = 14; px >= 11 && !past(); px--) t.style.fontSize = px + 'px';
 }
 
 function toonWie(v) {
