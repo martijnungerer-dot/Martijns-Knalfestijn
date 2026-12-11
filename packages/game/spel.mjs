@@ -203,7 +203,7 @@ function einde(s, t) {
   switch (s.fase) {
     case 'wstem': {
       const keuze = tel(s), w = I.WARMUPS.find(x => x.id === keuze); s.stem = null; s.gestart = t;
-      startBlok(s, t, 'warmup', { titel: w.label, werk: w.work, int: w.int, keuze: w.label, mat: w.mat ?? '' });
+      startBlok(s, t, 'warmup', { titel: w.label, werk: w.work, hoe: w.hoe, int: w.int, keuze: w.label, mat: w.mat ?? '' });
       break;
     }
     case 'winkel':
@@ -224,10 +224,10 @@ function einde(s, t) {
       const pick = tel(s); s.stem = null; s.cur = pick; s.gelopen.push(pick);
       if (I.soort(pick) === 'uitgang') {
         const f = s.kaart.exits[pick], F = I.FINALES[f];
-        startBlok(s, t, 'finale', { titel: F.name, werk: F.work, int: F.int, keuze: 'Finale ' + F.name, finale: f, mat: F.mat, r: F.r });
+        startBlok(s, t, 'finale', { titel: F.name, werk: F.work, hoe: F.hoe, int: F.int, keuze: 'Finale ' + F.name, finale: f, mat: F.mat, r: F.r });
       } else {
         const d = s.kaart.sets[pick];
-        startBlok(s, t, 'set', { titel: d.label.replace(' · ', ' + '), werk: d.work, int: d.int, keuze: d.label, k: d.k, mat: d.mat, r: d.r });
+        startBlok(s, t, 'set', { titel: d.label.replace(' · ', ' + '), werk: d.work, hoe: d.hoe, int: d.int, keuze: d.label, k: d.k, mat: d.mat, r: d.r });
       }
       break;
     }

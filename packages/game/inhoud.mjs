@@ -19,39 +19,40 @@ export const MAX_ZWAARTE = 1 + 2 + 4 + 4 + 4; // warming-up + zwaarste set per r
 export const ZWAARTE = ['Licht', 'Middelzwaar', 'Zwaar', 'Heel zwaar'];
 
 export const WARMUPS = [
-  { id: 'kb', label: 'Kettlebell-warming-up', mat: 'Kettlebell', int: 1, work: 'Meerdere rondes: swings, push presses, squats en dynamic rows' },
-  { id: 'wac', label: 'WAC', int: 1, work: 'De WAC, zoals je hem kent' },
-  { id: 'mix', label: 'Joggen · huppelen · de beer', int: 1, work: 'Inlopen, huppelen en bear crawls' },
+  { id: 'kb', label: 'Kettlebell-warming-up', mat: 'Kettlebell', int: 1, work: 'Meerdere rondes: swings, push presses, squats en dynamic rows', hoe: 'Rustig opwarmen met de kettlebell: rondjes van swings, push presses, squats en dynamic rows. Vier minuten.' },
+  { id: 'wac', label: 'WAC', int: 1, work: 'De WAC, zoals je hem kent', hoe: 'De WAC, zoals je hem kent. Vier minuten.' },
+  { id: 'mix', label: 'Joggen · huppelen · de beer', int: 1, work: 'Inlopen, huppelen en bear crawls', hoe: 'Rustig opwarmen: inlopen, huppelen en bear crawls. Vier minuten.' },
 ];
 
 const OMENOM = 'om en om · 55 s werk, 5 s wissel';
 // Twaalf sets van 5 minuten: per ronde vier. t = soort, voor de indeling van de kaart.
+// hoe = wat de groep moet doen, in gewone taal: staat op het oefenscherm en wordt voorgelezen.
 export const SETS = {
   1: [
-    { k: 's1', r: 'om55', t: 'stang', mat: 'Stang', label: 'Squat · Bent-over row', work: 'EMOM · ' + OMENOM, int: 1 },
-    { k: 's2', r: 'om60', t: 'kb', mat: 'Kettlebell', label: 'Swing · Push press', work: 'EMOM · om en om · elk 1 minuut', int: 1 },
-    { k: 's3', t: 'vloer', mat: 'Lichaamsgewicht', label: 'Reverse lunge · Push-up', work: 'AMRAP · 20 – 10', int: 1 },
-    { k: 's10', r: 'emom', t: 'stang', mat: 'Stang', label: 'Romanian deadlift · Push press', work: 'EMOM · elke minuut 8 + 6', int: 2 },
+    { k: 's1', r: 'om55', t: 'stang', mat: 'Stang', label: 'Squat · Bent-over row', work: 'EMOM · ' + OMENOM, int: 1, hoe: 'Je wisselt steeds af: 55 seconden squats, 5 seconden wisselen, 55 seconden bent-over rows. De telefoon zegt wanneer.' },
+    { k: 's2', r: 'om60', t: 'kb', mat: 'Kettlebell', label: 'Swing · Push press', work: 'EMOM · om en om · elk 1 minuut', int: 1, hoe: 'Je wisselt elke minuut: een minuut swings, een minuut push presses. De telefoon zegt wanneer.' },
+    { k: 's3', t: 'vloer', mat: 'Lichaamsgewicht', label: 'Reverse lunge · Push-up', work: 'AMRAP · 20 – 10', int: 1, hoe: 'Doe 20 reverse lunges en dan 10 push-ups. Begin daarna opnieuw, tot de tijd om is.' },
+    { k: 's10', r: 'emom', t: 'stang', mat: 'Stang', label: 'Romanian deadlift · Push press', work: 'EMOM · elke minuut 8 + 6', int: 2, hoe: 'Elke minuut doe je 8 Romanian deadlifts en 6 push presses. Klaar? Dan rust je tot de volgende minuut begint.' },
   ],
   2: [
-    { k: 's4', t: 'stang', mat: 'Stang', label: 'Lunge · Overhead press', work: 'AMRAP · 20 – 10', int: 2 },
-    { k: 's5', r: 'om55', t: 'kb', mat: 'Kettlebell', label: 'Goblet squat · Push press', work: 'EMOM · ' + OMENOM, int: 1 },
-    { k: 's6', r: 'tabata', t: 'vloer', mat: 'Bankje', label: 'Step-up · Mountain climber', work: 'Tabata · 10 × 20 s werk, 10 s rust', int: 4 },
-    { k: 's12', t: 'spring', mat: 'Lichaamsgewicht', label: 'Schaatssprongen · Plank shoulder taps', work: 'Ladder · 20 – 16 – 12 – 8 – 4', int: 3 },
+    { k: 's4', t: 'stang', mat: 'Stang', label: 'Lunge · Overhead press', work: 'AMRAP · 20 – 10', int: 2, hoe: 'Doe 20 lunges en dan 10 overhead presses. Begin daarna opnieuw, tot de tijd om is.' },
+    { k: 's5', r: 'om55', t: 'kb', mat: 'Kettlebell', label: 'Goblet squat · Push press', work: 'EMOM · ' + OMENOM, int: 1, hoe: 'Je wisselt steeds af: 55 seconden goblet squats, 5 seconden wisselen, 55 seconden push presses. De telefoon zegt wanneer.' },
+    { k: 's6', r: 'tabata', t: 'vloer', mat: 'Bankje', label: 'Step-up · Mountain climber', work: 'Tabata · 10 × 20 s werk, 10 s rust', int: 4, hoe: '20 seconden voluit, 10 seconden rust, tien keer. Om de beurt step-ups en mountain climbers.' },
+    { k: 's12', t: 'spring', mat: 'Lichaamsgewicht', label: 'Schaatssprongen · Plank shoulder taps', work: 'Ladder · 20 – 16 – 12 – 8 – 4', int: 3, hoe: 'Doe 20 schaatssprongen en 20 plank shoulder taps. Daarna 16 van elk, dan 12, 8 en 4. Klaar? Begin dan opnieuw bij 20.' },
   ],
   3: [
-    { k: 's7', r: 'tabata', t: 'spring', mat: 'Lichaamsgewicht', label: 'Wisselsprongen · De beer', work: 'Tabata · 10 × 20 s werk, 10 s rust', int: 4 },
-    { k: 's8', r: 'om55', t: 'kb', mat: 'Kettlebell', label: 'Kettlebell lopen · Kettlebell lopen op de borst', work: 'Continu · ' + OMENOM, int: 3 },
-    { k: 's9', t: 'spring', mat: 'Lichaamsgewicht', label: 'Squat jump · Burpee', work: 'AMRAP · 8 – 8', int: 4 },
-    { k: 's11', t: 'kb', mat: 'Kettlebell', label: 'Kettlebell-deadlift · Clean + row', work: 'AMRAP · 10 deadlifts · 5 cleans en 5 rows per arm', int: 3 },
+    { k: 's7', r: 'tabata', t: 'spring', mat: 'Lichaamsgewicht', label: 'Wisselsprongen · De beer', work: 'Tabata · 10 × 20 s werk, 10 s rust', int: 4, hoe: '20 seconden voluit, 10 seconden rust, tien keer. Om de beurt wisselsprongen en de beer.' },
+    { k: 's8', r: 'om55', t: 'kb', mat: 'Kettlebell', label: 'Kettlebell lopen · Kettlebell lopen op de borst', work: 'Continu · ' + OMENOM, int: 3, hoe: 'Je wisselt steeds af: 55 seconden lopen met de kettlebell, 5 seconden wisselen, 55 seconden lopen met de kettlebell op de borst. De telefoon zegt wanneer.' },
+    { k: 's9', t: 'spring', mat: 'Lichaamsgewicht', label: 'Squat jump · Burpee', work: 'AMRAP · 8 – 8', int: 4, hoe: 'Doe 8 squat jumps en dan 8 burpees. Begin daarna opnieuw, tot de tijd om is.' },
+    { k: 's11', t: 'kb', mat: 'Kettlebell', label: 'Kettlebell-deadlift · Clean + row', work: 'AMRAP · 10 deadlifts · 5 cleans en 5 rows per arm', int: 3, hoe: 'Doe 10 kettlebell-deadlifts. Daarna per arm 5 cleans en 5 rows. Begin daarna opnieuw, tot de tijd om is.' },
   ],
 };
 
 export const FINALES = {
-  F1: { r: 'f1', int: 4, name: 'Onder spanning', icon: 'O', color: '#c46a5a', mat: 'Stang', work: '3 rondes van 4 × 100 s · 10 × squat, press, curl, Romanian deadlift · 5 s omlaag, 5 s omhoog' },
-  F2: { int: 3, name: 'Kettlebellknaller', icon: 'K', color: '#f3c649', mat: 'Kettlebell', work: 'AMRAP · 5 swings · 5 cleans · 5 racked reverse lunges · 5 push press · alles links en rechts' },
-  F3: { r: 'f3', int: 3, name: 'De springfabriek', icon: 'S', color: '#7fb5d8', mat: 'Lichaamsgewicht', work: '4 rondes · 40 s werk, 20 s rust · 1 min rust na elke ronde · wisselsprongen, plank shoulder taps, schaatssprongen, mountain climbers' },
-  F4: { int: 2, name: 'De vloer is van jou', icon: 'V', color: '#a6cf45', mat: 'Lichaamsgewicht', work: 'AMRAP · ladder · squat, push-up, reverse lunge, sit-up · 2 – 4 – 6 – 8 – 10 en terug' },
+  F1: { r: 'f1', int: 4, name: 'Onder spanning', icon: 'O', color: '#c46a5a', mat: 'Stang', work: '3 rondes van 4 × 100 s · 10 × squat, press, curl, Romanian deadlift · 5 s omlaag, 5 s omhoog', hoe: 'Drie rondes van vier oefeningen: squat, press, curl en Romanian deadlift. Elke oefening duurt 100 seconden: 10 herhalingen, 5 tellen omlaag en 5 tellen omhoog.' },
+  F2: { int: 3, name: 'Kettlebellknaller', icon: 'K', color: '#f3c649', mat: 'Kettlebell', work: 'AMRAP · 5 swings · 5 cleans · 5 racked reverse lunges · 5 push press · alles links en rechts', hoe: 'Doe 5 swings, 5 cleans, 5 racked reverse lunges en 5 push presses, alles links en rechts. Begin daarna opnieuw, twintig minuten lang.' },
+  F3: { r: 'f3', int: 3, name: 'De springfabriek', icon: 'S', color: '#7fb5d8', mat: 'Lichaamsgewicht', work: '4 rondes · 40 s werk, 20 s rust · 1 min rust na elke ronde · wisselsprongen, plank shoulder taps, schaatssprongen, mountain climbers', hoe: 'Vier rondes van vier oefeningen: wisselsprongen, plank shoulder taps, schaatssprongen en mountain climbers. Steeds 40 seconden werken en 20 seconden rust. Na elke ronde een minuut rust.' },
+  F4: { int: 2, name: 'De vloer is van jou', icon: 'V', color: '#a6cf45', mat: 'Lichaamsgewicht', work: 'AMRAP · ladder · squat, push-up, reverse lunge, sit-up · 2 – 4 – 6 – 8 – 10 en terug', hoe: 'Doe 2 squats, 2 push-ups, 2 reverse lunges en 2 sit-ups. Daarna 4 van elk, dan 6, 8 en 10, en weer terug naar 2. Twintig minuten lang.' },
 };
 
 // De winkel toont elke speler drie artikelen die hij kan betalen; hij kiest er één. cat = soort, voor afwisseling; wat = de regel uitleg op de kaart.

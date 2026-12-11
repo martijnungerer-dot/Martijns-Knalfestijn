@@ -79,7 +79,18 @@ function stuk() {
   while (i < seg.length - 1 && t >= seg[i][1]) { t -= seg[i][1]; i++; }
   return [i, t, seg[i]];
 }
-// Wisselklok: wat de groep nu doet, hoe lang nog, en wat er daarna komt.
+// De hoeveelste ronde stuk i is: [nummer, totaal, woord]. Staat de telling al in de tekst ("Minuut 2 van 5",
+// "Ronde 1 van 3 · Squat"), dan geldt die; anders tellen de werkstukken. Tijdens rust telt de ronde die net was. Geen vaste rondes: null.
+function ronde(i) {
+  const seg = S.blok?.seg || [];
+  let j = i; while (j > 0 && seg[j][2]) j--;
+  const m = /(\w+) (\d+) van (\d+)/.exec(seg[j]?.[0] || '');
+  if (m) return [+m[2], +m[3], m[1].toLowerCase()];
+  const werk = seg.filter(x => !x[2]).length;
+  return werk > 1 ? [seg.slice(0, j + 1).filter(x => !x[2]).length, werk, 'ronde'] : null;
+}
+const NOG = { ronde: 'rondes', minuut: 'minuten' };
+// Wisselklok: wat de groep nu doet, de hoeveelste ronde het is, hoe lang nog, en wat er daarna komt.
 function wissel() {
   const nuEl = $('w-nu'), seg = S.blok?.seg || [];
   if (S.fase === 'pak') { nuEl.hidden = false; nuEl.className = 'nu pak'; nuEl.innerHTML = '<b></b><i></i><small></small>'; nuEl.querySelector('b').textContent = 'Pak je spullen'; nuEl.querySelector('i').textContent = fmt(rest()); nuEl.querySelector('small').textContent = S.blok.mat ? 'Nodig: ' + S.blok.mat.toLowerCase() : 'Zoek een plek'; return; }
@@ -87,11 +98,13 @@ function wissel() {
   const [i, t, [tekst, sec, rust]] = stuk(), hierna = seg.slice(i + 1).find(x => x[0] !== tekst && !(rust && x[2]));
   nuEl.hidden = false; nuEl.className = 'nu' + (rust ? ' rust' : '');
   nuEl.innerHTML = '<b></b><i></i><small></small>'; nuEl.querySelector('b').textContent = tekst; nuEl.querySelector('i').textContent = fmt(sec - t);
-  nuEl.querySelector('small').textContent = hierna ? 'hierna: ' + hierna[0] : '';
+  const r = ronde(i), tel = !r ? '' : (/ van /.test(tekst) || rust ? '' : 'Ronde ' + r[0] + ' van ' + r[1] + ' · ') + (r[0] === r[1] ? (rust ? '' : 'laatste ' + r[2]) : 'nog ' + (r[1] - r[0]) + ' ' + (r[1] - r[0] === 1 ? r[2] : NOG[r[2]] || r[2]));
+  nuEl.querySelector('small').textContent = [tel, hierna ? 'hierna: ' + hierna[0] : ''].filter(Boolean).join(' · ');
 }
 
 // Geluidsseinen bij het oefenen. Ze klinken op de telefoon die de muziek speelt (dus over de AquaSound); bij een wissel en
 // bij de winkel trillen de andere telefoons. Elke toon: [hoogte, seconden later, lengte].
+// Dezelfde telefoon zegt ook hardop wat de groep gaat doen en wanneer het rust is, met de stem van de telefoon zelf.
 const SEIN = {
   start: [[880, 0, .7]],                                   // lange hoge toon: beginnen
   rust: [[440, 0, .7]],                                    // lange lage toon: rust, of het blok is klaar
@@ -99,7 +112,23 @@ const SEIN = {
   half: [[1175, 0, .12], [1175, .2, .12]],                 // twee korte hoge tikken: halverwege
   winkel: [[660, 0, .16], [880, .2, .16], [1320, .4, .5]], // oplopend deuntje: de winkel gaat bijna open
 };
-let zachter = null;
+let zachter = null, zachtTot = 0;
+// De muziek even zachter, zodat een sein of de stem erbovenuit komt (een iPhone laat dat niet toe; daar klinkt het over de muziek heen).
+function zacht(sec) {
+  speler.volume = .3; zachtTot = Math.max(zachtTot, Date.now() + sec * 1000);
+  clearTimeout(zachter); zachter = setTimeout(() => { speler.volume = 1; }, zachtTot - Date.now() + 150);
+}
+// Hardop zeggen, even na het sein zodat toon en stem niet door elkaar klinken.
+function zeg(tekst, na = .9) {
+  if (!S?.muziek.ikSpeel || !window.speechSynthesis || !tekst) return;
+  setTimeout(() => {
+    try {
+      const u = new SpeechSynthesisUtterance(tekst.replace(/ [·+] /g, m => m.includes('+') ? ' en ' : '. ')), stemmen = speechSynthesis.getVoices();
+      u.lang = 'nl-NL'; u.voice = stemmen.find(x => /^nl.NL/i.test(x.lang)) || stemmen.find(x => /^nl/i.test(x.lang)) || null;
+      speechSynthesis.speak(u); zacht(1 + tekst.length * .08);
+    } catch {}
+  }, na * 1000);
+}
 function sein(tonen, tril = true) {
   if (tril) { try { if (navigator.vibrate) navigator.vibrate(120); } catch {} }
   if (!S?.muziek.ikSpeel) return;
@@ -109,27 +138,32 @@ function sein(tonen, tril = true) {
     for (const [freq, na, lang] of tonen) {
       const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime + na;
       o.type = 'square'; o.frequency.value = freq;
-      g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.4, t + .02); g.gain.setValueAtTime(.4, t + lang - .05); g.gain.exponentialRampToValueAtTime(.0001, t + lang);
+      g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.8, t + .02); g.gain.setValueAtTime(.8, t + lang - .05); g.gain.exponentialRampToValueAtTime(.0001, t + lang);
       o.connect(g).connect(actx.destination); o.start(t); o.stop(t + lang + .05); eind = Math.max(eind, na + lang);
     }
-    // De muziek even zachter, zodat het sein erbovenuit komt (een iPhone laat dat niet toe; daar klinkt het sein over de muziek heen).
-    speler.volume = .3; clearTimeout(zachter); zachter = setTimeout(() => { speler.volume = 1; }, eind * 1000 + 150);
+    zacht(eind);
   } catch {}
 }
 // Volgt de klok van het oefenblok en geeft de seinen: beginnen, halverwege, aftellen naar elke wissel, rust en einde.
 let seinStuk = '', seinTel = 0, seinHalf = false;
 function seinen() {
   const oefen = ['warmup', 'set', 'finale'].includes(S.fase);
-  if (!oefen && S.fase !== 'pak') { if (seinStuk && !seinStuk.startsWith('pak')) sein(SEIN.rust); seinStuk = ''; return; }
+  if (!oefen && S.fase !== 'pak') { if (seinStuk && !seinStuk.startsWith('pak')) { sein(SEIN.rust); zeg('Klaar'); } seinStuk = ''; return; }
   const [i, t, seg] = oefen ? stuk() : [0, 0, null];
   const duur = seg ? seg[1] : totaal(), over = seg ? duur - t : rest(), rust = !!seg?.[2];
-  const id = S.fase + '|' + S.faseStart + '|' + i;
+  const id = S.fase + '|' + S.faseStart + '|' + i, snel = S.fasePlan && S.fasePlan / S.faseDuur > 1.5;
   if (id !== seinStuk) {
     // Geen sein bij het eerste beeld na (her)laden; wel bij elke wissel die de telefoon zelf ziet gebeuren.
-    if (seinStuk && oefen) sein(rust ? SEIN.rust : SEIN.start);
+    if (seinStuk && oefen) {
+      sein(rust ? SEIN.rust : SEIN.start);
+      const r = seg && ronde(i);
+      if (!snel) zeg(!seg ? 'Start' : rust || / van /.test(seg[0]) || !r ? seg[0] : (r[0] === r[1] ? 'Laatste ronde' : 'Ronde ' + r[0] + ' van ' + r[1]) + '. ' + seg[0]);
+    }
+    // Bij "Pak je spullen" hoort de groep wat er komt en hoe het gaat (alleen als de telefoon het begin meemaakt).
+    if (!oefen && !snel && duur - over < 3) zeg('Pak je spullen' + (S.blok.mat ? ': ' + S.blok.mat.toLowerCase() : '') + '. ' + S.blok.titel + '. ' + (S.blok.hoe || ''), 0);
     seinStuk = id; seinTel = 0; seinHalf = over < duur / 2;
   }
-  if (S.fasePlan && S.fasePlan / S.faseDuur > 1.5) return; // snelle proefronde: alleen de wissels
+  if (snel) return; // snelle proefronde: alleen de wissels
   const n = Math.ceil(over);
   if (n >= 1 && n <= 3 && n !== seinTel) { seinTel = n; sein(SEIN.tel, false); }
   if (oefen && !rust && duur >= 40 && !seinHalf && over <= duur / 2) { seinHalf = true; sein(SEIN.half, false); }
@@ -210,7 +244,7 @@ function toonBlok(v) {
   const b = v.blok, sig = b.titel + '|' + v.spelers.length;
   if (sig !== blokGetekend) {
     blokGetekend = sig;
-    termen($('w-title'), b.titel); termen($('w-work'), b.werk); $('w-uitleg').hidden = true;
+    termen($('w-title'), b.titel); termen($('w-work'), b.hoe || b.werk); $('w-uitleg').hidden = true;
     $('w-extra').textContent = TIERS[b.int - 1].name;
     const moves = movesFor(b.titel + ' ' + b.werk + ' ' + v.fase), crew = $('w-crew'); crew.innerHTML = '';
     v.spelers.forEach((p, i) => { const m = moves[i % moves.length], f = el('div', 'fig a-' + m); f.innerHTML = '<div class="body">' + avatarSVG(p.av, 80) + '</div>' + (m === 'swing' ? '<i class="kb"></i>' : '') + '<small></small>'; f.querySelector('small').textContent = p.id === v.ik ? 'Jij' : p.naam; f.querySelector('.body').style.animationDelay = (-i * .17) + 's'; crew.appendChild(f); });
@@ -421,6 +455,8 @@ function ontgrendelGeluid() {
   // Een tik is nodig voordat een telefoon geluid mag afspelen; daarna kan de app zelf nummers starten.
   geluidVan = ''; speler.src = stilte(); speler.play().catch(() => {});
   try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch {}
+  // Ook de stem moet één keer op een tik starten (stil), anders mag een iPhone later niet praten.
+  try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch {}
 }
 const geluidSig = m => m.n + '|' + (m.fragment ? 'f' + m.start : 'v');
 function geluid(v) {
@@ -448,8 +484,13 @@ function speel() {
   if (!moetSpelen()) { speler.pause(); $('geluidknop').hidden = true; return; }
   speler.play().then(() => { $('geluidknop').hidden = true; }).catch(() => { $('geluidknop').hidden = false; });
 }
-// Valt de muziek buiten de app om stil (een telefoontje, bluetooth weg), dan komt de knop terug om verder te spelen.
-speler.addEventListener('pause', () => { if (!speler.ended && moetSpelen()) $('geluidknop').hidden = false; });
+// Valt de muziek buiten de app om stil (een telefoontje, bluetooth weg, een sein of de stem die de muziek onderbreekt), dan
+// probeert de telefoon het na een tel zelf opnieuw; lukt dat niet, dan staat de knop er om verder te spelen.
+speler.addEventListener('pause', () => {
+  if (speler.ended || !moetSpelen()) return;
+  $('geluidknop').hidden = false;
+  setTimeout(() => { if (speler.paused && !speler.ended) speel(); }, 1200);
+});
 
 $('geluidknop').addEventListener('click', () => {
   try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch {}
