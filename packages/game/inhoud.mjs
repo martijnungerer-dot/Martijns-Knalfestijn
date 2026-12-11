@@ -49,7 +49,7 @@ export const SETS = {
 };
 
 export const FINALES = {
-  F1: { r: 'f1', int: 4, name: 'Onder spanning', icon: 'O', color: '#c46a5a', mat: 'Stang', work: '3 rondes van 4 × 100 s · 10 × squat, press, curl, Romanian deadlift · 5 s omlaag, 5 s omhoog', hoe: 'Drie rondes van vier oefeningen: squat, press, curl en Romanian deadlift. Elke oefening duurt 100 seconden: 10 herhalingen, 5 tellen omlaag en 5 tellen omhoog.' },
+  F1: { r: 'f1', int: 4, name: 'Onder spanning', icon: 'O', color: '#c46a5a', mat: 'Stang', work: '6 rondes van 4 × 50 s · 5 × squat, press, curl, Romanian deadlift · 5 s omlaag, 5 s omhoog', hoe: 'Zes rondes van vier oefeningen: squat, press, curl en Romanian deadlift. Elke oefening duurt 50 seconden: 5 herhalingen, 5 tellen omlaag en 5 tellen omhoog.' },
   F2: { int: 3, name: 'Kettlebellknaller', icon: 'K', color: '#f3c649', mat: 'Kettlebell', work: 'AMRAP · 5 swings · 5 cleans · 5 racked reverse lunges · 5 push press · alles links en rechts', hoe: 'Doe 5 swings, 5 cleans, 5 racked reverse lunges en 5 push presses, alles links en rechts. Begin daarna opnieuw, twintig minuten lang.' },
   F3: { r: 'f3', int: 3, name: 'De springfabriek', icon: 'S', color: '#7fb5d8', mat: 'Lichaamsgewicht', work: '4 rondes · 40 s werk, 20 s rust · 1 min rust na elke ronde · wisselsprongen, plank shoulder taps, schaatssprongen, mountain climbers', hoe: 'Vier rondes van vier oefeningen: wisselsprongen, plank shoulder taps, schaatssprongen en mountain climbers. Steeds 40 seconden werken en 20 seconden rust. Na elke ronde een minuut rust.' },
   F4: { int: 2, name: 'De vloer is van jou', icon: 'V', color: '#a6cf45', mat: 'Lichaamsgewicht', work: 'AMRAP · ladder · squat, push-up, reverse lunge, sit-up · 2 – 4 – 6 – 8 – 10 en terug', hoe: 'Doe 2 squats, 2 push-ups, 2 reverse lunges en 2 sit-ups. Daarna 4 van elk, dan 6, 8 en 10, en weer terug naar 2. Twintig minuten lang.' },
@@ -111,7 +111,7 @@ export function segmenten(r, label) {
   if (r === 'om60') for (let i = 0; i < 5; i++) uit.push([om(i), 60]);
   if (r === 'emom') for (let i = 1; i <= 5; i++) uit.push([`Minuut ${i} van 5`, 60]);
   if (r === 'tabata') for (let i = 0; i < 10; i++) uit.push([om(i), 20], ['Rust', 10, 1]);
-  if (r === 'f1') for (let ronde = 1; ronde <= 3; ronde++) for (const x of ['Squat', 'Press', 'Curl', 'Romanian deadlift']) uit.push([`Ronde ${ronde} van 3 · ${x}`, 100]);
+  if (r === 'f1') for (let ronde = 1; ronde <= 6; ronde++) for (const x of ['Squat', 'Press', 'Curl', 'Romanian deadlift']) uit.push([`Ronde ${ronde} van 6 · ${x}`, 50]);
   if (r === 'f3') for (let ronde = 1; ronde <= 4; ronde++) {
     for (const x of ['Wisselsprongen', 'Plank shoulder taps', 'Schaatssprongen', 'Mountain climbers']) uit.push([`Ronde ${ronde} van 4 · ${x}`, 40], ['Rust', 20, 1]);
     uit.push(['Rust tussen de rondes', 60, 1]);

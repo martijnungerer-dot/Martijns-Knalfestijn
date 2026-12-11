@@ -9,7 +9,7 @@ const TIERS=[{id:1,name:'Licht',w:1},{id:2,name:'Middelzwaar',w:2},{id:3,name:'Z
 const W=2520,H=580,LANE={T:175,M:305,B:435};
 const C={grass:'#5dbb4f',grassD:'#3f9a3a',lime:'#a6cf45',limeD:'#8fbd38',sand:'#ecc77a',earth:'#b06a36',earthD:'#87491f',road:'#F9D58A',roadE:'#D9962A',ink:'#1D1D1D',paper:'#fff9e9',gold:'#f3c649',red:'#d9533c',stone:'#9aa7a6',stoneD:'#6f7d7c',tree:'#2f8a45',treeL:'#46a85a'};
 const F={
-  F1:{int:4,name:'Onder spanning',icon:'O',color:'#c46a5a',y:110,mat:'Stang',work:'3 rondes van 4 × 100 s · 10 × squat, press, curl, Romanian deadlift · 5 s omlaag, 5 s omhoog'},
+  F1:{int:4,name:'Onder spanning',icon:'O',color:'#c46a5a',y:110,mat:'Stang',work:'6 rondes van 4 × 50 s · 5 × squat, press, curl, Romanian deadlift · 5 s omlaag, 5 s omhoog'},
   F2:{int:3,name:'Kettlebellknaller',icon:'K',color:'#f3c649',y:240,mat:'Kettlebell',work:'AMRAP · 5 swings · 5 cleans · 5 racked reverse lunges · 5 push press · alles links en rechts'},
   F3:{int:3,name:'De springfabriek',icon:'S',color:'#7fb5d8',y:370,mat:'Lichaamsgewicht',work:'4 rondes · 40 s werk, 20 s rust · 1 min rust na elke ronde · wisselsprongen, plank shoulder taps, schaatssprongen, mountain climbers'},
   F4:{int:2,name:'De vloer is van jou',icon:'V',color:'#a6cf45',y:500,mat:'Lichaamsgewicht',work:'AMRAP · ladder · squat, push-up, reverse lunge, sit-up · 2 – 4 – 6 – 8 – 10 en terug'},

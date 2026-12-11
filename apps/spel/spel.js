@@ -80,7 +80,7 @@ function stuk() {
   return [i, t, seg[i]];
 }
 // De hoeveelste ronde stuk i is: [nummer, totaal, woord]. Staat de telling al in de tekst ("Minuut 2 van 5",
-// "Ronde 1 van 3 · Squat"), dan geldt die; anders tellen de werkstukken. Tijdens rust telt de ronde die net was. Geen vaste rondes: null.
+// "Ronde 1 van 6 · Squat"), dan geldt die; anders tellen de werkstukken. Tijdens rust telt de ronde die net was. Geen vaste rondes: null.
 function ronde(i) {
   const seg = S.blok?.seg || [];
   let j = i; while (j > 0 && seg[j][2]) j--;
