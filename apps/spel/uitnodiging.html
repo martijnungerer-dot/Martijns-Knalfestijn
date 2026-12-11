@@ -17,6 +17,9 @@
   #werkbalk button[aria-pressed="true"]{background:#fff;color:#1D1D1D}
   #mail{padding:18px 0 40px}
   .bewerk #mail{outline:3px dashed #F6A923;outline-offset:-3px;cursor:text}
+  /* Leesversie voor deelnemers (zonder ?maak): geen werkbalk, en op een telefoon past de mail in de breedte. */
+  #werkbalk[hidden]{display:none}
+  @media (max-width:660px){#mail table[width="640"]{width:100%!important}#mail img[width="640"]{width:100%!important;height:auto!important}}
   .bewerk #onderwerp{display:inline-block;outline:2px dashed #F6A923;outline-offset:3px;cursor:text}
 </style>
 </head>
@@ -108,6 +111,7 @@
       </td>
     </tr>
     </table>
+    <p style="margin:6px 0 0;font-family:Calibri,Arial,sans-serif;font-size:16px;line-height:1.5;">Lees je dit op je telefoon? <a href="https://martijns-knalfestijn.martijnungerer.workers.dev/" style="color:#0D3C48;font-weight:bold;">Tik hier om het spel te openen&nbsp;&rsaquo;</a></p>
   </td></tr>
 
   <!-- Muziek -->
@@ -150,12 +154,15 @@ async function kopieer(html, tekst, klaar) {
 // Bewerken: tik op "Tekst bewerken" en typ in de uitnodiging of het onderwerp. De eigen versie blijft op dit apparaat bewaard.
 // Twee versies van dezelfde mail: voor de echte week, en (tijdelijk, via ?proef) voor de proefgroep van vrijdag 11 december.
 // Stukken met data-v horen bij één versie; de andere worden weggehaald, zodat ze ook niet mee worden gekopieerd.
+// Zonder ?maak of ?proef is dit de leesversie voor deelnemers: alleen de uitnodiging, zonder werkbalk en zonder eigen bewerkingen.
+const MAAK = /[?&](maak|proef)\b/.test(location.search);
+if (!MAAK) document.getElementById('werkbalk').hidden = true;
 const PROEF = /[?&]proef\b/.test(location.search), mail = document.getElementById('mail'), onderwerp = document.getElementById('onderwerp'), SLEUTEL = 'knalfeest-uitnodiging-3' + (PROEF ? '-proef' : '');
 for (const x of mail.querySelectorAll('[data-v]')) { if (x.dataset.v === (PROEF ? 'proef' : 'week')) x.removeAttribute('data-v'); else x.remove(); }
-if (PROEF) { onderwerp.textContent = 'Morgen proefdraaien: Martijns Knalfestijn'; const v = document.getElementById('versie'); v.href = location.pathname; v.textContent = 'Dit is de versie voor de proefgroep · naar de versie voor de echte week'; }
+if (PROEF) { onderwerp.textContent = 'Morgen proefdraaien: Martijns Knalfestijn'; const v = document.getElementById('versie'); v.href = location.pathname + '?maak'; v.textContent = 'Dit is de versie voor de proefgroep · naar de versie voor de echte week'; }
 const origineel = { onderwerp: onderwerp.textContent, html: mail.innerHTML };
 const eigen = aan => { document.getElementById('origineel').hidden = !aan; };
-try { const b = JSON.parse(localStorage.getItem(SLEUTEL) || 'null'); if (b && b.html) { mail.innerHTML = b.html; onderwerp.textContent = b.onderwerp || origineel.onderwerp; eigen(true); meld('Dit is je eigen bewerkte versie (bewaard op dit apparaat).'); } } catch {}
+try { const b = MAAK && JSON.parse(localStorage.getItem(SLEUTEL) || 'null'); if (b && b.html) { mail.innerHTML = b.html; onderwerp.textContent = b.onderwerp || origineel.onderwerp; eigen(true); meld('Dit is je eigen bewerkte versie (bewaard op dit apparaat).'); } } catch {}
 const bewaar = () => { try { localStorage.setItem(SLEUTEL, JSON.stringify({ onderwerp: onderwerp.textContent.trim(), html: mail.innerHTML })); eigen(true); meld('Wijziging bewaard op dit apparaat.'); } catch { meld('Bewaren lukt hier niet; kopieer de uitnodiging voordat je de pagina sluit.'); } };
 document.getElementById('bewerk').addEventListener('click', e => {
   const aan = e.currentTarget.getAttribute('aria-pressed') !== 'true';
