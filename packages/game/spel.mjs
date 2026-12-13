@@ -124,7 +124,7 @@ export function rondeCheck(s, now, online) {
   if (!wie.length) return false;
   if (!ronde) {
     // In de winkel is ook klaar wie zijn aankoop deed (en, bij "nummer kiezen", zijn nummer koos) of niets kan kopen.
-    const w = s.tempo !== 'loop' && s.fase === 'winkel' && s.winkel; // niet in de doorloopversie: daar stuurt alleen Verder
+    const w = s.fase === 'winkel' && s.winkel;
     // Een oefenblok eindigt alleen eerder als meer dan de helft van de hele groep op "Klaar" tikte: telefoons die tijdens
     // het oefenen in slaap vallen of wegvallen, mogen het blok niet voor iedereen beëindigen.
     if (OEFENEN.includes(s.fase) && s.spelers.filter(p => (s.verder ?? []).includes(p.id)).length <= s.spelers.length / 2) return false;
@@ -133,8 +133,8 @@ export function rondeCheck(s, now, online) {
   }
   if (!wie.every(p => s.ronde.per[p.id].klaar)) return false;
   const tijd = (s.eindigt - now) / 1000 >= 5;
-  if (s.fase === 'slot' && tijd) { if (s.tempo === 'loop') bewaar(s); scoreRonde(s, false); startSlotLied(s, now); s.rev++; }
-  else if (s.fase === 'muziek' && tijd && s.rondeRij?.length) { if (s.tempo === 'loop') bewaar(s); volgendDeel(s, now); s.rev++; }
+  if (s.fase === 'slot' && tijd) { scoreRonde(s, false); startSlotLied(s, now); s.rev++; }
+  else if (s.fase === 'muziek' && tijd && s.rondeRij?.length) { volgendDeel(s, now); s.rev++; }
   else einde(s, now);
   return true;
 }
@@ -226,21 +226,8 @@ function stap(s, t) {
   }
 }
 
-// Doorloopversie (tempo 'loop', alleen via /?proef): de klok stuurt niets, de speler stapt zelf vooruit en terug.
-// Vóór elke stap wordt de toestand bewaard, zodat "Terug" die kan herstellen.
-function bewaar(s) { const { hist = [], ...rest } = s; s.hist = [...hist, JSON.stringify(rest)].slice(-60); }
-function herstel(s, now) {
-  const oud = JSON.parse(s.hist.pop()), d = now - (oud.faseStart ?? now);
-  const blijft = { hist: s.hist, rev: s.rev + 1, signaal: s.signaal, boombox: s.muziek.speler };
-  const later = s.spelers.filter(p => !oud.spelers.some(x => x.id === p.id)); // wie later aansloot, blijft erbij
-  for (const k of Object.keys(s)) delete s[k];
-  Object.assign(s, oud, { hist: blijft.hist, rev: blijft.rev, signaal: blijft.signaal, faseStart: now, eindigt: oud.eindigt && oud.eindigt + d, frag: oud.frag ? { ...oud.frag, start: now, heel: false } : null });
-  s.spelers.push(...later); s.muziek.start = now; s.muziek.speler = blijft.boombox;
-}
-
 // Einde van de lopende fase op tijdstip t.
 function einde(s, t) {
-  if (s.tempo === 'loop') bewaar(s);
   switch (s.fase) {
     case 'wstem': {
       const keuze = tel(s), w = I.WARMUPS.find(x => x.id === keuze); s.stem = null; s.gestart = t;
@@ -253,8 +240,6 @@ function einde(s, t) {
     case 'pak': { const k = s.blok.soort; zetFase(s, k, t, duur(s, k), I.PLAN[k]); break; }
     case 'warmup': case 'set': stap(s, t); break;
     case 'muziek': {
-      // Doorloopversie: "Verder" laat eerst de vragen over de andere nummers van het blok zien.
-      if (s.tempo === 'loop' && s.rondeRij?.length) { volgendDeel(s, t); break; }
       scoreRonde(s, true);
       const opties = I.NEXT[s.cur], finale = opties.every(id => I.soort(id) === 'uitgang');
       s.stem = { soort: finale ? 'finale' : 'set', opties, stemmen: {} };
@@ -296,8 +281,8 @@ function einde(s, t) {
 }
 
 // Het eerstvolgende moment waarop de klok iets doet: het einde van de fase, of in een muziekronde het einde van de tijd
-// voor dit nummer. Doorloopversie: de klok stuurt niets.
-const deadline = s => s.tempo === 'loop' ? Infinity : Math.min(s.eindigt ?? Infinity, (['muziek', 'slot'].includes(s.fase) && s.ronde?.tot) || Infinity);
+// voor dit nummer.
+const deadline = s => Math.min(s.eindigt ?? Infinity, (['muziek', 'slot'].includes(s.fase) && s.ronde?.tot) || Infinity);
 
 // Verwerkt verstreken deadlines (ook met achterstand na een herstart). Geeft true terug als er iets veranderde.
 export function advance(s, now) {
@@ -338,7 +323,7 @@ export function act(s, pid, a, now, online) {
   switch (a?.soort) {
     case 'start': {
       if (s.fase !== 'lobby') return fout(409, 'al_gestart', 'De training is al gestart.');
-      s.tempo = ['demo', 'loop'].includes(a.tempo) ? a.tempo : 'echt';
+      s.tempo = a.tempo === 'demo' ? 'demo' : 'echt';
       s.begin = now;
       s.muziek.volgorde = shuffle([...BANK.keys()]);
       s.muziek.speler ??= pid; // koos niemand een telefoon voor de muziek, dan speelt de telefoon die start
@@ -360,14 +345,6 @@ export function act(s, pid, a, now, online) {
       s.ronde = null; s.stem = null; s.winkel = null; s.muziek.huidig = null; s.frag = null;
       zetFase(s, 'klaar', now, null);
       return klaar();
-    }
-    case 'door': case 'terug': {
-      // Doorloopversie: één stap vooruit of terug, zonder op de klok of op anderen te wachten.
-      if (s.tempo !== 'loop') return fout(409, 'geen_doorloop', 'Dat kan alleen in de doorloopversie.');
-      if (a.soort === 'terug') { if (!s.hist?.length) return fout(409, 'begin', 'Je staat aan het begin.'); herstel(s, now); return { ok: true }; }
-      if (['lobby', 'klaar'].includes(s.fase)) return fout(409, 'einde', 'Verder kan hier niet.');
-      einde(s, now);
-      return { ok: true };
     }
     case 'boombox':
       s.muziek.speler = a.aan ? pid : (s.muziek.speler === pid ? null : s.muziek.speler);
@@ -485,7 +462,7 @@ export function view(s, now, pid) {
     spelers: s.spelers.map(p => ({ id: p.id, naam: p.naam, av: p.av, punten: p.punten, winst: p.winst, munten: p.munten, dans: !!p.dans, ...(p.id === ik ? { items: p.items } : {}) })),
     kaart: { ...s.kaart, finales: I.FINALES }, cur: s.cur, gelopen: s.gelopen, keuzes: s.keuzes,
     beurt: s.beurt ?? 0, slot: I.SLOT_BASIS + s.slotBonus, slotKort: s.slotKort ?? 0, pot: s.pot, leider: s.leider, dubbel: s.dubbel, laatste: s.laatste, blok: s.blok,
-    anderen: s.fase === 'klaar' ? s.anderen : s.anderen.map(({ spelers, ...g }) => g), signaal: s.signaal ?? null, verder: s.verder ?? [], ...(s.tempo === 'loop' ? { stappen: s.hist?.length ?? 0 } : {}),
+    anderen: s.fase === 'klaar' ? s.anderen : s.anderen.map(({ spelers, ...g }) => g), signaal: s.signaal ?? null, verder: s.verder ?? [],
     muziek: { speler: s.muziek.speler, ikSpeel: !!ik && s.muziek.speler === ik, start: s.muziek.start, fragment: s.muziek.fragment },
   };
   // Wat de boomboxtelefoon moet spelen. Er is altijd muziek, van Start tot en met de uitslag: tijdens vragen, het stemmen

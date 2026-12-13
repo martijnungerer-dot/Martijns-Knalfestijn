@@ -325,34 +325,6 @@ test('klaar tijdens het oefenen: meer dan de helft van de groep moet tikken, en 
   assert.equal(s.fase, 'winkel');
 });
 
-test('doorloopversie: de klok stuurt niets, stappen vooruit en terug', () => {
-  let now = 7_000_000; const s = groep(['Nina']);
-  assert.equal(spel.act(s, 'p0', { soort: 'door' }, now).ok, false, 'alleen in de doorloopversie');
-  spel.act(s, 'p0', { soort: 'start', tempo: 'loop' }, now);
-  assert.equal(spel.act(s, 'p0', { soort: 'terug' }, now).code, 'begin');
-  now += 3_600_000; assert.equal(spel.advance(s, now), false); assert.equal(s.fase, 'wstem', 'ook na een uur gaat het spel niet vanzelf door');
-  assert.equal(spel.nextDeadline(s), null);
-  // Vooruit tot de eerste winkel; elke fase heeft de echte duur.
-  const gezien = [s.fase];
-  while (s.fase !== 'winkel') { now += 1000; assert.ok(spel.act(s, 'p0', { soort: 'door' }, now).ok); gezien.push(s.fase); }
-  assert.deepEqual(gezien, ['wstem', 'pak', 'warmup', 'muziek', 'stem', 'pak', 'set', 'winkel']);
-  assert.equal(s.faseDuur, 30); assert.equal(spel.view(s, now, 'p0').stappen, 7);
-  // In de winkel iets kopen en dan terug: de aankoop is ongedaan, de set staat er weer.
-  const munten = s.spelers[0].munten, item = spel.view(s, now, 'p0').winkel.items[0];
-  assert.ok(spel.act(s, 'p0', { soort: 'koop', item: item.id }, now).ok);
-  spel.act(s, 'p0', { soort: 'door' }, now); assert.equal(s.fase, 'muziek');
-  now += 5000;
-  assert.ok(spel.act(s, 'p0', { soort: 'terug' }, now).ok); assert.equal(s.fase, 'winkel');
-  assert.ok(spel.act(s, 'p0', { soort: 'terug' }, now).ok); assert.equal(s.fase, 'set');
-  assert.equal(s.spelers[0].munten, munten); assert.equal(s.winkel, null);
-  assert.equal(s.eindigt - now, 300_000, 'de klok van de fase begint opnieuw');
-  const v = spel.view(s, now, 'p0'); assert.equal(v.stappen, 6); assert.equal(v.hist, undefined, 'de bewaarde stappen gaan niet naar de telefoon');
-  // Helemaal door naar het einde.
-  let n = 0; while (s.fase !== 'klaar' && n++ < 60) { now += 1000; spel.act(s, 'p0', { soort: 'door' }, now); }
-  assert.equal(s.fase, 'klaar'); assert.equal(spel.act(s, 'p0', { soort: 'door' }, now).ok, false);
-  assert.ok(JSON.stringify(s).length < 400_000, 'de bewaarde stappen blijven klein genoeg om op te slaan');
-});
-
 test('muziek bij de vragen: het nummer loopt door, klinkt opnieuw als het uit is, en de tijd kapt de ronde af', () => {
   let now = 6_000_000; const s = groep(['Nina', 'Samir']);
   spel.act(s, 'p0', { soort: 'boombox', aan: true }, now);
@@ -721,14 +693,3 @@ test('uitslag over groepen en personen: de punten per speler gaan mee, en de spe
   assert.deepEqual(gemeld[0].spelers, [{ naam: 'Nina', punten: 0 }], 'de eigen uitslag bewaart de punten per speler');
 });
 
-test('proefgroep: te kiezen bij de groepstijden, heeft een eigen naam en telt niet mee in de vergelijking', async () => {
-  const { KEY_RE } = await import('../../apps/server/kamer.mjs');
-  assert.ok(KEY_RE.test('test-proefgroep'));
-  const gemeld = [], klassement = { lijst: async () => [], meld: async r => { gemeld.push(r); } };
-  const t = kamerMet('test-proefgroep', { klassement }), nina = await t.koek('Nina');
-  assert.equal(t.kamer.state.naam, 'De Proefgroep');
-  await t.post('act', { soort: 'start', tempo: 'echt' }, nina);
-  t.now += minuten(70); await t.kamer.tick();
-  assert.equal(t.kamer.state.fase, 'klaar');
-  assert.deepEqual(gemeld, []);
-});

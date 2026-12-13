@@ -63,7 +63,7 @@ export class Kamer {
     const s = this.state;
     if (s.fase === 'klaar' && !this.record.gemeld) {
       this.record.gemeld = true;
-      // Alleen een echte training telt mee in de vergelijking met andere groepen: geen proefronde, doorloopversie of testgroep.
+      // Alleen een echte training telt mee in de vergelijking met andere groepen: geen proefronde of testgroep.
       if (s.tempo === 'echt' && !this.key.startsWith('test-')) try { await this.klassement?.meld({ ...spel.resultaat(s), echt: true }); } catch {}
     }
     await this.storage.save(this.record);
