@@ -60,7 +60,7 @@ function tik() {
   if (['muziek', 'slot'].includes(S.fase)) {
     // Klinken er meer nummers in de ronde, dan telt de klok af naar het einde van de vragen over dit nummer.
     const d = S.ronde?.van ? S.ronde.tot ?? S.eindigt : null, sch = S.fasePlan ? S.fasePlan / S.faseDuur : 1, rr = d ? Math.max(0, (d - nu()) / 1000) * sch : r, tt = d ? Math.max(1, (d - S.ronde.van) / 1000 * sch) : t;
-    $('pz-clock').textContent = fmt(rr); countdown($('puzzle'), rr, tt); if (!$('panel').hidden) { $('p-clock').textContent = fmt(rr); countdown($('panel'), rr, tt); }
+    $('pz-clock').textContent = fmt(rr); countdown($('puzzle'), rr, tt); document.querySelectorAll('.slotrest').forEach(e => { e.textContent = 'nog ' + fmt(r); }); if (!$('panel').hidden) { $('p-clock').textContent = fmt(rr); countdown($('panel'), rr, tt); }
   }
   if (['pak', 'warmup', 'set', 'finale'].includes(S.fase)) { $('w-clock').textContent = fmt(r); $('w-bar').style.width = Math.max(0, 100 - fractie() * 100) + '%'; wissel(); beweeg(); winkelStraks(); }
   seinen();
@@ -310,19 +310,33 @@ function toonWie(v) {
   });
 }
 
+// Slotronde: het vlak links is groter, licht op en toont hoe lang de slotronde nog duurt. Tikken erop geeft een korte uitleg.
+let slotUitleg = false;
+function slotVlak(c) { c.innerHTML = '<b>♫</b><span>Slotronde</span><em class="slotrest"></em><i>ⓘ uitleg</i>'; }
+function sluitSlotUitleg() { if (slotUitleg) { slotUitleg = false; $('p-close').textContent = 'Terug naar de kaart'; } }
+function toonSlotUitleg() {
+  slotUitleg = true; $('puzzle').hidden = true;
+  panel('♫ SLOTRONDE', 'Zo werkt de slotronde', 'Het laatste onderdeel duurt ' + fmt(S.slot) + '. Steeds een nieuw nummer met acht vragen, hooguit 45 seconden per nummer. Is iedereen klaar, dan komt het volgende meteen. Links staat hoe lang de slotronde nog duurt. Daarna volgt de uitslag.', { kind: 'slot' });
+  slotVlak($('p-ctx')); $('p-close').textContent = 'Terug naar de vragen'; tik();
+}
+document.addEventListener('click', e => { if (S?.fase === 'slot' && !slotUitleg && e.target.closest?.('[data-kind="slot"] .ctx')) toonSlotUitleg(); });
+
 // Vragenronde over één nummer tegelijk: je bladert vrij door de acht vragen. Fout = rood, en je mag één keer opnieuw kiezen (1 punt).
 let vraagNr = 0, rondeVan = '';
 const eersteOpen = (vragen, vanaf = 0) => { for (let i = 0; i < vragen.length; i++) { const k = (vanaf + i) % vragen.length; if (vragen[k].stand === 'open') return k; } return -1; };
 function toonVraag(v) {
   verberg('workout', 'dank', 'finish');
   const r = v.ronde, slot = r.soort === 'slot';
-  $('pz-ctx').lastChild.textContent = slot ? 'Slotronde' : 'Muziekronde';
+  const kind = slot ? 'slot' : 'muziek';
+  if (slot) slotVlak($('pz-ctx')); else $('pz-ctx').innerHTML = '<b>♫</b><span>Muziekronde</span>';
   toonWie(v);
-  if (!r.mijn) { $('puzzle').hidden = true; panel('♫ ' + (slot ? 'SLOTRONDE' : 'MUZIEKRONDE'), 'De ronde loopt', 'Je doet mee vanaf de volgende ronde.', { close: false, kind: 'muziek' }); return; }
+  if (slot && slotUitleg) return; // de uitleg van de slotronde staat open tot de speler hem sluit
+  if (!r.mijn) { $('puzzle').hidden = true; panel('♫ ' + (slot ? 'SLOTRONDE' : 'MUZIEKRONDE'), 'De ronde loopt', 'Je doet mee vanaf de volgende ronde.', { close: false, kind }); if (slot) slotVlak($('p-ctx')); tik(); return; }
   if (r.mijn.klaar) {
     $('puzzle').hidden = true;
     const goed = r.vragen.filter(q => q.stand === 'goed').length;
-    panel('♫ ' + (slot ? 'SLOTRONDE' : 'MUZIEKRONDE'), goed + ' van ' + r.vragen.length + ' in één keer goed', r.mijn.punten + (r.mijn.punten === 1 ? ' punt' : ' punten') + (r.deel < r.delen ? ' · hierna volgt het vorige nummer' : ''), { close: false, kind: 'muziek' });
+    panel('♫ ' + (slot ? 'SLOTRONDE' : 'MUZIEKRONDE'), goed + ' van ' + r.vragen.length + ' in één keer goed', r.mijn.punten + (r.mijn.punten === 1 ? ' punt' : ' punten') + (r.deel < r.delen ? ' · hierna volgt het vorige nummer' : ''), { close: false, kind });
+    if (slot) slotVlak($('p-ctx'));
     $('panel').dataset.uitslag = goed === r.vragen.length ? 'goed' : 'fout'; tik(); return;
   }
   hidePanel();
@@ -331,7 +345,7 @@ function toonVraag(v) {
   if (sig !== rondeVan) { rondeVan = sig; vraagNr = Math.max(0, eersteOpen(r.vragen)); }
   if (vraagNr >= r.vragen.length) vraagNr = 0;
   const q = r.vragen[vraagNr], items = v.spelers.find(p => p.id === v.ik)?.items || {};
-  $('puzzle').classList.remove('fb-goed', 'fb-fout'); $('pz-mark').hidden = true; $('puzzle').dataset.kind = 'muziek';
+  $('puzzle').classList.remove('fb-goed', 'fb-fout'); $('pz-mark').hidden = true; $('puzzle').dataset.kind = kind;
   $('pz-kind').textContent = `♫ ${vraagNr + 1}/8` + (r.delen > 1 ? ` · nummer ${r.deel} van ${r.delen}` : '');
   // Stand per vraag: ● in één keer goed, ◐ herkanst, ✕ fout, ○ open
   let dots = $('pz-dots'); if (!dots) { dots = el('div', 'dots8'); dots.id = 'pz-dots'; $('pz-kind').after(dots); }
@@ -418,6 +432,7 @@ function teken() {
   if (sig === getekend) return; getekend = sig;
   $('p-verder')?.remove();
   if (!v.stem) { choosing = []; tapVote = null; }
+  if (v.fase !== 'slot') sluitSlotUitleg();
   if (v.fase !== 'klaar') klaarGetoond = false; // doorloopversie: terug vanaf de uitslag
   switch (v.fase) {
     case 'lobby': toonLobby(v); break;
@@ -607,7 +622,7 @@ $('geluid').addEventListener('click', () => { if (S) wisselBoombox(); });
 $('fi-again').addEventListener('click', verlaat);
 $('info').addEventListener('click', () => { if (S && (S.stem || S.winkel || S.fase === 'lobby')) return; panel('SPELREGELS', 'Zo werkt het', 'Muziekronde: acht vragen over het nummer dat je hoort. Blader vrij door de vragen en tik op Klaar. Is iedereen klaar, dan volgt het nummer dat daarvoor klonk. In één keer goed: 1, 2 of 3 punten en een munt. Fout? Dan mag je één keer opnieuw kiezen, voor 1 punt. Wie de meeste punten haalt, wint de ronde en krijgt de dubbele stem. Daarna stemt de groep over de volgende set; elke set heeft een vaste zwaarte. In de winkel kies je één van drie artikelen. Na de finale volgt de slotronde: 2 minuten, plus 20 seconden per stap zwaarder die jullie kozen. Munten die de groep over heeft, kopen daar tijd bij. Tik tijdens het oefenen op een woord voor uitleg.');
   if (S && S.tempo !== 'echt' && !['lobby', 'klaar'].includes(S.fase)) { const b = el('button', 'pbtn', 'Stop deze proefronde'); b.type = 'button'; b.addEventListener('click', () => doe('stop')); $('p-opts').appendChild(b); } });
-$('p-close').addEventListener('click', () => { hidePanel(); getekend = ''; teken(); });
+$('p-close').addEventListener('click', () => { sluitSlotUitleg(); hidePanel(); getekend = ''; teken(); });
 $('u-dicht').addEventListener('click', () => { $('w-uitleg').hidden = true; });
 // Uitleg bij wat de groep nu doet: de oefening van dit moment (tijdens rust de volgende), met eronder hoe het blok gaat.
 uitlegBlok = () => S && S.blok;

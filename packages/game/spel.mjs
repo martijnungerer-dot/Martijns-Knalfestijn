@@ -132,8 +132,9 @@ export function rondeCheck(s, now, online) {
     if (!wie.every(door)) return false; einde(s, now); return true;
   }
   if (!wie.every(p => s.ronde.per[p.id].klaar)) return false;
-  const tijd = (s.eindigt - now) / 1000 >= 5;
-  if (s.fase === 'slot' && tijd) { if (s.tempo === 'loop') bewaar(s); scoreRonde(s, false); startSlotLied(s, now); s.rev++; }
+  const over = (s.eindigt - now) / 1000, tijd = over >= 5;
+  // Slotronde: een nieuw nummer begint alleen als er nog tijd is voor de vragen erover (dezelfde grens als in slotTijd).
+  if (s.fase === 'slot' && over >= I.SLOT_REST * (s.fasePlan ? s.faseDuur / s.fasePlan : 1)) { if (s.tempo === 'loop') bewaar(s); scoreRonde(s, false); startSlotLied(s, now); s.rev++; }
   else if (s.fase === 'muziek' && tijd && s.rondeRij?.length) { if (s.tempo === 'loop') bewaar(s); volgendDeel(s, now); s.rev++; }
   else einde(s, now);
   return true;
