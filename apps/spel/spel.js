@@ -202,7 +202,7 @@ function toonLobby(v) {
     const st = el('button', 'start', 'Ja, start'); st.type = 'button'; st.addEventListener('click', () => { st.disabled = true; startVraag = false; if (!v.muziek.speler) { ontgrendelGeluid(); blijfWakker(); } doe('start', { tempo: mode }).then(r => { if (!r.ok) opnieuw(); }); });
     rij2.append(nee, st);
   } else {
-    if (PROEF) [['echt', 'Echte tijden'], ['demo', 'Snelle proefronde'], ['loop', 'Doorloopversie']].forEach(([m, l]) => { const b = el('button', '', l); b.type = 'button'; b.setAttribute('aria-pressed', String(mode === m)); b.addEventListener('click', () => { mode = m; opnieuw(); }); rij2.appendChild(b); });
+    if (PROEF) [['echt', 'Echte tijden'], ['demo', 'Snelle proefronde']].forEach(([m, l]) => { const b = el('button', '', l); b.type = 'button'; b.setAttribute('aria-pressed', String(mode === m)); b.addEventListener('click', () => { mode = m; opnieuw(); }); rij2.appendChild(b); });
     const terug = el('button', '', '‹ Terug'); terug.type = 'button'; terug.title = 'Naam, poppetje of groepstijd aanpassen';
     terug.addEventListener('click', async () => { terug.disabled = true; const r = await doe('weg'); if (r.ok) verlaat(); else terug.disabled = false; });
     const st = el('button', 'start', 'Start'); st.type = 'button'; st.addEventListener('click', () => { startVraag = true; opnieuw(); });
@@ -497,7 +497,7 @@ function teken() {
   $('p-verder')?.remove();
   if (!v.stem) { choosing = []; tapVote = null; }
   if (v.fase !== 'slot') sluitSlotUitleg();
-  if (v.fase !== 'klaar') klaarGetoond = false; // doorloopversie: terug vanaf de uitslag
+  if (v.fase !== 'klaar') klaarGetoond = false;
   switch (v.fase) {
     case 'lobby': toonLobby(v); break;
     case 'wstem': case 'stem': toonStem(v); break;
@@ -505,7 +505,7 @@ function teken() {
     case 'muziek': case 'slot': toonVraag(v); break;
     case 'winkel': toonWinkel(v); break;
     case 'dank': verberg('puzzle', 'workout', 'finish'); hidePanel(); $('dank').hidden = false; break;
-    case 'klaar': if (!klaarGetoond) { klaarGetoond = true; if (v.tempo !== 'loop') saveDone(); toonUitslag(v); if (bron && v.tempo !== 'loop') { bron.close(); bron = null; } } break;
+    case 'klaar': if (!klaarGetoond) { klaarGetoond = true; saveDone(); toonUitslag(v); if (bron) { bron.close(); bron = null; } } break;
   }
 }
 
@@ -543,11 +543,7 @@ function ontvang(v) {
   $('geluid').textContent = v.muziek.ikSpeel ? '🔊' : v.muziek.speler ? '🔈' : '🔇'; $('geluid').setAttribute('aria-pressed', String(v.muziek.ikSpeel)); $('geluid').classList.toggle('uit', !v.muziek.speler);
   geluid(v);
   teken(); tik();
-  proefBalk(v);
 }
-
-// Proefbalk (doorklikken en feedback): tijdelijk, staat in proef.js en hoort bij elke pagina. Hier alleen het bijwerken na nieuws van de server.
-function proefBalk(v) { if (window.proefBij) window.proefBij(v); }
 
 // ---------- Geluid: één telefoon speelt de muziek voor de groep ----------
 const speler = new Audio(); speler.preload = 'auto';
@@ -642,7 +638,7 @@ function verbind() {
 // telefoon opnieuw; de server stuurt dan meteen de actuele stand.
 setInterval(() => {
   if (!KEY || !bron) return;
-  const stil = Date.now() - gehoord, teLaat = S && S.tempo !== 'loop' && S.eindigt && nu() > S.eindigt + 5000;
+  const stil = Date.now() - gehoord, teLaat = S && S.eindigt && nu() > S.eindigt + 5000;
   if (stil > 40000 || (teLaat && stil > 5000)) { $('verbinding').hidden = false; verbind(); }
 }, 5000);
 function verlaat() {
