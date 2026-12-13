@@ -403,6 +403,70 @@ function toonWinkel(v) {
   tik();
 }
 
+// Uitslag over alle groepen, in twee lijsten: groepen (gemiddelde score per speler, met de zwaarte als balk zonder cijfers) en
+// personen (alle spelers van alle groepen). Andere groepen tellen mee vanaf drie spelers. Gelijke score = gelijke plaats.
+let uitslagTab = 'g', uitslagLijst = { g: [], p: [] }, plaatje = null;
+const nlGetal = x => x.toFixed(1).replace('.', ',');
+function uitslagLijsten(v) {
+  const anderen = (v.anderen || []).filter(g => g.n >= 3);
+  const plaats = (rij, score) => rij.sort((a, b) => score(b) - score(a)).map((x, i, r) => ({ ...x, nr: r.findIndex(y => score(y) === score(x)) + 1 }));
+  return {
+    g: plaats([...anderen.map(g => ({ naam: g.naam, pts: g.pts, zwaarte: g.zwaarte })), { naam: 'Jullie · ' + v.naam, pts: v.uitslag.pts, zwaarte: v.uitslag.zwaarte, ons: true }], x => x.pts),
+    p: plaats([...anderen.flatMap(g => (g.spelers || []).map(s => ({ naam: s.naam, groep: g.naam, punten: s.punten }))), ...v.spelers.map(s => ({ naam: s.naam + (s.id === v.ik ? ' (jij)' : ''), groep: v.naam, punten: s.punten, ons: s.id === v.ik }))], x => x.punten),
+  };
+}
+// De beste vijf; staat de eigen groep of speler daar niet bij, dan staat die op de vijfde regel met de eigen plaats.
+function toonLijst(tab) {
+  uitslagTab = tab; const groepen = tab === 'g', alle = uitslagLijst[tab], ik = alle.findIndex(x => x.ons);
+  $('fi-tab-g').setAttribute('aria-pressed', String(groepen)); $('fi-tab-p').setAttribute('aria-pressed', String(!groepen));
+  $('fi-klassement').classList.toggle('personen', !groepen); $('fi-kop-pt').textContent = groepen ? 'gemiddeld' : 'punten';
+  const box = $('fi-kl'); box.innerHTML = '';
+  (ik < 5 ? alle.slice(0, 5) : [...alle.slice(0, 4), alle[ik]]).forEach(x => {
+    const d = el('div', 'kl-row' + (x.ons ? ' ons' : '')); d.innerHTML = '<i></i><span></span><b></b>' + (groepen ? '<div class="kl-bar"><i></i></div>' : '');
+    d.querySelector('i').textContent = x.nr; d.querySelector('span').textContent = x.naam; d.querySelector('b').textContent = groepen ? nlGetal(x.pts) : x.punten;
+    if (groepen) d.querySelector('.kl-bar i').style.width = Math.round(Math.min(1, x.zwaarte) * 100) + '%'; else d.querySelector('span').appendChild(el('small', '', x.groep));
+    box.appendChild(d);
+  });
+}
+$('fi-tab-g').addEventListener('click', () => toonLijst('g')); $('fi-tab-p').addEventListener('click', () => toonLijst('p'));
+
+// De uitslag als afbeelding om te delen of te bewaren: het podium van de eigen groep, de eigen plaats en de plaats van de groep.
+const IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const bestand = blob => new File([blob], 'knalfestijn-uitslag.png', { type: 'image/png' });
+async function maakPlaatje(v) {
+  const B = 1080, c = document.createElement('canvas'), x = c.getContext('2d'); c.width = c.height = B;
+  const tekst = (t, px, y, { kleur = '#1D1D1D', w = 700, mid = B / 2, max = B - 100 } = {}) => { x.font = `${w} ${px}px Calibri,Carlito,Candara,"Segoe UI",system-ui,Arial,sans-serif`; x.fillStyle = kleur; x.textAlign = 'center'; x.fillText(t, mid, y, max); };
+  const g = x.createLinearGradient(0, 0, 0, B); g.addColorStop(0, '#fff9e9'); g.addColorStop(1, '#ffe2a0'); x.fillStyle = g; x.fillRect(0, 0, B, B);
+  x.fillStyle = '#0D3C48'; x.fillRect(0, 0, B, 180);
+  tekst('MARTIJNS KNALFESTIJN', 68, 92, { kleur: '#fff' });
+  tekst(v.naam + ' · ' + new Date().toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long' }), 36, 148, { kleur: '#F6A923', w: 400 });
+  const r = ranked(), ik = r.find(p => p.id === 'me'), plek = ik ? r.findIndex(p => p.points === ik.points) + 1 : 0;
+  if (ik) { tekst(plek === 1 ? ik.name + ' wint!' : ik.name + ': plaats ' + plek + ' van ' + r.length, 80, 285); tekst(ik.points + (ik.points === 1 ? ' punt' : ' punten'), 46, 345, { w: 400 }); }
+  const svg = (av, h) => new Promise((ok, mis) => { const i = new Image(); i.onload = () => ok(i); i.onerror = mis; i.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(avatarSVG(av, h).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ')); });
+  const voet = 910, trede = [[540, 290, '#F6A923', '#0D3C48', 190], [250, 210, '#0E6F86', '#fff', 160], [830, 150, '#9A5A2C', '#fff', 160]];
+  for (let k = 0; k < 3; k++) {
+    const p = r[k]; if (!p) continue; const [mid, h, kleur, inkt, pop] = trede[k], top = voet - h;
+    x.fillStyle = kleur; x.beginPath(); x.roundRect(mid - 135, top, 270, h, [24, 24, 0, 0]); x.fill();
+    tekst(String(k + 1), 84, top + 82, { kleur: inkt, mid }); tekst(p.points + ' pt', 38, top + 128, { kleur: inkt, w: 400, mid });
+    try { const i = await svg(p.av, pop); x.drawImage(i, mid - pop / 3, top - pop, pop * 2 / 3, pop); } catch {}
+    tekst(p.name, 40, top - pop - 12, { mid, max: 270 });
+  }
+  const L = uitslagLijsten(v), eg = L.g.find(q => q.ons), ep = L.p.find(q => q.ons);
+  tekst(v.naam + ': gemiddeld ' + nlGetal(v.uitslag.pts) + ' punten' + (L.g.length > 1 ? ' · plaats ' + eg.nr + ' van ' + L.g.length + ' groepen' : ''), 36, 985, { w: 400 });
+  if (ik && ep && L.p.length > r.length) tekst(ik.name + ': plaats ' + ep.nr + ' van alle ' + L.p.length + ' spelers', 36, 1040, { w: 400 });
+  return new Promise(ok => c.toBlob(ok, 'image/png'));
+}
+async function bewaarUitslag() {
+  const b = await plaatje; if (!b) { toast('De afbeelding maken lukte niet'); return; }
+  const a = el('a'); a.href = URL.createObjectURL(b); a.download = 'knalfestijn-uitslag.png'; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 30000); toast('Bewaard bij je downloads');
+}
+async function deelUitslag() {
+  const b = await plaatje; if (!b) { toast('De afbeelding maken lukte niet'); return; }
+  try { await navigator.share({ files: [bestand(b)], title: 'Martijns Knalfestijn' }); } catch (e) { if (e.name !== 'AbortError') bewaarUitslag(); }
+}
+$('fi-deel').addEventListener('click', deelUitslag); $('fi-bewaar').addEventListener('click', bewaarUitslag);
+
 function toonUitslag(v) {
   verberg('puzzle', 'workout', 'dank'); hidePanel();
   const r = ranked(), top = r.filter(p => p.points === r[0].points && p.wins === r[0].wins);
@@ -412,11 +476,11 @@ function toonUitslag(v) {
   const pod = $('fi-podium'); pod.innerHTML = '';
   [1, 0, 2].forEach(k => { const p = r[k]; if (!p) return; const d = el('div', 'trede t' + (k + 1) + (p.dans ? ' dans' : '')); d.innerHTML = avatarSVG(p.av, k === 0 ? 58 : 46) + '<em></em><div><b>' + (k + 1) + '</b><span></span></div>'; d.querySelector('em').textContent = p.name + (p.id === 'me' ? ' (jij)' : ''); d.querySelector('span').textContent = p.points + ' pt'; pod.appendChild(d); });
   $('fi-rank').innerHTML = ''; r.slice(3).forEach(p => { const li = el('li', p.dans ? 'dans' : ''); if (p.dans) li.innerHTML = avatarSVG(p.av, 34); li.appendChild(document.createTextNode(p.name + (p.id === 'me' ? ' (jij)' : '') + ' · ' + p.points + ' pt')); $('fi-rank').appendChild(li); });
-  // Vergelijking met andere groepen (vanaf drie spelers): punten per speler en zwaarte als balk zonder cijfers
-  const nl = x => x.toFixed(1).replace('.', ','), u = v.uitslag;
-  const rows = [...(v.anderen || []).filter(g => g.n >= 3).sort((a, b) => b.pts - a.pts).slice(0, 4), { ...u, ons: true }].sort((a, b) => b.pts - a.pts);
-  $('fi-kl-title').textContent = 'Groepen';
-  $('fi-kl').innerHTML = ''; rows.forEach(g => { const d = el('div', 'kl-row' + (g.ons ? ' ons' : '')); d.innerHTML = '<span></span><b></b><div class="kl-bar"><i></i></div>'; d.querySelector('span').textContent = g.naam + (g.ons ? ' (jullie)' : ''); d.querySelector('b').textContent = nl(g.pts); d.querySelector('i').style.width = Math.round(Math.min(1, g.zwaarte) * 100) + '%'; $('fi-kl').appendChild(d); });
+  uitslagLijst = uitslagLijsten(v); toonLijst(uitslagTab);
+  // Delen moet direct op de tik volgen: de afbeelding staat daarom al klaar.
+  plaatje = maakPlaatje(v).catch(() => null);
+  const kanDelen = !!navigator.canShare && navigator.canShare({ files: [bestand(new Blob(['']))] });
+  $('fi-deel').hidden = !kanDelen; $('fi-deel').textContent = IOS ? 'Deel of bewaar' : 'Deel'; $('fi-bewaar').hidden = kanDelen && IOS;
   const fe = $('fi-feest'); fe.innerHTML = ''; const kl = ['#F6A923', '#f3c649', '#d9533c', '#0E6F86', '#5dbb4f', '#7fb5d8'];
   for (let i = 0; i < 34; i++) { const e = el('i', ['ballon', 'bubbel', 'confetti'][i % 3]); e.style.left = (Math.random() * 100) + '%'; e.style.setProperty('--k', kl[i % kl.length]); e.style.animationDelay = (-Math.random() * 6) + 's'; e.style.animationDuration = (4 + Math.random() * 4) + 's'; fe.appendChild(e); }
   $('finish').hidden = false;

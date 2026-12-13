@@ -487,8 +487,17 @@ button{font:inherit;color:inherit}
 .t1>div{height:92px;background:var(--st-oranje);color:var(--nacht)}.t2>div{height:66px;background:var(--koning)}.t3>div{height:48px;background:var(--winkelpaars)}
 #fi-rank{margin:0;padding-left:1.6em;font-size:.8rem}
 .finish .klassement{background:#ffffffd9;border-radius:16px;padding:10px 12px}
-.kl-kop,.finish .kl-row{display:grid;grid-template-columns:minmax(0,1fr) 3.2em 5.5em;gap:8px;align-items:center}
-.kl-kop{font-size:.62rem;letter-spacing:.06em;color:var(--tekst2);text-transform:uppercase}.kl-kop span:nth-child(2){text-align:right}
+.kl-kop,.finish .kl-row{display:grid;grid-template-columns:1.3rem minmax(0,1fr) 4.3rem 4.4rem;gap:8px;align-items:center}
+.personen .kl-kop,.finish .personen .kl-row{grid-template-columns:1.3rem minmax(0,1fr) 3rem}.personen #fi-kop-zw{display:none}
+.kl-row>i{font-style:normal;text-align:right;color:var(--tekst2);font-variant-numeric:tabular-nums}
+.kl-row small{margin-left:6px;font-weight:400;color:var(--tekst2)}
+.kl-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.kl-tabs button{height:30px;border-radius:999px;border:2px solid var(--nacht);background:#fff;color:var(--nacht);font:inherit;font-weight:700;font-size:.85rem;cursor:pointer}
+.kl-tabs button[aria-pressed="true"]{background:var(--nacht);color:#fff}
+.fi-knoppen{margin-top:auto;display:flex;gap:6px}
+.finish .fi-knoppen .go{margin:0;flex:1 1 auto;padding:0 10px;white-space:nowrap;font-size:.85rem}
+.finish .fi-knoppen .go.licht{background:#fff;color:var(--nacht);border:2px solid var(--nacht)}
+.kl-kop{font-size:.62rem;letter-spacing:.06em;color:var(--tekst2);text-transform:uppercase}.kl-kop span:nth-child(3){text-align:right}
 .finish .kl-row{font-size:.82rem}.finish .kl-row b{text-align:right;font-variant-numeric:tabular-nums}
 .finish .kl-row.ons{background:#F6A92333;border-radius:8px;padding:2px 4px;margin:0 -4px}
 .finish .go{margin-top:auto;height:38px;font-size:.95rem}
