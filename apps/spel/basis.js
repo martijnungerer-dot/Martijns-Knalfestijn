@@ -96,7 +96,7 @@ const fmt=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60
 let toastT=null;
 function toast(msg){const t=$('toast');t.textContent=msg;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,2200);}
 function status(msg){$('status').textContent=msg;}
-const CTX={training:['▲','Kies je training'],muziek:['♫','Muziekronde'],winkel:['●','Winkel'],puzzel:['?','Puzzel'],kennis:['?','Kennisvraag'],'':['i','Info']};
+const CTX={training:['▲','Kies je training'],muziek:['♫','Muziekronde'],slot:['♫','Slotronde'],winkel:['●','Winkel'],puzzel:['?','Puzzel'],kennis:['?','Kennisvraag'],'':['i','Info']};
 // Eén aftelkaart voor alle vlakken: groen, onder de helft oranje, laatste vijfde rood
 function countdown(el,left,total){const f=left/total;el.dataset.urgent=f>.5?'groen':f>.2?'oranje':'rood';el.dataset.timed='1';}
 function panel(over,title,text,{opts=[],close=true,kind=''}={}){ $('panel').classList.remove('stem');delete $('panel').dataset.timed;{const c=CTX[kind]||CTX[''];$('p-ctx').innerHTML='<b></b><span></span>';$('p-ctx').firstChild.textContent=c[0];$('p-ctx').lastChild.textContent=c[1];}delete $('panel').dataset.uitslag;delete $('panel').dataset.urgent;$('p-voted').innerHTML='';$('panel').dataset.kind=kind;$('p-tiers').innerHTML='';$('p-over').textContent=over;$('panel').classList.add('stem');$('p-title').textContent=title;$('p-text').textContent=text;$('p-opts').innerHTML='';opts.forEach(o=>$('p-opts').appendChild(o));$('p-close').hidden=!close;$('p-clock').textContent='';$('panel').hidden=false;}

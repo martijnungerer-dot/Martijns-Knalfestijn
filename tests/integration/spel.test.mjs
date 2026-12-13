@@ -51,7 +51,7 @@ test('een hele training: fases, punten, slotronde en klok', () => {
     assert.ok(a.punten > b.punten && b.punten > 0);
     const slot = spel.view(s, now, 'p0').slot;
     assert.ok(slot >= 120 && slot <= 120 + 240 + 60 + 60, 'slotronde tussen 2 en 8 minuten');
-    assert.ok(Math.abs(s.klok - (37 * 60 + 4 * 20 + 30 + slot)) < 2, `klok ${s.klok} klopt met 38:50 plus de slotronde`);
+    assert.ok(Math.abs(s.klok - (37 * 60 + 4 * 20 + 70 + slot)) < 2, `klok ${s.klok} klopt met 39:30 plus de slotronde`);
     assert.equal(s.keuzes.length, 5);
   }
 });
@@ -188,6 +188,22 @@ test('slotronde: elk nummer duurt hooguit 45 seconden, ook als niemand op Klaar 
   assert.equal(now, eind, 'de slotronde eindigt op haar eigen tijd');
   assert.equal(new Set(liedjes).size, liedjes.length); assert.equal(liedjes.length, Math.floor((duur - 20) / 45) + 1, liedjes.length + ' nummers in ' + duur + ' seconden');
   assert.equal(s.spelers[0].punten >= 1, true, 'de punten van het eerste nummer zijn bijgeschreven');
+});
+
+test('slotronde: is iedereen klaar met minder dan 20 seconden over, dan begint er geen nummer meer zonder tijd voor de vragen', () => {
+  let now = 9_000_000; const s = groep(['Nina', 'Samir']), aan = new Set(['p0', 'p1']);
+  spel.act(s, 'p0', { soort: 'start', tempo: 'echt' }, now);
+  now = totFase(s, 'finale', now); now = s.eindigt; spel.advance(s, now);
+  assert.equal(s.fase, 'slot'); const eerste = s.ronde.liedjes[0];
+  // Ruim tijd over: iedereen klaar betekent meteen een nieuw nummer.
+  now += 10_000; for (const p of s.spelers) assert.ok(spel.act(s, p.id, { soort: 'klaar', beurt: s.beurt }, now, aan).ok);
+  assert.equal(s.fase, 'slot'); assert.notEqual(s.ronde.liedjes[0], eerste); const tweede = s.ronde.liedjes[0];
+  // Nog 19 seconden: geen nieuw nummer, de slotronde is klaar.
+  now = s.eindigt - 19_000; spel.advance(s, now);
+  const laatste = s.ronde.liedjes[0], gespeeld = s.muziek.gespeeld.length; assert.ok(laatste !== eerste && s.fase === 'slot');
+  for (const p of s.spelers) assert.ok(spel.act(s, p.id, { soort: 'klaar', beurt: s.beurt }, now, aan).ok);
+  assert.equal(s.fase, 'dank'); assert.equal(s.muziek.gespeeld.length, gespeeld, 'er is geen nummer bij gekomen');
+  assert.ok(tweede != null);
 });
 
 test('stemmen: de dubbele stem beslist bij gelijke stand; een gekochte extra stem telt mee', () => {

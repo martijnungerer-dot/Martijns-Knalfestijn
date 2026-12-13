@@ -1,7 +1,7 @@
 // Vaste inhoud van het Knalfeest: tijden, sets, finales, warming-ups, winkel en de kaart.
 // Gebruikt door de server (spelregels) en, via de toestand die de server stuurt, door de telefoons.
 
-export const PLAN = { wstem: 30, pak: 20, warmup: 240, muziek: 90, stem: 15, winkel: 30, set: 300, finale: 600, dank: 6 };
+export const PLAN = { wstem: 30, pak: 20, warmup: 240, muziek: 90, stem: 25, winkel: 30, set: 300, finale: 600, dank: 6 };
 export const DEMO = { wstem: 12, pak: 6, warmup: 15, muziek: 40, stem: 12, winkel: 10, set: 20, finale: 25, dank: 4 };
 export const SLOT_BASIS = 120;          // slotronde: 2 minuten …
 export const SLOT_PER_STAP = 20;        // … plus 20 s per stap zwaarder
