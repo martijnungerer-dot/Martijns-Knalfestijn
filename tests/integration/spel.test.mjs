@@ -267,12 +267,12 @@ test('volgende: tikt iedereen die verbonden is erop, dan gaat het spel meteen do
   spel.act(s, 'p1', { soort: 'start', tempo: 'echt' }, now);
   assert.equal(s.muziek.speler, 'p1', 'niemand koos de boombox: de starter speelt de muziek');
   assert.equal(s.fase, 'wstem');
-  spel.act(s, 'p0', { soort: 'stem', keuze: 'wac' }, now);
+  spel.act(s, 'p0', { soort: 'stem', keuze: 'mix' }, now);
   assert.ok(spel.act(s, 'p0', { soort: 'volgende' }, now + 1000).ok);
   assert.equal(s.fase, 'wstem', 'één van de twee is niet genoeg');
   assert.deepEqual(spel.view(s, now, 'p0').verder, ['p0']);
   spel.act(s, 'p1', { soort: 'volgende' }, now + 2000);
-  assert.equal(s.fase, 'pak'); assert.equal(s.blok.titel, 'WAC'); assert.deepEqual(s.verder, []);
+  assert.equal(s.fase, 'pak'); assert.equal(s.blok.titel, 'Joggen · huppelen · de beer'); assert.deepEqual(s.verder, []);
   // Ook spullen pakken en het blok zelf; alleen wie verbonden is telt mee.
   spel.act(s, 'p0', { soort: 'volgende' }, now + 3000);
   assert.ok(spel.rondeCheck(s, now + 3000, new Set(['p0']))); assert.equal(s.fase, 'warmup');
@@ -448,6 +448,18 @@ test('sets: elke zwaarte heeft zijn vorm, hoe zwaarder hoe minder oefeningen, en
   while (s.fase !== 'set') { if (s.stem) for (const p of s.spelers) spel.act(s, p.id, { soort: 'stem', keuze: s.stem.opties[0] }, now); now += 1000; spel.advance(s, now); }
   const b = spel.view(s, now, 'p0').blok, d = alle.find(x => x.k === b.k);
   assert.deepEqual(b.seg, I.segmenten(d.r, d.label, d.oef)); assert.match(b.seg[0][0], /^Ronde 1 van 2 · /);
+});
+
+test('alle finales hebben vaste wissels en duren precies 10 minuten; de Kettlebellknaller heeft 2 rondes van 4 × 45 s', () => {
+  for (const f of ['F1', 'F2', 'F3', 'F4']) assert.equal(I.segmenten(I.FINALES[f].r, I.FINALES[f].name).reduce((a, x) => a + x[1], 0), I.PLAN.finale, I.FINALES[f].name);
+  const seg = I.segmenten('f2', 'Kettlebellknaller'), werk = seg.filter(x => !x[2]);
+  assert.equal(werk.length, 8); assert.ok(werk.every(x => x[1] === 45));
+  assert.deepEqual(seg.slice(0, 2), [['Ronde 1 van 2 · Swing', 45], ['Wissel', 15, 1]]);
+  assert.deepEqual(seg.slice(7, 10), [['Wissel', 15, 1], ['Rust tussen de rondes', 60, 1], ['Ronde 2 van 2 · Swing', 45]]);
+  // De vloer is van jou: trap op, trap af. Vier rondes van 20, 30, 40 en 30 seconden per oefening.
+  const trap = I.segmenten('f4', 'De vloer is van jou').filter(x => !x[2]);
+  assert.deepEqual(trap.map(x => x[1]), [20, 20, 20, 20, 30, 30, 30, 30, 40, 40, 40, 40, 30, 30, 30, 30]);
+  assert.equal(trap[4][0], 'Ronde 2 van 4 · Squat');
 });
 
 test('geen dubbel werk: de groep krijgt geen finale met twee of meer oefeningen die ze die training al deed', () => {
