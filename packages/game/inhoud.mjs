@@ -17,52 +17,60 @@ export const MUNTEN_WINST = 3;
 export const STARTGELD = 10;           // iedereen begint met 10 munten
 export const PET_BONUS = 60;           // heeft de hele groep (minstens drie spelers) een oranje pet gekocht: 1 minuut slotronde erbij
 export const DUBBEL = 2;
-export const MAX_ZWAARTE = 1 + 2 + 4 + 4 + 4; // warming-up + zwaarste set per ronde + zwaarste finale
+export const MAX_ZWAARTE = 1 + 2 + 3 + 4 + 4; // warming-up + zwaarste set per ronde + zwaarste finale
 
 export const ZWAARTE = ['Licht', 'Middelzwaar', 'Zwaar', 'Heel zwaar'];
 
 export const WARMUPS = [
-  { id: 'kb', label: 'Kettlebell-warming-up', mat: 'Kettlebell', int: 1, r: 'kbw', work: '2 rondes van 4 × 30 s · swing, push press, squat, dynamic row', hoe: 'Twee rondes van vier oefeningen: swing, push press, squat en dynamic row. Elke oefening duurt 30 seconden, rustig aan. De telefoon zegt wanneer je wisselt.' },
+  { id: 'kb', label: 'Kettlebell-warming-up', mat: 'Kettlebell', int: 1, r: 'kbw', work: '2 rondes van 4 × 30 s · swing, push press, squat, dynamic row', hoe: 'Twee rondes van vier oefeningen: swing, push press, squat en dynamic row. Elke oefening duurt 30 seconden, rustig aan. De telefoon zegt wanneer je wisselt. Met één arm: ronde 1 links, ronde 2 rechts.' },
   { id: 'mix', label: 'Joggen · huppelen · de beer', int: 1, work: 'Inlopen, huppelen en bear crawls', hoe: 'Rustig opwarmen: inlopen, huppelen en bear crawls. Vier minuten.' },
 ];
 
 // Twaalf sets van 5 minuten: per ronde vier. De zwaarte bepaalt de vorm: hoe zwaarder, hoe minder verschillende
-// oefeningen en hoe vaker elke oefening terugkomt (herhaling maakt zwaar). In elke vorm doet de hele groep tegelijk
+// oefeningen en hoe vaker elke oefening terugkomt (herhaling maakt zwaar). Na een Tabata volgt nooit nog een Tabata:
+// die staan alleen in ronde 3. In elke vorm doet de hele groep tegelijk
 // dezelfde oefening; de telefoon zegt en toont wat er aan de beurt is. Niemand telt herhalingen.
 const en = o => o.slice(0, -1).join(', ') + ' en ' + o.at(-1), cap = x => x[0].toUpperCase() + x.slice(1);
 const VORM = [
   o => ({ r: 'r4', work: '2 rondes van 4 × 30 s · ' + o.join(', '), hoe: `Twee rondes van vier oefeningen: ${en(o)}. Elke oefening duurt 30 seconden. Tussen de rondes 30 seconden rust. De telefoon zegt wanneer je wisselt.` }),
   o => ({ r: 'r3', work: '2 rondes van 3 × 45 s · ' + o.join(', '), hoe: `Twee rondes van drie oefeningen: ${en(o)}. Elke oefening duurt 45 seconden. De telefoon zegt wanneer je wisselt.` }),
   o => ({ r: 'om3', work: 'Om en om · 3 rondes van 2 × 40 s werk, 10 s rust', hoe: `Om en om ${en(o)}, drie rondes. Steeds 40 seconden werken en 10 seconden rust. De telefoon zegt wanneer.` }),
-  () => ({ r: 'tabata', work: 'Tabata · 10 × 20 s werk, 10 s rust', hoe: '20 seconden voluit, 10 seconden rust, tien keer.' }),
+  o => ({ r: 'tabata', work: 'Tabata · 10 × 20 s werk, 10 s rust' + (o.length > 2 ? ' · ' + o.join(', ') : ''), hoe: '20 seconden voluit, 10 seconden rust, tien keer.' }),
 ];
 // k = vaste sleutel, t = soort (voor de indeling van de kaart), oef = de oefeningen; de eerste twee zijn de naam op de kaart.
 // hoe = wat de groep moet doen, in gewone taal: staat op het oefenscherm en wordt voorgelezen. extra = een zin erbij.
 // kort = de regel onder de naam bij het stemmen: de oefeningen die niet in de naam staan, en de vorm.
 const KORT = ['2 rondes', '2 rondes', 'Om en om · 3 rondes', 'Tabata · 10 × 20 s'];
-const set = (k, t, mat, int, oef, extra = '') => {
-  const v = VORM[int - 1](oef);
-  return { k, t, mat, int, ...v, oef: oef.map(cap), label: oef.slice(0, 2).map(cap).join(' · '), hoe: v.hoe + (extra && ' ' + extra), kort: (oef.length > 2 ? '+ ' + oef.slice(2).join(', ') + ' · ' : '') + KORT[int - 1] };
+// eigen = een eigen vorm in plaats van die van de zwaarte: { r, work, hoe, kort } en wat er verder bij het blok hoort.
+const set = (k, t, mat, int, oef, extra = '', eigen = null) => {
+  const v = eigen ?? VORM[int - 1](oef);
+  return { k, t, mat, int, kort: (oef.length > 2 ? '+ ' + oef.slice(2).join(', ') + ' · ' : '') + KORT[int - 1], ...v, oef: oef.map(cap), label: oef.slice(0, 2).map(cap).join(' · '), hoe: v.hoe + (extra && ' ' + extra) };
 };
 const ARM = 'Met één arm: ronde 1 links, ronde 2 rechts.';
+// Richtgetal bij de krachtsets met stang of kettlebell: de klok bepaalt, het getal geeft het tempo aan.
+const TIEN = 'Richtgetal: ongeveer 10 keer per oefening.', TWAALF = 'Richtgetal: ongeveer 12 keer per oefening.';
+// Kettlebell lopen: geen rondes maar een rij van zes stukken op de klok. arm = halverwege elk stuk van 45 s of langer zegt de telefoon "Wissel van arm".
+const LOPEN = { r: 'loop', arm: true, work: 'Rondes op de klok · 1 min lopen, 30 s oefenen · kettlebell lopen, push press, racked lopen, lunge met kettlebell',
+  hoe: 'Om de beurt: 1 minuut kettlebell lopen, 30 seconden push press, 1 minuut racked lopen en 30 seconden lunge met kettlebell. Daarna weer van voren af aan, tot de 5 minuten om zijn. Halverwege het lopen zegt de telefoon: wissel van arm.',
+  kort: '+ racked lopen, lunge met kettlebell · om de beurt' };
 export const SETS = {
   1: [
-    set('s1', 'stang', 'Stang', 1, ['squat', 'bent-over row', 'Romanian deadlift', 'overhead press']),
-    set('s2', 'kb', 'Kettlebell', 1, ['swing', 'push press', 'racked reverse lunges', 'bent-over row'], ARM),
+    set('s1', 'stang', 'Stang', 1, ['squat', 'bent-over row', 'Romanian deadlift', 'overhead press'], TIEN),
+    set('s2', 'kb', 'Kettlebell', 1, ['swing', 'push press', 'racked reverse lunges', 'bent-over row'], ARM + ' ' + TIEN),
     set('s3', 'vloer', 'Lichaamsgewicht', 1, ['reverse lunge', 'push-up', 'squat', 'plank']),
-    set('s10', 'stang', 'Stang', 2, ['Romanian deadlift', 'push press', 'lunge']),
+    set('s10', 'stang', 'Stang', 2, ['Romanian deadlift', 'push press', 'lunge'], TWAALF),
   ],
   2: [
-    set('s4', 'stang', 'Stang', 2, ['lunge', 'overhead press', 'bent-over row']),
-    set('s5', 'kb', 'Kettlebell', 1, ['goblet squat', 'push press', 'kettlebell-deadlift', 'bent-over row'], ARM),
-    set('s6', 'vloer', 'Bankje', 4, ['step-up', 'mountain climber'], 'Om de beurt step-ups en mountain climbers.'),
+    set('s4', 'stang', 'Stang', 2, ['lunge', 'overhead press', 'bent-over row'], TWAALF),
+    set('s5', 'kb', 'Kettlebell', 1, ['goblet squat', 'push press', 'kettlebell-deadlift', 'bent-over row'], ARM + ' ' + TIEN),
+    set('s6', 'vloer', 'Bankje', 3, ['step-up', 'mountain climber']),
     set('s12', 'spring', 'Lichaamsgewicht', 3, ['schaatssprongen', 'plank shoulder taps']),
   ],
   3: [
     set('s7', 'spring', 'Lichaamsgewicht', 4, ['wisselsprongen', 'jumping jacks', 'mountain climber'], 'Om de beurt wisselsprongen, jumping jacks en mountain climbers.'),
-    set('s8', 'kb', 'Kettlebell', 3, ['kettlebell lopen', 'kettlebell lopen op de borst'], 'Wissel elke ronde van hand.'),
-    set('s9', 'spring', 'Lichaamsgewicht', 4, ['squat jump', 'burpee'], 'Om de beurt squat jumps en burpees.'),
-    set('s11', 'kb', 'Kettlebell', 3, ['kettlebell-deadlift', 'clean + row'], 'Wissel elke ronde van arm.'),
+    set('s8', 'kb', 'Kettlebell', 2, ['kettlebell lopen', 'push press', 'racked lopen', 'lunge met kettlebell'], '', LOPEN),
+    set('s9', 'spring', 'Lichaamsgewicht', 4, ['squat jump', 'burpee', 'mountain climber'], 'Om de beurt squat jumps, burpees en mountain climbers.'),
+    set('s11', 'kb', '2 kettlebells', 3, ['double swing', 'double clean + row'], 'Met twee kettlebells tegelijk.'),
   ],
 };
 
@@ -70,7 +78,7 @@ export const SETS = {
 export const FINALES = {
   F1: { r: 'f1', int: 4, name: 'Onder spanning', oef: ['Squat', 'Press', 'Curl', 'Romanian deadlift'], icon: 'O', color: '#c46a5a', mat: 'Stang', work: '3 rondes van 4 × 50 s · 5 × squat, press, curl, Romanian deadlift · 5 s omlaag, 5 s omhoog', hoe: 'Drie rondes van vier oefeningen: squat, press, curl en Romanian deadlift. Elke oefening duurt 50 seconden: 5 herhalingen, 5 tellen omlaag en 5 tellen omhoog.' },
   F2: { r: 'f2', int: 3, name: 'Kettlebellknaller', oef: ['Swing', 'Clean', 'Racked reverse lunges', 'Push press'], icon: 'K', color: '#f3c649', mat: 'Kettlebell', work: '2 rondes · 45 s werk, 15 s wisselen · 1 min rust na elke ronde · swing, clean, racked reverse lunges, push press', hoe: 'Twee rondes van vier oefeningen: swing, clean, racked reverse lunges en push press. Steeds 45 seconden werken en 15 seconden wisselen. Na elke ronde een minuut rust. Met één arm: ronde 1 links, ronde 2 rechts.' },
-  F3: { r: 'f3', int: 3, name: 'De springfabriek', oef: ['Wisselsprongen', 'Plank shoulder taps', 'Schaatssprongen', 'Mountain climber'], icon: 'S', color: '#7fb5d8', mat: 'Lichaamsgewicht', work: '2 rondes · 40 s werk, 20 s rust · 1 min rust na elke ronde · wisselsprongen, plank shoulder taps, schaatssprongen, mountain climbers', hoe: 'Twee rondes van vier oefeningen: wisselsprongen, plank shoulder taps, schaatssprongen en mountain climbers. Steeds 40 seconden werken en 20 seconden rust. Na elke ronde een minuut rust.' },
+  F3: { r: 'f3', int: 3, name: 'De springfabriek', oef: ['Wisselsprongen', 'Schaatssprongen', 'Plank shoulder taps', 'Jumping jacks'], icon: 'S', color: '#7fb5d8', mat: 'Lichaamsgewicht', work: '2 rondes · 40 s werk, 20 s rust · 1 min rust na elke ronde · wisselsprongen, schaatssprongen, plank shoulder taps, jumping jacks', hoe: 'Twee rondes van vier oefeningen: wisselsprongen, schaatssprongen, plank shoulder taps en jumping jacks. Steeds 40 seconden werken en 20 seconden rust. Na elke ronde een minuut rust.' },
   F4: { r: 'f4', int: 2, name: 'De vloer is van jou', oef: ['Squat', 'Push-up', 'Reverse lunge', 'Sit-up'], icon: 'V', color: '#a6cf45', mat: 'Lichaamsgewicht', work: 'Trap op, trap af · 4 rondes · 20, 30, 40 en 30 s per oefening · squat, push-up, reverse lunge, sit-up', hoe: 'Vier rondes van vier oefeningen: squat, push-up, reverse lunge en sit-up. De rondes worden eerst langer en dan weer korter: 20, 30, 40 en 30 seconden per oefening. Na elke ronde 15 seconden rust. De telefoon zegt wanneer je wisselt.' },
 };
 
@@ -143,6 +151,7 @@ export function segmenten(r, label, oef = String(label).split(/ · | \+ /)) {
   if (r === 'r4') rondes(2, 30, 5, 30);
   if (r === 'r3') rondes(2, 45, 5, 10);
   if (r === 'om3') rondes(3, 40, 0, 10);
+  if (r === 'loop') [60, 30, 60, 30, 60, 30].forEach((sec, i) => uit.push([oef[i % oef.length], sec], ...(i < 5 ? [['Wissel', 6, 1]] : [])));
   if (r === 'tabata') for (let i = 0; i < 10; i++) uit.push([oef[i % oef.length], 20], ['Rust', 10, 1]);
   if (r === 'kbw') for (let ronde = 1; ronde <= 2; ronde++) for (const x of ['Swing', 'Push press', 'Squat', 'Dynamic row']) uit.push([`Ronde ${ronde} van 2 · ${x}`, 30]);
   if (r === 'f1') for (let ronde = 1; ronde <= 3; ronde++) for (const x of ['Squat', 'Press', 'Curl', 'Romanian deadlift']) uit.push([`Ronde ${ronde} van 3 · ${x}`, 50]);
@@ -151,7 +160,7 @@ export function segmenten(r, label, oef = String(label).split(/ · | \+ /)) {
     uit.push(['Rust tussen de rondes', 60, 1]);
   }
   if (r === 'f3') for (let ronde = 1; ronde <= 2; ronde++) {
-    for (const x of ['Wisselsprongen', 'Plank shoulder taps', 'Schaatssprongen', 'Mountain climbers']) uit.push([`Ronde ${ronde} van 2 · ${x}`, 40], ['Rust', 20, 1]);
+    for (const x of FINALES.F3.oef) uit.push([`Ronde ${ronde} van 2 · ${x}`, 40], ['Rust', 20, 1]);
     uit.push(['Rust tussen de rondes', 60, 1]);
   }
   if (r === 'f4') [20, 30, 40, 30].forEach((sec, k) => {
