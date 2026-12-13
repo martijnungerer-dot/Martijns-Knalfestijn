@@ -433,13 +433,24 @@ test('sets: elke zwaarte heeft zijn vorm, hoe zwaarder hoe minder oefeningen, en
   for (const d of alle) {
     const seg = I.segmenten(d.r, d.label, d.oef), werk = seg.filter(x => !x[2]), [oef, stukken, sec] = vorm[d.int];
     assert.equal(seg.reduce((a, x) => a + x[1], 0), I.PLAN.set, d.label + ' duurt geen 5 minuten');
-    // Eén Tabata (wisselsprongen, jumping jacks, mountain climbers) heeft drie oefeningen om de beurt, op verzoek van Martijn.
-    assert.equal(d.oef.length, d.k === 's7' ? 3 : oef, d.label); assert.equal(werk.length, stukken, d.label);
-    assert.ok(werk.every(x => x[1] === sec), d.label);
     assert.equal(d.label, d.oef.slice(0, 2).join(' · '));
+    // Kettlebell lopen heeft een eigen vorm, op verzoek van Martijn: 1 minuut lopen en 30 seconden oefenen, om de beurt.
+    if (d.k === 's8') {
+      assert.equal(d.int, 2); assert.ok(d.arm);
+      assert.deepEqual(werk, [['Kettlebell lopen', 60], ['Push press', 30], ['Racked lopen', 60], ['Lunge met kettlebell', 30], ['Kettlebell lopen', 60], ['Push press', 30]]);
+      continue;
+    }
+    // De Tabata's in ronde 3 hebben drie oefeningen om de beurt, op verzoek van Martijn.
+    assert.equal(d.oef.length, ['s7', 's9'].includes(d.k) ? 3 : oef, d.label); assert.equal(werk.length, stukken, d.label);
+    assert.ok(werk.every(x => x[1] === sec), d.label);
     // Elke oefening komt even vaak aan de beurt.
     for (const o of d.oef) assert.ok(Math.abs(werk.filter(x => x[0].endsWith(o)).length - stukken / d.oef.length) < 1, d.label + ': ' + o);
   }
+  // Geen twee Tabata's achter elkaar: die staan alleen in ronde 3.
+  assert.ok([...I.SETS[1], ...I.SETS[2]].every(d => d.r !== 'tabata'));
+  // Richtgetal bij de krachtsets met stang of kettlebell in rondes; niet bij de rest.
+  for (const d of alle) assert.equal(/Richtgetal: ongeveer 1[02] keer/.test(d.hoe), ['s1', 's2', 's4', 's5', 's10'].includes(d.k), d.label);
+  assert.equal(I.MAX_ZWAARTE, 1 + Math.max(...I.SETS[1].map(d => d.int)) + Math.max(...I.SETS[2].map(d => d.int)) + Math.max(...I.SETS[3].map(d => d.int)) + Math.max(...Object.values(I.FINALES).map(f => f.int)));
   assert.deepEqual(I.segmenten('r4', '', ['A', 'B', 'C', 'D']).slice(6, 10), [['Ronde 1 van 2 · D', 30], ['Rust', 30, 1], ['Ronde 2 van 2 · A', 30], ['Wissel', 5, 1]]);
   assert.deepEqual(I.segmenten('om3', '', ['A', 'B']).slice(-2), [['Ronde 3 van 3 · B', 40], ['Rust', 10, 1]]);
   // De telefoon krijgt de wisselklok van de gekozen set.

@@ -269,7 +269,7 @@ function einde(s, t) {
       } else {
         const d = s.kaart.sets[pick];
         if (pick[0] === 'C') ruilFinales(s, pick);
-        startBlok(s, t, 'set', { titel: d.label.replace(' · ', ' + '), werk: d.work, hoe: d.hoe, int: d.int, keuze: d.label, k: d.k, mat: d.mat, r: d.r, oef: d.oef });
+        startBlok(s, t, 'set', { titel: d.label.replace(' · ', ' + '), werk: d.work, hoe: d.hoe, int: d.int, keuze: d.label, k: d.k, mat: d.mat, r: d.r, oef: d.oef, arm: d.arm });
       }
       break;
     }

@@ -11,7 +11,7 @@ const C={grass:'#5dbb4f',grassD:'#3f9a3a',lime:'#a6cf45',limeD:'#8fbd38',sand:'#
 const F={
   F1:{int:4,name:'Onder spanning',icon:'O',color:'#c46a5a',y:110,mat:'Stang',work:'3 rondes van 4 × 50 s · 5 × squat, press, curl, Romanian deadlift · 5 s omlaag, 5 s omhoog'},
   F2:{int:3,name:'Kettlebellknaller',icon:'K',color:'#f3c649',y:240,mat:'Kettlebell',work:'2 rondes · 45 s werk, 15 s wisselen · 1 min rust na elke ronde · swing, clean, racked reverse lunges, push press'},
-  F3:{int:3,name:'De springfabriek',icon:'S',color:'#7fb5d8',y:370,mat:'Lichaamsgewicht',work:'2 rondes · 40 s werk, 20 s rust · 1 min rust na elke ronde · wisselsprongen, plank shoulder taps, schaatssprongen, mountain climbers'},
+  F3:{int:3,name:'De springfabriek',icon:'S',color:'#7fb5d8',y:370,mat:'Lichaamsgewicht',work:'2 rondes · 40 s werk, 20 s rust · 1 min rust na elke ronde · wisselsprongen, schaatssprongen, plank shoulder taps, jumping jacks'},
   F4:{int:2,name:'De vloer is van jou',icon:'V',color:'#a6cf45',y:500,mat:'Lichaamsgewicht',work:'Trap op, trap af · 4 rondes · 20, 30, 40 en 30 s per oefening · squat, push-up, reverse lunge, sit-up'},
 };
 const ROW=[150,250,350,450],MIDY=300;
@@ -138,6 +138,11 @@ const UITLEG={
  'Sit-up':'Lig op je rug met gebogen knieën. Kom omhoog tot je rechtop zit en ga rustig terug.',
  'Curl':'Buig je armen en breng de stang naar je schouders. Ellebogen blijven langs je lichaam.',
  'Kettlebell lopen op de borst':'Houd de kettlebell met twee handen tegen je borst en loop rustig heen en weer.',
+ 'Racked lopen':'Kettlebell op je schouder, elleboog tegen je lichaam. Loop rustig heen en weer.',
+ 'Lunge met kettlebell':'Houd de kettlebell tegen je borst. Stap naar voren en zak tot beide knieën gebogen zijn. Wissel van been.',
+ 'Double swing':'Een kettlebell in elke hand. Zwaai ze samen vanuit je heupen tot schouderhoogte.',
+ 'Double clean + row':'Een kettlebell in elke hand. Clean: breng ze in één beweging naar je schouders. Row: trek ze voorovergebogen naar je heupen.',
+ 'Dynamic row':'Buig voorover met een rechte rug, kettlebell in één hand. Trek hem met vaart naar je heup en laat hem rustig zakken.',
  'Kettlebell lopen':'Kettlebell in je hand langs je lichaam, rechtop lopen. Wissel onderweg van hand.'};
 // Een meervoud (squats, push presses) hoort bij het woord, zodat de knop niet midden in een woord ophoudt.
 const TERMRE=new RegExp('((?:'+Object.keys(UITLEG).sort((a,b)=>b.length-a.length).map(t=>t.replace(/[+]/g,'\\+')).join('|')+')(?:es|s)?)','gi');

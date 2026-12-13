@@ -172,7 +172,7 @@ function seinen() {
   if (snel) return; // snelle proefronde: alleen de wissels
   const n = Math.ceil(over);
   if (n >= 1 && n <= 3 && n !== seinTel) { seinTel = n; sein(SEIN.tel, false); }
-  if (oefen && !rust && duur >= 40 && !seinHalf && over <= duur / 2) { seinHalf = true; sein(SEIN.half, false); }
+  if (oefen && !rust && duur >= 40 && !seinHalf && over <= duur / 2) { seinHalf = true; sein(SEIN.half, false); if (S.blok.arm && duur >= 45) zeg('Wissel van arm'); }
 }
 
 // ---------- Fases ----------
