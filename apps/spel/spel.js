@@ -220,11 +220,19 @@ function toonStem(v) {
   st.opties.forEach(o => {
     const b = el('button', 'opt'); b.type = 'button'; b.setAttribute('aria-pressed', String(st.mijn === o.id));
     const sleutel = st.soort === 'finale' ? o.f : o.k, al = sleutel && gedaan.has(sleutel) ? ' · ✓ AL GEDAAN' : '';
-    const dots = st.soort === 'set' ? `<span class="dots">${[...reach(o.id)].sort().map(k => `<i style="background:${F[k].color}" title="${F[k].name}">${F[k].icon}</i>`).join('')}</span>` : '';
+    // Ronde 1 heeft vier keuzes en vanaf elk daarvan is elke finale nog bereikbaar: de finalestippen zeggen dan niets en maken plaats.
+    const vier = st.opties.length > 2;
+    const dots = st.soort === 'set' && !vier ? `<span class="dots">${[...reach(o.id)].sort().map(k => `<i style="background:${F[k].color}" title="${F[k].name}">${F[k].icon}</i>`).join('')}</span>` : '';
     b.innerHTML = `<b></b><strong></strong>${o.work && st.soort !== 'warm' ? '<small></small>' : ''}${dots}<span class="intlabel">${TIERS[o.int - 1].name}${o.int > 1 && st.soort !== 'warm' ? '<em>slotronde +' + fmt(20 * (o.int - 1)) + '</em>' : ''}</span><span class="intbar" style="--int:var(--int${o.int})"></span>`;
     b.querySelector('b').textContent = st.soort === 'warm' ? ' ' : (o.mat || '').toUpperCase() + al;
     b.querySelector('strong').textContent = o.label;
     if (b.querySelector('small')) b.querySelector('small').textContent = o.kort || o.work;
+    // Set of finale: alle oefeningen voluit en groot op de kaart, met materiaal en vorm eronder. Niets wordt afgekapt.
+    if (st.soort !== 'warm' && o.oef) {
+      b.classList.add('ruim'); if (vier) b.classList.add('vier');
+      if (st.soort === 'set') { b.querySelector('strong').textContent = o.oef.join(' · '); b.querySelector('small').textContent = [o.mat, o.vorm].filter(Boolean).join(vier ? '\n' : ' · ') + al.toLowerCase(); }
+      else b.querySelector('small').textContent = o.oef.join(' · ') + al.toLowerCase();
+    }
     b.addEventListener('click', () => { st.mijn = o.id; [...box.children].forEach(x => x.setAttribute('aria-pressed', String(x === b))); doe('stem', { keuze: o.id }); });
     box.appendChild(b);
   });
@@ -234,6 +242,9 @@ function toonStem(v) {
   tapVote = id => { if (st.opties.some(o => o.id === id)) doe('stem', { keuze: id }); };
   verderInVlak(v);
   tik();
+  // Past de tekst niet op de kaarten (kleine telefoon, vier keuzes), dan worden de letters kleiner tot alles erop staat.
+  box.style.fontSize = '';
+  for (let f = .98; f > .6 && [...box.children].some(c => c.scrollHeight > c.clientHeight + 1); f -= .02) box.style.fontSize = f + 'em';
 }
 
 // "Volgende": tikt iedereen die verbonden is erop, dan gaat het spel meteen door naar de volgende stap.
@@ -613,6 +624,12 @@ $('rotate-ok').addEventListener('click', () => $('rotate').classList.add('weg'))
 window.addEventListener('resize', fit);
 document.addEventListener('visibilitychange', () => { if (document.hidden || !KEY) return; blijfWakker(); if (!klaarGetoond && (!bron || bron.readyState === 2)) verbind(); });
 try { const n = localStorage.getItem('knalfeest-naam'); if (n) { $('st-name').value = n; haalProfiel(); } } catch {}
+
+// Schermvullend op een telefoon die dat kan (Android): de adresbalk van de browser neemt in liggende stand veel hoogte in.
+// Elke tik probeert het opnieuw, zodat het spel schermvullend blijft als iemand er per ongeluk uit veegt. Een iPhone kan dit niet.
+if (typeof matchMedia === 'function' && matchMedia('(pointer:coarse)').matches && document.documentElement.requestFullscreen) {
+  document.addEventListener('click', () => { if (!document.fullscreenElement) document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => {}); }, true);
+}
 
 // Na herladen: sluit weer aan bij de groep waarin deze telefoon meedeed.
 fit(); renderMap();

@@ -1,6 +1,6 @@
 // Proefbalk: doorklikken in de doorloopversie en feedback verzamelen. TIJDELIJK, voor Martijns doorloop.
-// Staat nu op elke pagina (index, thuis, poster, beheer), voor iedereen zichtbaar. Terug en Verder verschijnen alleen in een doorloopversie.
-// Weghalen vóór de kerstweek: dit bestand verwijderen, de regel <script src="/proef.js"> uit de vier html-bestanden halen en `proefBalk` in spel.js weghalen.
+// Staat sinds 13 december alleen nog in de doorloopversie (tempo 'loop') in beeld: deelnemers en de proefgroep zien geen balk meer.
+// Weghalen vóór de kerstweek: dit bestand verwijderen, de regel <script src="/proef.js"> uit index.html halen en `proefBalk` in spel.js weghalen.
 // Feedback blijft op dit apparaat (localStorage) tot je hem kopieert of downloadt; er gaat niets naar de server.
 'use strict';
 (() => {
@@ -76,11 +76,12 @@ dialog.pb .leeg,dialog.pb .meld{color:#667085;margin:8px 0 0}`;
   const bScherm = knop('Over dit scherm', 'Feedback op het hele scherm', () => formulier(null));
   const bLijst = knop('Mijn feedback', 'Bekijk, kopieer of download je feedback', lijst);
   balk.append(bTerug, bDoor, waar, bMark, bScherm, bLijst);
-  document.body.appendChild(balk); document.body.classList.add('proef');
-  if (typeof fit === 'function') fit();
+  balk.hidden = true; document.body.appendChild(balk);
 
   function werkBij() {
     const loop = typeof S !== 'undefined' && S && S.ik && S.tempo === 'loop';
+    // De balk neemt ruimte van het spel in: alleen in de doorloopversie.
+    if (balk.hidden === loop) { balk.hidden = !loop; document.body.classList.toggle('proef', loop); if (typeof fit === 'function') fit(); }
     bTerug.hidden = bDoor.hidden = !loop;
     if (loop) { bTerug.disabled = !S.stappen; bDoor.disabled = S.fase === 'klaar'; }
     waar.textContent = scherm();

@@ -39,12 +39,13 @@ const VORM = [
 ];
 // k = vaste sleutel, t = soort (voor de indeling van de kaart), oef = de oefeningen; de eerste twee zijn de naam op de kaart.
 // hoe = wat de groep moet doen, in gewone taal: staat op het oefenscherm en wordt voorgelezen. extra = een zin erbij.
-// kort = de regel onder de naam bij het stemmen: de oefeningen die niet in de naam staan, en de vorm.
+// kort = de oefeningen die niet in de naam staan, en de vorm; vorm = alleen de vorm. Bij het stemmen staan alle oefeningen
+// voluit op de kaart, met materiaal en vorm eronder.
 const KORT = ['2 rondes', '2 rondes', 'Om en om · 3 rondes', 'Tabata · 10 × 20 s'];
 // eigen = een eigen vorm in plaats van die van de zwaarte: { r, work, hoe, kort } en wat er verder bij het blok hoort.
 const set = (k, t, mat, int, oef, extra = '', eigen = null) => {
   const v = eigen ?? VORM[int - 1](oef);
-  return { k, t, mat, int, kort: (oef.length > 2 ? '+ ' + oef.slice(2).join(', ') + ' · ' : '') + KORT[int - 1], ...v, oef: oef.map(cap), label: oef.slice(0, 2).map(cap).join(' · '), hoe: v.hoe + (extra && ' ' + extra) };
+  return { k, t, mat, int, vorm: KORT[int - 1], kort: (oef.length > 2 ? '+ ' + oef.slice(2).join(', ') + ' · ' : '') + KORT[int - 1], ...v, oef: oef.map(cap), label: oef.slice(0, 2).map(cap).join(' · '), hoe: v.hoe + (extra && ' ' + extra) };
 };
 const ARM = 'Met één arm: ronde 1 links, ronde 2 rechts.';
 // Richtgetal bij de krachtsets met stang of kettlebell: de klok bepaalt, het getal geeft het tempo aan.
@@ -52,7 +53,7 @@ const TIEN = 'Richtgetal: ongeveer 10 keer per oefening.', TWAALF = 'Richtgetal:
 // Kettlebell lopen: geen rondes maar een rij van zes stukken op de klok. arm = halverwege elk stuk van 45 s of langer zegt de telefoon "Wissel van arm".
 const LOPEN = { r: 'loop', arm: true, work: 'Rondes op de klok · 1 min lopen, 30 s oefenen · kettlebell lopen, push press, racked lopen, lunge met kettlebell',
   hoe: 'Om de beurt: 1 minuut kettlebell lopen, 30 seconden push press, 1 minuut racked lopen en 30 seconden lunge met kettlebell. Daarna weer van voren af aan, tot de 5 minuten om zijn. Halverwege het lopen zegt de telefoon: wissel van arm.',
-  kort: '+ racked lopen, lunge met kettlebell · om de beurt' };
+  kort: '+ racked lopen, lunge met kettlebell · om de beurt', vorm: 'Om de beurt · 1 min lopen, 30 s oefenen' };
 export const SETS = {
   1: [
     set('s1', 'stang', 'Stang', 1, ['squat', 'bent-over row', 'Romanian deadlift', 'overhead press'], TIEN),
