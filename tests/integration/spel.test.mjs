@@ -426,6 +426,30 @@ test('kaart: springen leidt nooit rechtstreeks naar De springfabriek, kettlebell
   }
 });
 
+test('sets: elke zwaarte heeft zijn vorm, hoe zwaarder hoe minder oefeningen, en elke set duurt precies 5 minuten', () => {
+  // zwaarte -> [oefeningen, werkstukken, seconden per werkstuk]
+  const vorm = { 1: [4, 8, 30], 2: [3, 6, 45], 3: [2, 6, 40], 4: [2, 10, 20] };
+  const alle = Object.values(I.SETS).flat(); assert.equal(alle.length, 12);
+  for (const d of alle) {
+    const seg = I.segmenten(d.r, d.label, d.oef), werk = seg.filter(x => !x[2]), [oef, stukken, sec] = vorm[d.int];
+    assert.equal(seg.reduce((a, x) => a + x[1], 0), I.PLAN.set, d.label + ' duurt geen 5 minuten');
+    // Eén Tabata (wisselsprongen, jumping jacks, mountain climbers) heeft drie oefeningen om de beurt, op verzoek van Martijn.
+    assert.equal(d.oef.length, d.k === 's7' ? 3 : oef, d.label); assert.equal(werk.length, stukken, d.label);
+    assert.ok(werk.every(x => x[1] === sec), d.label);
+    assert.equal(d.label, d.oef.slice(0, 2).join(' · '));
+    // Elke oefening komt even vaak aan de beurt.
+    for (const o of d.oef) assert.ok(Math.abs(werk.filter(x => x[0].endsWith(o)).length - stukken / d.oef.length) < 1, d.label + ': ' + o);
+  }
+  assert.deepEqual(I.segmenten('r4', '', ['A', 'B', 'C', 'D']).slice(6, 10), [['Ronde 1 van 2 · D', 30], ['Rust', 30, 1], ['Ronde 2 van 2 · A', 30], ['Wissel', 5, 1]]);
+  assert.deepEqual(I.segmenten('om3', '', ['A', 'B']).slice(-2), [['Ronde 3 van 3 · B', 40], ['Rust', 10, 1]]);
+  // De telefoon krijgt de wisselklok van de gekozen set.
+  let now = 1_000_000; const s = groep();
+  assert.ok(spel.act(s, 'p0', { soort: 'start', tempo: 'echt' }, now).ok);
+  while (s.fase !== 'set') { if (s.stem) for (const p of s.spelers) spel.act(s, p.id, { soort: 'stem', keuze: s.stem.opties[0] }, now); now += 1000; spel.advance(s, now); }
+  const b = spel.view(s, now, 'p0').blok, d = alle.find(x => x.k === b.k);
+  assert.deepEqual(b.seg, I.segmenten(d.r, d.label, d.oef)); assert.match(b.seg[0][0], /^Ronde 1 van 2 · /);
+});
+
 test('geen dubbel werk: de groep krijgt geen finale met twee of meer oefeningen die ze die training al deed', () => {
   // Loop elke route over de kaart, op elke dag: A-rij, B-rij, C-rij, en kijk welke twee finales de groep dan kan kiezen.
   let routes = 0, geruild = 0;
@@ -443,9 +467,12 @@ test('geen dubbel werk: de groep krijgt geen finale met twee of meer oefeningen 
     assert.equal(keuze.length, 2); assert.deepEqual(Object.values(s.kaart.exits).sort(), ['F1', 'F2', 'F3', 'F4']);
     for (const o of keuze) assert.ok(I.dubbel(o.f, labels) < 2, `${dag} ${labels.join(' → ')}: ${o.name} herhaalt ${I.dubbel(o.f, labels)} oefeningen`);
     if (labels.some(l => /Schaatssprongen/.test(l))) assert.ok(!keuze.some(o => o.f === 'F3'), 'na schaatssprongen en plank shoulder taps geen springfabriek');
-    routes++; if (JSON.stringify(s.kaart.exits) !== voor) geruild++;
+    // Er wordt alleen geruild waar het nodig is: als een van de twee finales van deze rij twee of meer oefeningen zou herhalen.
+    const was = JSON.parse(voor), nodig = I.NEXT['L' + c[1]].some(e => I.dubbel(was[e], labels) >= 2);
+    assert.equal(JSON.stringify(s.kaart.exits) !== voor, nodig, `${dag} ${labels.join(' → ')}: ruilen ${nodig ? 'was nodig' : 'was niet nodig'}`);
+    routes++; if (nodig) geruild++;
   }
-  assert.equal(routes, 28 * 16); assert.ok(geruild > 0 && geruild < routes / 2, 'er wordt alleen geruild waar het nodig is: ' + geruild + ' van ' + routes);
+  assert.equal(routes, 28 * 16); assert.ok(geruild > 0 && geruild < routes, 'soms ruilen, niet altijd: ' + geruild + ' van ' + routes);
 });
 
 test('muziekbestanden worden op titel aan de vragenbank gekoppeld', () => {

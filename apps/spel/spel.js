@@ -224,7 +224,7 @@ function toonStem(v) {
     b.innerHTML = `<b></b><strong></strong>${o.work && st.soort !== 'warm' ? '<small></small>' : ''}${dots}<span class="intlabel">${TIERS[o.int - 1].name}${o.int > 1 && st.soort !== 'warm' ? '<em>slotronde +' + fmt(20 * (o.int - 1)) + '</em>' : ''}</span><span class="intbar" style="--int:var(--int${o.int})"></span>`;
     b.querySelector('b').textContent = st.soort === 'warm' ? ' ' : (o.mat || '').toUpperCase() + al;
     b.querySelector('strong').textContent = o.label;
-    if (b.querySelector('small')) b.querySelector('small').textContent = o.work;
+    if (b.querySelector('small')) b.querySelector('small').textContent = o.kort || o.work;
     b.addEventListener('click', () => { st.mijn = o.id; [...box.children].forEach(x => x.setAttribute('aria-pressed', String(x === b))); doe('stem', { keuze: o.id }); });
     box.appendChild(b);
   });

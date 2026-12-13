@@ -133,6 +133,8 @@ const UITLEG={
  'Plank shoulder taps':'Plankhouding op je handen. Tik om en om met je hand de andere schouder aan. Heupen stil.',
  'Press':'Duw de stang vanaf je schouders recht omhoog tot je armen gestrekt zijn. Laat rustig zakken.',
  'Clean':'Til de kettlebell in één vloeiende beweging van laag naar je schouder. Elleboog dicht bij je lichaam.',
+ 'Jumping jack':'Spring met je benen wijd en je armen boven je hoofd, en spring weer terug. Blijf in beweging.',
+ 'Plank':'Steun op je onderarmen en je tenen, lichaam recht als een plank. Span je buik aan en houd dit vast.',
  'Sit-up':'Lig op je rug met gebogen knieën. Kom omhoog tot je rechtop zit en ga rustig terug.',
  'Curl':'Buig je armen en breng de stang naar je schouders. Ellebogen blijven langs je lichaam.',
  'Kettlebell lopen op de borst':'Houd de kettlebell met twee handen tegen je borst en loop rustig heen en weer.',
@@ -150,8 +152,7 @@ let uitlegBlok=()=>null; // het oefenblok dat nu loopt; spel.js vult dit in
 // De methode van een blok, herkend aan de werktekst: [herken, knop, kop, uitleg in gewone taal].
 const VORM='#vorm';
 const VORMEN=[
- [/om en om/i,'Om en om','Om en om: wisselen op de klok','Iedereen doet dezelfde oefening tot de telefoon "wissel" zegt. Dan doe je de andere oefening. Tellen hoeft niet: werk rustig door tot de wissel.'],
- [/^emom/i,'EMOM','EMOM: elke minuut opnieuw','Elke minuut begin je opnieuw met je aantallen. Ben je eerder klaar, dan rust je tot de volgende minuut start.'],
+ [/om en om/i,'Om en om','Om en om: twee oefeningen, steeds opnieuw','Je doet steeds dezelfde twee oefeningen, om en om, met een korte rust ertussen. Tellen hoeft niet: de telefoon zegt wanneer je start en wanneer je rust.'],
  [/^tabata/i,'Tabata','Tabata: kort en voluit','20 seconden zo hard als je kunt, dan 10 seconden rust. De telefoon geeft start en rust aan.'],
  [/ladder/i,'Ladder','Ladder: het aantal verandert','Na elk rondje verandert het aantal. Je telt zelf en werkt in je eigen tempo.'],
  [/^amrap/i,'AMRAP','AMRAP: zoveel rondjes als lukt','Doe de oefeningen achter elkaar en begin dan opnieuw. Je telt zelf en werkt in je eigen tempo, tot de tijd om is.'],
