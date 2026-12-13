@@ -190,7 +190,7 @@ test('slotronde: elk nummer duurt hooguit 45 seconden, ook als niemand op Klaar 
   assert.equal(s.spelers[0].punten >= 1, true, 'de punten van het eerste nummer zijn bijgeschreven');
 });
 
-test('slotronde: is iedereen klaar met minder dan 20 seconden over, dan begint er geen nummer meer zonder tijd voor de vragen', () => {
+test('slotronde: is iedereen klaar met minstens 5 seconden over, dan volgt een nieuw nummer; anders is de slotronde klaar', () => {
   let now = 9_000_000; const s = groep(['Nina', 'Samir']), aan = new Set(['p0', 'p1']);
   spel.act(s, 'p0', { soort: 'start', tempo: 'echt' }, now);
   now = totFase(s, 'finale', now); now = s.eindigt; spel.advance(s, now);
@@ -198,12 +198,15 @@ test('slotronde: is iedereen klaar met minder dan 20 seconden over, dan begint e
   // Ruim tijd over: iedereen klaar betekent meteen een nieuw nummer.
   now += 10_000; for (const p of s.spelers) assert.ok(spel.act(s, p.id, { soort: 'klaar', beurt: s.beurt }, now, aan).ok);
   assert.equal(s.fase, 'slot'); assert.notEqual(s.ronde.liedjes[0], eerste); const tweede = s.ronde.liedjes[0];
-  // Nog 19 seconden: geen nieuw nummer, de slotronde is klaar.
-  now = s.eindigt - 19_000; spel.advance(s, now);
-  const laatste = s.ronde.liedjes[0], gespeeld = s.muziek.gespeeld.length; assert.ok(laatste !== eerste && s.fase === 'slot');
+  // Nog 6 seconden: Martijn koos op 13 december voor 5 seconden als grens, dus er volgt nog een nummer.
+  now = s.eindigt - 6_000; spel.advance(s, now);
+  const derde = s.ronde.liedjes[0]; assert.ok(derde !== eerste && s.fase === 'slot' && tweede != null);
+  for (const p of s.spelers) assert.ok(spel.act(s, p.id, { soort: 'klaar', beurt: s.beurt }, now, aan).ok);
+  assert.equal(s.fase, 'slot'); assert.notEqual(s.ronde.liedjes[0], derde);
+  // Nog 4 seconden: geen nieuw nummer meer, de slotronde is klaar.
+  now = s.eindigt - 4_000; const gespeeld = s.muziek.gespeeld.length;
   for (const p of s.spelers) assert.ok(spel.act(s, p.id, { soort: 'klaar', beurt: s.beurt }, now, aan).ok);
   assert.equal(s.fase, 'dank'); assert.equal(s.muziek.gespeeld.length, gespeeld, 'er is geen nummer bij gekomen');
-  assert.ok(tweede != null);
 });
 
 test('stemmen: de dubbele stem beslist bij gelijke stand; een gekochte extra stem telt mee', () => {
@@ -703,6 +706,19 @@ test('alleen een echte training komt in de vergelijking met andere groepen', asy
     assert.equal(t.kamer.state.fase, 'klaar');
   }
   assert.deepEqual(gemeld.map(r => [r.key, r.echt]), [['2026-12-10-10', true]]);
+});
+
+test('uitslag over groepen en personen: de punten per speler gaan mee, en de spelers van andere groepen pas bij de uitslag', async () => {
+  const ander = { key: 'a', naam: 'Echte groep', n: 3, pts: 7, zwaarte: .5, echt: true, spelers: [{ naam: 'Bo', punten: 12 }, { naam: 'Cas', punten: 6 }, { naam: 'Dee', punten: 3 }] };
+  const gemeld = [], klassement = { lijst: async () => [ander], meld: async r => { gemeld.push(r); } };
+  const t = kamerMet('2026-12-10-11', { klassement }), nina = await t.koek('Nina');
+  assert.equal(spel.view(t.kamer.state, t.now, null).anderen[0].spelers, undefined, 'tijdens de training gaan de namen van andere groepen niet mee');
+  assert.equal(spel.view(t.kamer.state, t.now, null).anderen[0].pts, 7);
+  await t.post('act', { soort: 'start', tempo: 'echt' }, nina);
+  t.now += minuten(70); await t.kamer.tick();
+  const v = spel.view(t.kamer.state, t.now, null);
+  assert.equal(v.fase, 'klaar'); assert.deepEqual(v.anderen[0].spelers.map(p => p.naam), ['Bo', 'Cas', 'Dee']);
+  assert.deepEqual(gemeld[0].spelers, [{ naam: 'Nina', punten: 0 }], 'de eigen uitslag bewaart de punten per speler');
 });
 
 test('proefgroep: te kiezen bij de groepstijden, heeft een eigen naam en telt niet mee in de vergelijking', async () => {

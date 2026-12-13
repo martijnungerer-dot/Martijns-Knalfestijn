@@ -132,9 +132,8 @@ export function rondeCheck(s, now, online) {
     if (!wie.every(door)) return false; einde(s, now); return true;
   }
   if (!wie.every(p => s.ronde.per[p.id].klaar)) return false;
-  const over = (s.eindigt - now) / 1000, tijd = over >= 5;
-  // Slotronde: een nieuw nummer begint alleen als er nog tijd is voor de vragen erover (dezelfde grens als in slotTijd).
-  if (s.fase === 'slot' && over >= I.SLOT_REST * (s.fasePlan ? s.faseDuur / s.fasePlan : 1)) { if (s.tempo === 'loop') bewaar(s); scoreRonde(s, false); startSlotLied(s, now); s.rev++; }
+  const tijd = (s.eindigt - now) / 1000 >= 5;
+  if (s.fase === 'slot' && tijd) { if (s.tempo === 'loop') bewaar(s); scoreRonde(s, false); startSlotLied(s, now); s.rev++; }
   else if (s.fase === 'muziek' && tijd && s.rondeRij?.length) { if (s.tempo === 'loop') bewaar(s); volgendDeel(s, now); s.rev++; }
   else einde(s, now);
   return true;
@@ -473,7 +472,8 @@ export function act(s, pid, a, now, online) {
 // Wat de groep op het eindscherm laat zien en aan andere groepen meldt.
 export function resultaat(s) {
   const n = Math.max(1, s.spelers.length);
-  return { key: s.key, naam: s.naam, n: s.spelers.length, pts: s.spelers.reduce((a, p) => a + p.punten, 0) / n, zwaarte: Math.min(1, s.keuzes.reduce((a, k) => a + k.w, 0) / I.MAX_ZWAARTE) };
+  return { key: s.key, naam: s.naam, n: s.spelers.length, pts: s.spelers.reduce((a, p) => a + p.punten, 0) / n, zwaarte: Math.min(1, s.keuzes.reduce((a, k) => a + k.w, 0) / I.MAX_ZWAARTE),
+    spelers: s.spelers.map(p => ({ naam: p.naam, punten: p.punten })) };
 }
 
 // De toestand zoals één telefoon die mag zien.
@@ -485,7 +485,7 @@ export function view(s, now, pid) {
     spelers: s.spelers.map(p => ({ id: p.id, naam: p.naam, av: p.av, punten: p.punten, winst: p.winst, munten: p.munten, dans: !!p.dans, ...(p.id === ik ? { items: p.items } : {}) })),
     kaart: { ...s.kaart, finales: I.FINALES }, cur: s.cur, gelopen: s.gelopen, keuzes: s.keuzes,
     beurt: s.beurt ?? 0, slot: I.SLOT_BASIS + s.slotBonus, slotKort: s.slotKort ?? 0, pot: s.pot, leider: s.leider, dubbel: s.dubbel, laatste: s.laatste, blok: s.blok,
-    anderen: s.anderen, signaal: s.signaal ?? null, verder: s.verder ?? [], ...(s.tempo === 'loop' ? { stappen: s.hist?.length ?? 0 } : {}),
+    anderen: s.fase === 'klaar' ? s.anderen : s.anderen.map(({ spelers, ...g }) => g), signaal: s.signaal ?? null, verder: s.verder ?? [], ...(s.tempo === 'loop' ? { stappen: s.hist?.length ?? 0 } : {}),
     muziek: { speler: s.muziek.speler, ikSpeel: !!ik && s.muziek.speler === ik, start: s.muziek.start, fragment: s.muziek.fragment },
   };
   // Wat de boomboxtelefoon moet spelen. Er is altijd muziek, van Start tot en met de uitslag: tijdens vragen, het stemmen
