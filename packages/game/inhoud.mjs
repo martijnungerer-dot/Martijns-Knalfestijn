@@ -23,7 +23,6 @@ export const ZWAARTE = ['Licht', 'Middelzwaar', 'Zwaar', 'Heel zwaar'];
 
 export const WARMUPS = [
   { id: 'kb', label: 'Kettlebell-warming-up', mat: 'Kettlebell', int: 1, r: 'kbw', work: '2 rondes van 4 × 30 s · swing, push press, squat, dynamic row', hoe: 'Twee rondes van vier oefeningen: swing, push press, squat en dynamic row. Elke oefening duurt 30 seconden, rustig aan. De telefoon zegt wanneer je wisselt.' },
-  { id: 'wac', label: 'WAC', int: 1, work: 'De WAC, zoals je hem kent', hoe: 'De WAC, zoals je hem kent. Vier minuten.' },
   { id: 'mix', label: 'Joggen · huppelen · de beer', int: 1, work: 'Inlopen, huppelen en bear crawls', hoe: 'Rustig opwarmen: inlopen, huppelen en bear crawls. Vier minuten.' },
 ];
 
@@ -70,9 +69,9 @@ export const SETS = {
 // oef = de oefeningen van de finale, om te voorkomen dat een groep een finale krijgt met oefeningen die ze die training al deed.
 export const FINALES = {
   F1: { r: 'f1', int: 4, name: 'Onder spanning', oef: ['Squat', 'Press', 'Curl', 'Romanian deadlift'], icon: 'O', color: '#c46a5a', mat: 'Stang', work: '3 rondes van 4 × 50 s · 5 × squat, press, curl, Romanian deadlift · 5 s omlaag, 5 s omhoog', hoe: 'Drie rondes van vier oefeningen: squat, press, curl en Romanian deadlift. Elke oefening duurt 50 seconden: 5 herhalingen, 5 tellen omlaag en 5 tellen omhoog.' },
-  F2: { int: 3, name: 'Kettlebellknaller', oef: ['Swing', 'Clean', 'Racked reverse lunges', 'Push press'], icon: 'K', color: '#f3c649', mat: 'Kettlebell', work: 'AMRAP · 5 swings · 5 cleans · 5 racked reverse lunges · 5 push press · alles links en rechts', hoe: 'Doe 5 swings, 5 cleans, 5 racked reverse lunges en 5 push presses, alles links en rechts. Begin daarna opnieuw, tien minuten lang.' },
+  F2: { r: 'f2', int: 3, name: 'Kettlebellknaller', oef: ['Swing', 'Clean', 'Racked reverse lunges', 'Push press'], icon: 'K', color: '#f3c649', mat: 'Kettlebell', work: '2 rondes · 45 s werk, 15 s wisselen · 1 min rust na elke ronde · swing, clean, racked reverse lunges, push press', hoe: 'Twee rondes van vier oefeningen: swing, clean, racked reverse lunges en push press. Steeds 45 seconden werken en 15 seconden wisselen. Na elke ronde een minuut rust. Met één arm: ronde 1 links, ronde 2 rechts.' },
   F3: { r: 'f3', int: 3, name: 'De springfabriek', oef: ['Wisselsprongen', 'Plank shoulder taps', 'Schaatssprongen', 'Mountain climber'], icon: 'S', color: '#7fb5d8', mat: 'Lichaamsgewicht', work: '2 rondes · 40 s werk, 20 s rust · 1 min rust na elke ronde · wisselsprongen, plank shoulder taps, schaatssprongen, mountain climbers', hoe: 'Twee rondes van vier oefeningen: wisselsprongen, plank shoulder taps, schaatssprongen en mountain climbers. Steeds 40 seconden werken en 20 seconden rust. Na elke ronde een minuut rust.' },
-  F4: { int: 2, name: 'De vloer is van jou', oef: ['Squat', 'Push-up', 'Reverse lunge', 'Sit-up'], icon: 'V', color: '#a6cf45', mat: 'Lichaamsgewicht', work: 'AMRAP · ladder · squat, push-up, reverse lunge, sit-up · 2 – 4 – 6 – 8 – 10 en terug', hoe: 'Doe 2 squats, 2 push-ups, 2 reverse lunges en 2 sit-ups. Daarna 4 van elk, dan 6, 8 en 10, en weer terug naar 2. Tien minuten lang.' },
+  F4: { r: 'f4', int: 2, name: 'De vloer is van jou', oef: ['Squat', 'Push-up', 'Reverse lunge', 'Sit-up'], icon: 'V', color: '#a6cf45', mat: 'Lichaamsgewicht', work: 'Trap op, trap af · 4 rondes · 20, 30, 40 en 30 s per oefening · squat, push-up, reverse lunge, sit-up', hoe: 'Vier rondes van vier oefeningen: squat, push-up, reverse lunge en sit-up. De rondes worden eerst langer en dan weer korter: 20, 30, 40 en 30 seconden per oefening. Na elke ronde 15 seconden rust. De telefoon zegt wanneer je wisselt.' },
 };
 
 // De winkel toont elke speler drie artikelen die hij kan betalen; hij kiest er één. cat = soort, voor afwisseling; wat = de regel uitleg op de kaart.
@@ -128,7 +127,7 @@ const alleSets = Object.values(SETS).flat();
 export const oefeningenVan = label => (alleSets.find(d => d.label === label)?.oef ?? String(label).split(/ · | \+ /)).map(x => x.trim().toLowerCase());
 export const dubbel = (f, labels) => { const al = new Set(labels.flatMap(oefeningenVan)); return FINALES[f].oef.filter(x => al.has(x.toLowerCase())).length; };
 
-// Wisselklok: de stukjes van een set of finale, als [tekst, seconden, rust?]. Leeg = geen vaste wissels (AMRAP, ladder).
+// Wisselklok: de stukjes van een set of finale, als [tekst, seconden, rust?]. Leeg = geen vaste wissels (de vrije warming-up).
 // oef = de oefeningen van een set; zonder oef komen ze uit de titel.
 export function segmenten(r, label, oef = String(label).split(/ · | \+ /)) {
   const uit = [];
@@ -147,9 +146,16 @@ export function segmenten(r, label, oef = String(label).split(/ · | \+ /)) {
   if (r === 'tabata') for (let i = 0; i < 10; i++) uit.push([oef[i % oef.length], 20], ['Rust', 10, 1]);
   if (r === 'kbw') for (let ronde = 1; ronde <= 2; ronde++) for (const x of ['Swing', 'Push press', 'Squat', 'Dynamic row']) uit.push([`Ronde ${ronde} van 2 · ${x}`, 30]);
   if (r === 'f1') for (let ronde = 1; ronde <= 3; ronde++) for (const x of ['Squat', 'Press', 'Curl', 'Romanian deadlift']) uit.push([`Ronde ${ronde} van 3 · ${x}`, 50]);
+  if (r === 'f2') for (let ronde = 1; ronde <= 2; ronde++) {
+    for (const x of FINALES.F2.oef) uit.push([`Ronde ${ronde} van 2 · ${x}`, 45], ['Wissel', 15, 1]);
+    uit.push(['Rust tussen de rondes', 60, 1]);
+  }
   if (r === 'f3') for (let ronde = 1; ronde <= 2; ronde++) {
     for (const x of ['Wisselsprongen', 'Plank shoulder taps', 'Schaatssprongen', 'Mountain climbers']) uit.push([`Ronde ${ronde} van 2 · ${x}`, 40], ['Rust', 20, 1]);
     uit.push(['Rust tussen de rondes', 60, 1]);
   }
+  if (r === 'f4') [20, 30, 40, 30].forEach((sec, k) => {
+    FINALES.F4.oef.forEach((x, i) => uit.push([`Ronde ${k + 1} van 4 · ${x}`, sec], i < 3 ? ['Wissel', 5, 1] : ['Rust', 15, 1]));
+  });
   return uit;
 }

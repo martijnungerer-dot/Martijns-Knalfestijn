@@ -10,9 +10,9 @@ const W=2520,H=580,LANE={T:175,M:305,B:435};
 const C={grass:'#5dbb4f',grassD:'#3f9a3a',lime:'#a6cf45',limeD:'#8fbd38',sand:'#ecc77a',earth:'#b06a36',earthD:'#87491f',road:'#F9D58A',roadE:'#D9962A',ink:'#1D1D1D',paper:'#fff9e9',gold:'#f3c649',red:'#d9533c',stone:'#9aa7a6',stoneD:'#6f7d7c',tree:'#2f8a45',treeL:'#46a85a'};
 const F={
   F1:{int:4,name:'Onder spanning',icon:'O',color:'#c46a5a',y:110,mat:'Stang',work:'3 rondes van 4 × 50 s · 5 × squat, press, curl, Romanian deadlift · 5 s omlaag, 5 s omhoog'},
-  F2:{int:3,name:'Kettlebellknaller',icon:'K',color:'#f3c649',y:240,mat:'Kettlebell',work:'AMRAP · 5 swings · 5 cleans · 5 racked reverse lunges · 5 push press · alles links en rechts'},
+  F2:{int:3,name:'Kettlebellknaller',icon:'K',color:'#f3c649',y:240,mat:'Kettlebell',work:'2 rondes · 45 s werk, 15 s wisselen · 1 min rust na elke ronde · swing, clean, racked reverse lunges, push press'},
   F3:{int:3,name:'De springfabriek',icon:'S',color:'#7fb5d8',y:370,mat:'Lichaamsgewicht',work:'2 rondes · 40 s werk, 20 s rust · 1 min rust na elke ronde · wisselsprongen, plank shoulder taps, schaatssprongen, mountain climbers'},
-  F4:{int:2,name:'De vloer is van jou',icon:'V',color:'#a6cf45',y:500,mat:'Lichaamsgewicht',work:'AMRAP · ladder · squat, push-up, reverse lunge, sit-up · 2 – 4 – 6 – 8 – 10 en terug'},
+  F4:{int:2,name:'De vloer is van jou',icon:'V',color:'#a6cf45',y:500,mat:'Lichaamsgewicht',work:'Trap op, trap af · 4 rondes · 20, 30, 40 en 30 s per oefening · squat, push-up, reverse lunge, sit-up'},
 };
 const ROW=[150,250,350,450],MIDY=300;
 const N={S:{x:150,y:MIDY,label:'Warming-up',kind:'start'},G1:{x:380,y:MIDY,label:'Vraag',kind:'gate'}};
@@ -154,8 +154,6 @@ const VORM='#vorm';
 const VORMEN=[
  [/om en om/i,'Om en om','Om en om: twee oefeningen, steeds opnieuw','Je doet steeds dezelfde twee oefeningen, om en om, met een korte rust ertussen. Tellen hoeft niet: de telefoon zegt wanneer je start en wanneer je rust.'],
  [/^tabata/i,'Tabata','Tabata: kort en voluit','20 seconden zo hard als je kunt, dan 10 seconden rust. De telefoon geeft start en rust aan.'],
- [/ladder/i,'Ladder','Ladder: het aantal verandert','Na elk rondje verandert het aantal. Je telt zelf en werkt in je eigen tempo.'],
- [/^amrap/i,'AMRAP','AMRAP: zoveel rondjes als lukt','Doe de oefeningen achter elkaar en begin dan opnieuw. Je telt zelf en werkt in je eigen tempo, tot de tijd om is.'],
  [/rondes/i,'Rondes','Rondes: wisselen op de klok','Je doet de oefeningen na elkaar. De telefoon zegt wanneer je wisselt en wanneer je rust.']];
 const vormVan=b=>VORMEN.find(v=>v[0].test(b.werk))||[null,'Zo gaat het','Zo gaat het',''];
 // Groot uitlegvlak over het oefenscherm: de oefening met een bewegend poppetje, de andere oefeningen van het blok als knoppen,
