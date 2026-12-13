@@ -157,7 +157,7 @@ function tel(s) {
 // Na een stemming: 20 seconden om spullen te pakken, met het blok al in beeld. Er start meteen een nieuw nummer;
 // alleen bij de warming-up loopt het nummer door dat bij Start begon.
 function startBlok(s, t, soort, blok) {
-  s.blok = { soort, ...blok, seg: I.segmenten(blok.r, blok.titel) };
+  s.blok = { soort, ...blok, seg: I.segmenten(blok.r, blok.titel, blok.oef) };
   s.keuzes.push({ label: blok.keuze, w: blok.int });
   if (soort !== 'warmup') s.slotBonus += I.SLOT_PER_STAP * (blok.int - 1);
   s.frag = null;
@@ -269,7 +269,7 @@ function einde(s, t) {
       } else {
         const d = s.kaart.sets[pick];
         if (pick[0] === 'C') ruilFinales(s, pick);
-        startBlok(s, t, 'set', { titel: d.label.replace(' · ', ' + '), werk: d.work, hoe: d.hoe, int: d.int, keuze: d.label, k: d.k, mat: d.mat, r: d.r });
+        startBlok(s, t, 'set', { titel: d.label.replace(' · ', ' + '), werk: d.work, hoe: d.hoe, int: d.int, keuze: d.label, k: d.k, mat: d.mat, r: d.r, oef: d.oef });
       }
       break;
     }
