@@ -27,7 +27,6 @@
 <!-- Deze balk hoort niet bij de mail. De knop kopieert alleen wat in #mail staat, met opmaak. -->
 <div id="werkbalk">
   <span>Onderwerp: <b id="onderwerp">Volgende week in de Gym: Martijns Knalfestijn</b></span>
-  <a id="versie" href="?proef">Naar de versie voor de proefgroep</a>
   <button type="button" id="bewerk" class="stil" aria-pressed="false">✎ Tekst bewerken</button>
   <button type="button" id="origineel" class="stil" hidden>Terug naar origineel</button>
   <button type="button" id="k-onderwerp">Kopieer onderwerp</button>
@@ -44,8 +43,7 @@
   <tr><td bgcolor="#0D3C48" style="background:#0D3C48;padding:26px 30px 6px;">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
       <td valign="middle" style="padding:0 18px 0 0;">
-        <p data-v="week" style="margin:0 0 6px;font-family:Calibri,Arial,sans-serif;font-size:13px;letter-spacing:2px;font-weight:bold;color:#F6A923;">MAANDAG 14 T/M DONDERDAG 17 DECEMBER &middot; DE GYM</p>
-        <p data-v="proef" style="margin:0 0 6px;font-family:Calibri,Arial,sans-serif;font-size:13px;letter-spacing:2px;font-weight:bold;color:#F6A923;">VRIJDAG 11 DECEMBER &middot; PROEFGROEP &middot; DE GYM</p>
+        <p style="margin:0 0 6px;font-family:Calibri,Arial,sans-serif;font-size:13px;letter-spacing:2px;font-weight:bold;color:#F6A923;">MAANDAG 14 T/M DONDERDAG 17 DECEMBER &middot; DE GYM</p>
         <h1 style="margin:0;font-family:Calibri,Arial,sans-serif;font-size:38px;line-height:1.1;color:#FFFFFF;">Martijns Knalfestijn</h1>
         <p style="margin:6px 0 0;font-family:Calibri,Arial,sans-serif;font-size:18px;color:#D6ECEF;">Een gymquiz</p>
       </td>
@@ -64,7 +62,6 @@
   <tr><td bgcolor="#FFFFFF" style="background:#FFFFFF;padding:24px 30px 8px;font-family:Calibri,Arial,sans-serif;font-size:16px;line-height:1.5;">
     <p style="margin:0 0 12px;">Hoi allemaal,</p>
     <p style="margin:0 0 12px;">Zoals jullie weten ben ik er volgende week zelf niet, maar om jullie toch de ervaring van een training met mij te geven heb ik deze app ontwikkeld. Net zoals ik zal deze je trainingskwaliteit en je muziekkennis intensief testen.</p>
-    <p data-v="proef" style="margin:0 0 12px;">Morgen proberen we hem samen uit met een proefgroep, voordat de rest volgende week aan de beurt is. Valt je iets op of is iets onduidelijk? Onderaan het scherm staat een feedbackbalk: tik op <b>Markeren</b> en schrijf op wat je ziet. Na afloop kun je alles bij &ldquo;Mijn feedback&rdquo; kopi&euml;ren en naar mij sturen.</p>
   </td></tr>
 
   <!-- Wanneer en waar -->
@@ -72,10 +69,8 @@
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#FFF3DC" style="background:#FFF3DC;">
     <tr><td style="padding:18px 20px;font-family:Calibri,Arial,sans-serif;font-size:16px;line-height:1.5;">
       <h2 style="margin:0 0 8px;font-family:Calibri,Arial,sans-serif;font-size:21px;color:#0D3C48;">Wanneer en waar</h2>
-      <p data-v="week" style="margin:0 0 10px;">Kom op <b>je gewone trainingstijd</b> naar <b>de Gym</b>. Komt die tijd echt niet uit? Sluit dan aan bij een andere groep.</p>
-      <p data-v="week" style="margin:0;">Je gebruikt je normale trainingsuur hiervoor. Te laat? Loop gewoon binnen en haak aan. Je mist alleen de vragen die al geweest zijn.</p>
-      <p data-v="proef" style="margin:0 0 10px;"><b>Morgen, vrijdag 11 december, om 10:00 uur</b> in <b>de Gym</b>. De training duurt iets meer dan 50 minuten.</p>
-      <p data-v="proef" style="margin:0;">Te laat? Loop gewoon binnen en haak aan. Je mist alleen de vragen die al geweest zijn.</p>
+      <p style="margin:0 0 10px;">Kom op <b>je gewone trainingstijd</b> naar <b>de Gym</b>. Komt die tijd echt niet uit? Sluit dan aan bij een andere groep.</p>
+      <p style="margin:0;">Je gebruikt je normale trainingsuur hiervoor. Te laat? Loop gewoon binnen en haak aan. Je mist alleen de vragen die al geweest zijn.</p>
     </td></tr>
     </table>
   </td></tr>
@@ -101,8 +96,7 @@
       <!-- De tekst staat 6px lager dan de QR-code: zo ligt de bovenkant van de code (die een witte rand heeft) gelijk met "Meenemen". -->
       <td valign="top" style="padding:6px 18px 0 0;">
         <p style="margin:0 0 10px;"><b>Meenemen:</b> je telefoon!</p>
-        <p data-v="week" style="margin:0 0 10px;"><b>Meedoen:</b> scan de QR-code!</p>
-        <p data-v="proef" style="margin:0 0 10px;"><b>Meedoen:</b> scan de QR-code! Tik daarna op de groepstijd en kies onderaan <b>Proefgroep</b>.</p>
+        <p style="margin:0 0 10px;"><b>Meedoen:</b> scan de QR-code!</p>
         <p style="margin:0 0 10px;"><b>Starten:</b> tik op Start!</p>
       </td>
       <td width="130" valign="top" align="center" style="padding:0;font-family:Calibri,Arial,sans-serif;font-size:13px;line-height:1.3;color:#667085;">
@@ -152,14 +146,10 @@ async function kopieer(html, tekst, klaar) {
   }
 }
 // Bewerken: tik op "Tekst bewerken" en typ in de uitnodiging of het onderwerp. De eigen versie blijft op dit apparaat bewaard.
-// Twee versies van dezelfde mail: voor de echte week, en (tijdelijk, via ?proef) voor de proefgroep van vrijdag 11 december.
-// Stukken met data-v horen bij één versie; de andere worden weggehaald, zodat ze ook niet mee worden gekopieerd.
-// Zonder ?maak of ?proef is dit de leesversie voor deelnemers: alleen de uitnodiging, zonder werkbalk en zonder eigen bewerkingen.
-const MAAK = /[?&](maak|proef)\b/.test(location.search);
+// Zonder ?maak is dit de leesversie voor deelnemers: alleen de uitnodiging, zonder werkbalk en zonder eigen bewerkingen.
+const MAAK = /[?&]maak\b/.test(location.search);
 if (!MAAK) document.getElementById('werkbalk').hidden = true;
-const PROEF = /[?&]proef\b/.test(location.search), mail = document.getElementById('mail'), onderwerp = document.getElementById('onderwerp'), SLEUTEL = 'knalfeest-uitnodiging-3' + (PROEF ? '-proef' : '');
-for (const x of mail.querySelectorAll('[data-v]')) { if (x.dataset.v === (PROEF ? 'proef' : 'week')) x.removeAttribute('data-v'); else x.remove(); }
-if (PROEF) { onderwerp.textContent = 'Morgen proefdraaien: Martijns Knalfestijn'; const v = document.getElementById('versie'); v.href = location.pathname + '?maak'; v.textContent = 'Dit is de versie voor de proefgroep · naar de versie voor de echte week'; }
+const mail = document.getElementById('mail'), onderwerp = document.getElementById('onderwerp'), SLEUTEL = 'knalfeest-uitnodiging-3';
 const origineel = { onderwerp: onderwerp.textContent, html: mail.innerHTML };
 const eigen = aan => { document.getElementById('origineel').hidden = !aan; };
 try { const b = MAAK && JSON.parse(localStorage.getItem(SLEUTEL) || 'null'); if (b && b.html) { mail.innerHTML = b.html; onderwerp.textContent = b.onderwerp || origineel.onderwerp; eigen(true); meld('Dit is je eigen bewerkte versie (bewaard op dit apparaat).'); } } catch {}
