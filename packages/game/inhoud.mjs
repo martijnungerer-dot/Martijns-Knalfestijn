@@ -1,13 +1,14 @@
 // Vaste inhoud van het Knalfeest: tijden, sets, finales, warming-ups, winkel en de kaart.
 // Gebruikt door de server (spelregels) en, via de toestand die de server stuurt, door de telefoons.
 
-export const PLAN = { wstem: 30, pak: 20, warmup: 240, muziek: 90, stem: 25, winkel: 30, set: 300, finale: 600, dank: 6 };
+export const PLAN = { wstem: 30, pak: 60, warmup: 240, muziek: 90, stem: 25, winkel: 30, set: 300, finale: 600, dank: 6 };
 export const DEMO = { wstem: 12, pak: 6, warmup: 15, muziek: 40, stem: 12, winkel: 10, set: 20, finale: 25, dank: 4 };
+export const PAK_START = 5;             // heeft iedereen bij "Pak je spullen" op Volgende getikt, dan begint het blok na 5 seconden (met de aftelpiepjes)
 export const SLOT_BASIS = 120;          // slotronde: 2 minuten …
 export const SLOT_PER_STAP = 20;        // … plus 20 s per stap zwaarder
 export const SLOT_MUNTEN_PP = 10;       // groepspot: per 10 munten per speler 20 s
 export const SLOT_KOOP_MAX = 3;         // hooguit 1 minuut gekocht
-export const MAX_TRAINING = 43 * 60;    // van Start tot het einde van de slotronde hooguit 43 minuten; de 2 minuten basis blijven altijd staan
+export const MAX_TRAINING = 47 * 60;    // van Start tot het einde van de slotronde hooguit 47 minuten; de 2 minuten basis blijven altijd staan
 export const SLOT_PER_LIED = 45;        // slotronde: hooguit 45 s per nummer, daarna een nieuw nummer (als er nog minstens SLOT_REST over is)
 export const SLOT_REST = 20;
 export const STAP_PUNTEN = [1, 1, 1, 2, 2, 2, 3, 3];

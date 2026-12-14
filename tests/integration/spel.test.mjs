@@ -51,7 +51,7 @@ test('een hele training: fases, punten, slotronde en klok', () => {
     assert.ok(a.punten > b.punten && b.punten > 0);
     const slot = spel.view(s, now, 'p0').slot;
     assert.ok(slot >= 120 && slot <= 120 + 240 + 60 + 60, 'slotronde tussen 2 en 8 minuten');
-    assert.ok(Math.abs(s.klok - (37 * 60 + 4 * 20 + 70 + slot)) < 2, `klok ${s.klok} klopt met 39:30 plus de slotronde`);
+    assert.ok(Math.abs(s.klok - (37 * 60 + 4 * 60 + 70 + slot)) < 2, `klok ${s.klok} klopt met 42:10 plus de slotronde`);
     assert.equal(s.keuzes.length, 5);
   }
 });
@@ -294,7 +294,13 @@ test('volgende: tikt iedereen die verbonden is erop, dan gaat het spel meteen do
   assert.equal(s.fase, 'pak'); assert.equal(s.blok.titel, 'Joggen · huppelen · de beer'); assert.deepEqual(s.verder, []);
   // Ook spullen pakken en het blok zelf; alleen wie verbonden is telt mee.
   spel.act(s, 'p0', { soort: 'volgende' }, now + 3000);
-  assert.ok(spel.rondeCheck(s, now + 3000, new Set(['p0']))); assert.equal(s.fase, 'warmup');
+  // Bij "Pak je spullen" begint het blok dan na 5 seconden, zodat de groep het aftellen hoort.
+  assert.equal(s.eindigt, now + 2000 + 60_000, 'spullen pakken duurt een minuut');
+  assert.ok(spel.rondeCheck(s, now + 3000, new Set(['p0']))); assert.equal(s.fase, 'pak');
+  assert.equal(s.eindigt, now + 8000, 'iedereen klaar: start over 5 seconden');
+  spel.rondeCheck(s, now + 6000, new Set(['p0'])); assert.equal(s.eindigt, now + 8000, 'nog een keer kijken schuift de start niet op');
+  spel.advance(s, now + 7999); assert.equal(s.fase, 'pak');
+  now += 8000; spel.advance(s, now); assert.equal(s.fase, 'warmup');
   assert.ok(s.klok < 5, 'de klok telt alleen de tijd die echt is gebruikt');
   // Een oefenblok eindigt eerder als iedereen op Klaar tikt. Eén tik is niet genoeg, ook niet als de ander niet verbonden is:
   // een telefoon die tijdens het oefenen in slaap valt, mag het blok niet voor de groep beëindigen.
@@ -308,7 +314,8 @@ test('volgende: tikt iedereen die verbonden is erop, dan gaat het spel meteen do
   assert.equal(s.fase, 'stem', 'in een vragenronde werkt Volgende als Klaar');
   // In de snelle proefronde mag een oefenblok wel worden overgeslagen.
   const d = groep(['Nina']); spel.act(d, 'p0', { soort: 'start', tempo: 'demo' }, now);
-  now = totFase(d, 'warmup', now);
+  now = totFase(d, 'pak', now);
+  assert.ok(spel.act(d, 'p0', { soort: 'volgende' }, now).ok); assert.equal(d.fase, 'warmup', 'de proefronde wacht niet');
   assert.ok(spel.act(d, 'p0', { soort: 'volgende' }, now).ok); assert.equal(d.fase, 'muziek');
 });
 
@@ -608,7 +615,7 @@ test('dubbel tikken: een tik die bij de vorige fase of vragenronde hoorde, telt 
   assert.ok(spel.act(s, 'p0', { soort: 'klaar' }, now, aan).ok);
 });
 
-test('de hele training past binnen 43 minuten: de slotronde wordt zo nodig korter, maar nooit korter dan 2 minuten', () => {
+test('de hele training past binnen 47 minuten: de slotronde wordt zo nodig korter, maar nooit korter dan 2 minuten', () => {
   const totFinaleEinde = (vlot = 0) => {
     let now = 1_000_000; const begin = now, s = groep();
     spel.act(s, 'p0', { soort: 'start', tempo: 'echt' }, now);
@@ -620,7 +627,7 @@ test('de hele training past binnen 43 minuten: de slotronde wordt zo nodig korte
     return { s, duur: (s.eindigt - begin - vlot) / 1000, munten, over: s.spelers.reduce((a, p) => a + p.munten, 0) };
   };
   const vol = totFinaleEinde();
-  assert.equal(vol.duur, I.MAX_TRAINING, 'alle tijdvakken vol benut: precies 43 minuten');
+  assert.equal(vol.duur, I.MAX_TRAINING, 'alle tijdvakken vol benut: precies 47 minuten');
   assert.ok(vol.s.faseDuur >= I.SLOT_BASIS && vol.s.slotKort > 0);
   assert.equal(vol.s.pot, 0); assert.equal(vol.over, vol.munten, 'munten kopen geen tijd waar geen ruimte voor is');
   assert.equal(spel.view(vol.s, vol.s.faseStart, 'p0').slot, vol.s.faseDuur, 'het scherm toont de werkelijke slotronde');

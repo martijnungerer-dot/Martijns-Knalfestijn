@@ -129,7 +129,10 @@ export function rondeCheck(s, now, online) {
     // het oefenen in slaap vallen of wegvallen, mogen het blok niet voor iedereen beëindigen.
     if (OEFENEN.includes(s.fase) && s.spelers.filter(p => (s.verder ?? []).includes(p.id)).length <= s.spelers.length / 2) return false;
     const door = p => (s.verder ?? []).includes(p.id) || (w && (w.gekocht[p.id] ? !w.aanbod[p.id] : !w.keuzes[p.id]?.length));
-    if (!wie.every(door)) return false; einde(s, now); return true;
+    if (!wie.every(door)) return false;
+    // "Pak je spullen": is iedereen klaar, dan begint het blok niet meteen maar na 5 seconden, zodat de groep het aftellen hoort.
+    if (s.fase === 'pak' && s.tempo !== 'demo') { const t = now + I.PAK_START * 1000; if (t < s.eindigt) { s.eindigt = t; s.rev++; } return true; }
+    einde(s, now); return true;
   }
   if (!wie.every(p => s.ronde.per[p.id].klaar)) return false;
   const tijd = (s.eindigt - now) / 1000 >= 5;
@@ -154,7 +157,7 @@ function tel(s) {
   return top.length > 1 && top.includes(dv) ? dv : top[rnd(top.length)];
 }
 
-// Na een stemming: 20 seconden om spullen te pakken, met het blok al in beeld. Er start meteen een nieuw nummer;
+// Na een stemming: 60 seconden om spullen te pakken, met het blok al in beeld. Er start meteen een nieuw nummer;
 // alleen bij de warming-up loopt het nummer door dat bij Start begon.
 function startBlok(s, t, soort, blok) {
   s.blok = { soort, ...blok, seg: I.segmenten(blok.r, blok.titel, blok.oef) };
