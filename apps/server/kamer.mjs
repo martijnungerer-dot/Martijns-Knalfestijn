@@ -141,9 +141,15 @@ export class Kamer {
       const setCookie = t => ({ 'Set-Cookie': `${naam}=${t}; HttpOnly; SameSite=Lax; Path=/; Max-Age=14400${secure}` });
       const joinKey = typeof body.actionId === 'string' && body.actionId.length >= 16 && body.actionId.length <= 64 ? body.actionId : null;
       if (joinKey && this.record.joins[joinKey]) return json(200, { ok: true, rev: s.rev }, setCookie(this.record.joins[joinKey]));
-      const id = crypto.randomUUID();
-      const result = spel.join(s, { id, naam: body.naam, av: body.av });
+      const nieuwId = crypto.randomUUID();
+      const result = spel.join(s, { id: nieuwId, naam: body.naam, av: body.av }, this.online());
       if (!result.ok) return json(result.status, result);
+      // Naam overgenomen van een telefoon die niet verbonden is: het oude cookie geldt niet meer.
+      const id = result.id ?? nieuwId;
+      if (result.id) {
+        for (const [k, v] of Object.entries(this.record.tokens)) if (v === id) delete this.record.tokens[k];
+        for (const [k, v] of Object.entries(this.record.joins)) if (!this.record.tokens[v]) delete this.record.joins[k];
+      }
       if (s.spelers.length === 1 && this.klassement) { try { s.anderen = (await this.klassement.lijst()).filter(g => g.echt && g.key !== this.key).slice(0, 30); } catch {} }
       const t = token();
       this.record.tokens[t] = id;

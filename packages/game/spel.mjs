@@ -301,12 +301,19 @@ export function advance(s, now) {
 }
 export const nextDeadline = s => { const t = deadline(s); return Number.isFinite(t) ? t : null; };
 
-export function join(s, { id, naam, av }) {
+// online = spelers met een open verbinding. Staat de naam al in de groep en is die telefoon niet verbonden, dan is het
+// dezelfde persoon met een andere browser of een verlopen cookie: die neemt zijn plek weer in (id in het antwoord).
+export function join(s, { id, naam, av }, online) {
   naam = String(naam ?? '').trim().replace(/\s+/g, ' ').slice(0, 16);
   if (!naam) return fout(400, 'naam', 'Vul een schermnaam in.');
   if (s.fase === 'klaar' || s.fase === 'dank') return fout(409, 'voorbij', 'Deze training is afgelopen.');
+  const oud = s.spelers.find(p => p.naam.toLowerCase() === naam.toLowerCase());
+  if (oud) {
+    if (!online || online.has(oud.id)) return fout(409, 'naam_bezet', 'Die naam is al gekozen in deze groep. Kies een andere naam.');
+    oud.av = schoonAv(av); s.rev++;
+    return { ok: true, id: oud.id };
+  }
   if (s.spelers.length >= 16) return fout(409, 'vol', 'Deze groep is vol.');
-  if (s.spelers.some(p => p.naam.toLowerCase() === naam.toLowerCase())) return fout(409, 'naam_bezet', 'Die naam is al gekozen in deze groep.');
   const schoon = schoonAv(av);
   const p = { id, naam, av: schoon, punten: 0, winst: 0, munten: I.STARTGELD, items: { skip: 0, herkans: 0, stem: 0, toeter: 0 } };
   s.spelers.push(p);

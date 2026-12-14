@@ -551,7 +551,11 @@ test('server: meedoen, dubbele naam, handelen zonder deelname, herladen en een n
     assert.equal(r1.status, 200);
     const nina = r1.headers.get('set-cookie').split(';')[0];
     assert.match(r1.headers.get('set-cookie'), /HttpOnly/);
+    // Nina's telefoon is verbonden: een tweede Nina is dan iemand anders en moet een andere naam kiezen.
+    const stop = new AbortController(), lijn = await fetch(`${base}/events`, { headers: { cookie: nina }, signal: stop.signal });
+    await lijn.body.getReader().read();
     assert.equal((await post('join', { naam: 'nina', av: {} })).status, 409);
+    stop.abort();
     assert.equal((await post('act', { soort: 'start' })).status, 403, 'zonder deelname geen handelingen');
     assert.equal((await post('join', { naam: 'Nina', av: {}, actionId: 'a'.repeat(20) })).headers.get('set-cookie').split(';')[0], nina, 'herhaald verzoek geeft dezelfde identiteit');
     const r2 = await post('join', { naam: 'Samir', av: {} }); const samir = r2.headers.get('set-cookie').split(';')[0];
@@ -635,6 +639,30 @@ test('de hele training past binnen 47 minuten: de slotronde wordt zo nodig korte
   assert.equal(laat.s.faseDuur, I.SLOT_BASIS, 'ook als het uur al om is: 2 minuten slotronde');
   const vlot = totFinaleEinde(minuten(15));
   assert.equal(vlot.s.slotKort, 0); assert.ok(vlot.s.faseDuur > I.SLOT_BASIS + 600, 'een vlotte groep krijgt alles wat ze verdiende');
+});
+
+test('naam staat al in de groep maar die telefoon is niet verbonden: wie dezelfde naam invult, neemt die plek weer in', async () => {
+  const t = kamerMet('2026-12-14-13'), kent = c => t.kamer.spelerId(new Request('http://x/state', { headers: { cookie: c } }));
+  // Vooraf op "Doe mee" getikt en de pagina gesloten. Uren later is het cookie verlopen: de telefoon komt zonder cookie terug.
+  const oud = await t.koek('Heino'), id = t.kamer.state.spelers[0].id;
+  t.now += 5 * 3600_000;
+  const r = await t.post('join', { naam: 'heino' });
+  assert.equal(r.status, 200, 'niet buitengesloten door de eigen naam');
+  const nieuw = r.headers.get('set-cookie').split(';')[0];
+  assert.deepEqual(t.kamer.state.spelers.map(p => p.id), [id], 'dezelfde speler, geen tweede Heino');
+  assert.equal(kent(nieuw), id); assert.equal(kent(oud), undefined, 'het oude cookie geldt niet meer');
+  // Is de telefoon met die naam wél verbonden, dan is het iemand anders met dezelfde naam.
+  const lezer = await t.stroom(nieuw);
+  const dubbel = await t.post('join', { naam: 'Heino' });
+  assert.equal(dubbel.status, 409); assert.equal((await dubbel.json()).code, 'naam_bezet');
+  await lezer.cancel(); await t.rust();
+  // Ook als de groep al begonnen is: wie te laat binnenloopt, krijgt zijn plek en punten terug.
+  const piet = await t.koek('Piet'), open = await t.stroom(piet);
+  await t.post('act', { soort: 'start', tempo: 'echt' }, piet);
+  const laat = await t.post('join', { naam: 'Heino' });
+  assert.equal(laat.status, 200); assert.equal(t.kamer.state.spelers.length, 2);
+  assert.equal(kent(laat.headers.get('set-cookie').split(';')[0]), id); assert.equal(kent(nieuw), undefined);
+  await open.cancel();
 });
 
 test('een stem die na de deadline binnenkomt, telt niet meer mee', async () => {
