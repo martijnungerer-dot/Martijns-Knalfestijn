@@ -54,7 +54,7 @@ function tik() {
   if (!S) return;
   const s = Math.round(S.klok + fractie() * S.fasePlan);
   $('hour').textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
-  $('hourbar').style.width = Math.min(100, s / 2520 * 100) + '%';
+  $('hourbar').style.width = Math.min(100, s / 2700 * 100) + '%';
   const r = rest(), t = totaal();
   if (['wstem', 'stem', 'winkel'].includes(S.fase)) { $('p-clock').textContent = fmt(r); countdown($('panel'), r, t); }
   if (['muziek', 'slot'].includes(S.fase)) {
@@ -249,8 +249,10 @@ function toonStem(v) {
 
 // "Volgende": tikt iedereen die verbonden is erop, dan gaat het spel meteen door naar de volgende stap.
 function verderKnop(v, cls) {
-  const ik = v.verder.includes(v.ik), b = el('button', cls + ' verder' + (ik ? ' aan' : ''), (ik ? '✓ Wacht op de rest · ' : (['warmup', 'set', 'finale'].includes(v.fase) ? 'Klaar › ' : 'Volgende › ')) + v.verder.length + '/' + v.spelers.length);
-  b.type = 'button'; b.disabled = ik; b.addEventListener('click', () => { b.disabled = true; doe('volgende'); });
+  // "Pak je spullen": heeft iedereen getikt, dan heeft de server de klok ingekort tot 5 seconden.
+  const ik = v.verder.includes(v.ik), kort = v.fase === 'pak' && v.eindigt < v.faseStart + v.faseDuur * 1000 - 500;
+  const b = el('button', cls + ' verder' + (ik || kort ? ' aan' : ''), kort ? '✓ Iedereen is klaar: we beginnen' : (ik ? '✓ Wacht op de rest · ' : (['warmup', 'set', 'finale'].includes(v.fase) ? 'Klaar › ' : 'Volgende › ')) + v.verder.length + '/' + v.spelers.length);
+  b.type = 'button'; b.disabled = ik || kort; b.addEventListener('click', () => { b.disabled = true; doe('volgende'); });
   return b;
 }
 function verderInVlak(v) { const oud = $('p-verder'); if (oud) oud.remove(); const b = verderKnop(v, 'pbtn'); b.id = 'p-verder'; $('p-voted').after(b); }
@@ -680,7 +682,7 @@ $('st-name').addEventListener('input', () => { clearTimeout(profielT); profielT 
 $('st-name').addEventListener('change', haalProfiel);
 $('geluid').addEventListener('click', () => { if (S) wisselBoombox(); });
 $('fi-again').addEventListener('click', verlaat);
-$('info').addEventListener('click', () => { if (S && (S.stem || S.winkel || S.fase === 'lobby')) return; panel('SPELREGELS', 'Zo werkt het', 'Muziekronde: acht vragen over het nummer dat je hoort. Blader vrij door de vragen en tik op Klaar. Is iedereen klaar, dan volgt het nummer dat daarvoor klonk. In één keer goed: 1, 2 of 3 punten en een munt. Fout? Dan mag je één keer opnieuw kiezen, voor 1 punt. Wie de meeste punten haalt, wint de ronde en krijgt de dubbele stem. Daarna stemt de groep over de volgende set; elke set heeft een vaste zwaarte. In de winkel kies je één van drie artikelen. Na de finale volgt de slotronde: 2 minuten, plus 20 seconden per stap zwaarder die jullie kozen. Munten die de groep over heeft, kopen daar tijd bij. Tik tijdens het oefenen op een woord voor uitleg.');
+$('info').addEventListener('click', () => { if (S && (S.stem || S.winkel || S.fase === 'lobby')) return; panel('SPELREGELS', 'Zo werkt het', 'Muziekronde: acht vragen over het nummer dat je hoort. Blader vrij door de vragen en tik op Klaar. Is iedereen klaar, dan volgt het nummer dat daarvoor klonk. In één keer goed: 1, 2 of 3 punten en een munt. Fout? Dan mag je één keer opnieuw kiezen, voor 1 punt. Wie de meeste punten haalt, wint de ronde en krijgt de dubbele stem. Daarna stemt de groep over de volgende set; elke set heeft een vaste zwaarte. Dan is er een minuut om de oefeningen te lezen en je spullen te pakken; tikt iedereen op Volgende, dan begint het na 5 seconden. In de winkel kies je één van drie artikelen. Na de finale volgt de slotronde: 2 minuten, plus 20 seconden per stap zwaarder die jullie kozen. Munten die de groep over heeft, kopen daar tijd bij. Tik tijdens het oefenen op een woord voor uitleg.');
   if (S && S.tempo !== 'echt' && !['lobby', 'klaar'].includes(S.fase)) { const b = el('button', 'pbtn', 'Stop deze proefronde'); b.type = 'button'; b.addEventListener('click', () => doe('stop')); $('p-opts').appendChild(b); } });
 $('p-close').addEventListener('click', () => { sluitSlotUitleg(); hidePanel(); getekend = ''; teken(); });
 $('u-dicht').addEventListener('click', () => { $('w-uitleg').hidden = true; });

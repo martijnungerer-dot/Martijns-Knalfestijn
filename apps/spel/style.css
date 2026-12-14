@@ -561,5 +561,6 @@ body{margin:0}
 .verder{margin-top:auto}
 .panel.stem .ptop .verder{height:38px;border-radius:999px;border:0;background:#fff;color:var(--nacht);font:inherit;font-weight:700;font-size:.9rem;cursor:pointer;justify-self:stretch;width:100%}
 .verder.aan{opacity:.75}
+.workout.pakken .wbtn.verder:not(.aan){background:var(--geel);box-shadow:0 0 0 3px rgba(255,255,255,.35)}
 .panel.stem .ptop .picks{margin-top:8px}
 .qnav button:disabled{opacity:.8}
