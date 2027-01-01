@@ -4,6 +4,8 @@
 
 Lees `STATUS.md`, `ARCHITECTUUR.md` en het relevante deel van `BOUWPROMPT.md` vóór implementatie. `STAPPENPLAN.md` bevat de voorbereiding op de test van vrijdag 4 december 2026, Europe/Amsterdam. Een chatopdracht kan de prioriteit bijstellen.
 
+**Stand per 1 januari 2027:** de trainingen zijn geweest en de site staat offline; bij Cloudflare zijn de Worker en alle bewaarde groepen verwijderd. Deze repository is het bewaarde skelet. Zie `STATUS.md` voor wat er weg is en hoe de app weer online komt.
+
 Dit project is een mobiele spelhost voor een zelfstandig begeleide training van ongeveer 45 minuten (hooguit 47; start om vijf over het hele uur). Tot 11 december was dat 50 minuten; Martijn heeft de finale toen van 20 naar 10 minuten gebracht. Op 14 december, na de eerste echte groep, ging "Pak je spullen" van 20 naar 60 seconden en de grens van 43 naar 47 minuten. De trainingen zijn van maandag 14 tot en met donderdag 17 december 2026, de week voor de kerstvakantie, in "de Gym". Martijn is die week afwezig. De app mag niet afhankelijk zijn van live hulp van een trainer. Voor de eerste test staat samen trainen centraal; zelfstandig starten blijft onderdeel van het product.
 
 ## Wat er nu staat
