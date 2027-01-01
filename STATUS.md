@@ -1,5 +1,17 @@
 # Projectstatus — 8 december 2026
 
+## Afgerond en offline — 1 januari 2027
+
+De trainingen zijn gehouden van maandag 14 tot en met donderdag 17 december 2026: 11 groepen maakten de training af. Daarna heeft Martijn gevraagd de site offline te halen en het skelet (deze repository) te bewaren.
+
+- **Verwijderd bij Cloudflare (1 januari 2027):** de Worker `martijns-knalfestijn` met alle Durable Objects, dus alle groepen, uitslagen en poppetjes. `https://martijns-knalfestijn.martijnungerer.workers.dev` geeft sindsdien 404.
+- **Uitslagen:** vooraf opgehaald en aan Martijn gegeven, buiten deze repository. Hier staan geen deelnemersgegevens.
+- **Muziek:** de R2-bucket `martijns-knalfeest` (40 mp3's) stond er op 1 januari nog: het beschikbare token mocht daar alleen lezen. Verwijderen gebeurt apart.
+- **Opnieuw online zetten:** bij Cloudflare een R2-bucket `martijns-knalfeest` maken en de mp3's erin zetten (bestandsnaam "Titel - Artiest.mp3", gekoppeld op titel in `apps/server/muziek.mjs`), dan `npm install` en `npm run deploy`. De eerste publicatie maakt de opslag voor groepen opnieuw aan; er komt niets van de oude gegevens terug. Groepstijden en data staan in de code en horen bij december 2026.
+- **Nog bevestigd in de trainingsweek:** delen en bewaren van de uitslag werkt op Martijns telefoon. Het punt "piepjes stoppen de muziek" heeft Martijn losgelaten.
+
+Laatste controle: `npm test` 57/57 (Node 22), 1 januari 2027.
+
 ## Onafhankelijke review — 10 december 2026 (Codex)
 
 Beoordeeld: de echte app op main, commit `dd59dcd99d7740255c45cf63fd6ff8a02981181a`, uitsluitend de spelregels/inhoud, kamer, Worker en telefooncode. Geen herbouw en geen wijzigingen aan main.
